@@ -22,7 +22,11 @@ Deux vias portent aussi des options capping/filling non transférées.
 Exécuter `output/diagnostic_via/test_un_via.ulp` dans la copie
 `diagnostic_via.brd`, obtenir les rapports avant/après et le message éventuel.
 L'ULP de diagnostic n'est pas encore compilé/exécuté ; aucun DRC effectué.
-Le serveur doit être lancé depuis un commit, puis contrôlé dans le navigateur.
+Serveur démarré sur http://127.0.0.1:8765 depuis le commit 0f22524.
+La route health confirme cette révision. Parcours navigateur vérifié :
+chargement exemple, génération en mode préparation, résultats et liens visibles.
+Processus Windows 1676 ; PID et journaux dans .local/. Lancement avec
+`python -X utf8 server.py` pour les journaux Windows redirigés.
 
 ## Mémoire
 

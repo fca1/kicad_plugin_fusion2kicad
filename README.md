@@ -8,7 +8,7 @@ de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
 
 ## Interface web locale
 
-Démarrer avec `python server.py`, puis ouvrir http://127.0.0.1:8765.
+Démarrer avec `python -X utf8 server.py`, puis ouvrir http://127.0.0.1:8765.
 Python 3 et Git suffisent ; aucune dépendance Python externe.
 
 Sélectionner le PCB KiCad routé et l'export BRD original, ou charger l'exemple
