@@ -1,0 +1,287 @@
+"""Convertit les pistes/vias de cette carte KiCad en script Fusion, sans toucher aux sources.
+
+La correspondance est établie par références ET pastilles ; aucun miroir de PCB0/PCB1
+n'est ajouté. Seul le changement de repère de l'import EAGLE est inversé.
+Les objets non pris en charge provoquent un arrêt plutôt qu'une conversion partielle.
+"""
+import argparse
+import collections
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import statistics
+import xml.etree.ElementTree as ET
+
+
+def parse(text):
+    tokens = re.findall(r'"(?:\\.|[^"\\])*"|[()]|[^\s()]+', text)
+    stack, root = [], None
+    for t in tokens:
+        if t == '(':
+            node = []
+            if stack:
+                stack[-1].append(node)
+            else:
+                assert root is None, 'Plusieurs racines'
+                root = node
+            stack.append(node)
+        elif t == ')':
+            stack.pop()
+        else:
+            # Les fichiers fournis emploient les échappements usuels de KiCad.
+            value = re.sub(r'\\(["\\])', r'\1', t[1:-1]) if t.startswith('"') else t
+            stack[-1].append(value)
+    assert not stack and root[0] == 'kicad_pcb'
+    return root
+
+
+def nodes(n, key):
+    return [x for x in n if isinstance(x, list) and x and x[0] == key]
+
+
+def field(n, key, default=None):
+    found = nodes(n, key)
+    return found[0][1:] if found else default
+
+
+def net(n):
+    value = field(n, 'net', [''])
+    assert len(value) == 1, 'Seul le format KiCad 10 à nets nommés est pris en charge'
+    return value[0]
+
+
+def fmt(n):
+    return f'{n:.6f}'.rstrip('0').rstrip('.') if abs(n) > 0.0000005 else '0'
+
+
+def quoted(s):
+    assert s and not any(c in s for c in "'\\\r\n;*?[]"), f'Nom non sûr pour le script : {s!r}'
+    return "'" + s + "'"
+
+
+def point(v):
+    return '(' + ' '.join(fmt(x) for x in v) + ')'
+
+
+def sig(w):
+    # L'ordre des deux extrémités n'a pas de sens électrique.
+    return (w['net'], w['layer'], round(w['width'], 6),
+            tuple(sorted(tuple(round(v, 6) for v in w[k]) for k in ('start', 'end'))))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('kicad', type=Path)
+    ap.add_argument('original', type=Path)
+    ap.add_argument('--output', type=Path)
+    args = ap.parse_args()
+    k = parse(args.kicad.read_text(encoding='utf-8-sig'))
+    b = ET.parse(args.original).getroot().find('./drawing/board')
+    assert b is not None
+    assert not nodes(k, 'arc') and not nodes(k, 'zone'), 'Arcs/zones KiCad : conversion non prévue'
+    copper = {n[1] for n in nodes(k, 'layers')[0][1:] if isinstance(n, list) and n[1].endswith('.Cu')}
+    assert copper == {'F.Cu', 'B.Cu'}, copper
+    assert b.find('./designrules/param[@name="layerSetup"]').get('value') == '(1*16)'
+    layer_map = {'F.Cu': 1, 'B.Cu': 16}
+    elements = {e.get('name'): e for e in b.findall('./elements/element')}
+    packages = {(lib.get('name'), p.get('name')): p for lib in b.findall('./libraries/library') for p in lib.findall('./packages/package')}
+    signals = {s.get('name'): s for s in b.findall('./signals/signal')}
+    contacts = {(c.get('element'), c.get('pad')): name for name, s in signals.items() for c in s.findall('contactref')}
+    footprints, ignored, hole_fps = {}, [], []
+    for fp in nodes(k, 'footprint'):
+        ref = next((p[2] for p in nodes(fp, 'property') if p[1] == 'Reference'), '')
+        if ref in elements:
+            assert ref not in footprints
+            footprints[ref] = fp
+        else:
+            assert all(p[2] == 'np_thru_hole' and not net(p) for p in nodes(fp, 'pad')), f'Composant supplémentaire avec pads : {ref}'
+            hole_fps.append(fp)
+            ignored.append(ref)
+    assert set(footprints) == set(elements), f'Composants manquants : {set(elements)-set(footprints)}'
+    dx = statistics.median(float(field(footprints[r], 'at')[0])-float(e.get('x')) for r, e in elements.items())
+    sy = statistics.median(float(field(footprints[r], 'at')[1])+float(e.get('y')) for r, e in elements.items())
+
+    def transform(xy):
+        return [round(float(xy[0])-dx, 6), round(sy-float(xy[1]), 6)]
+
+    # EAGLE stocke les trous libres dans plain ; KiCad les importe comme empreintes.
+    holes_original = sorted((float(h.get('x')), float(h.get('y')), float(h.get('drill'))) for h in b.findall('./plain/hole'))
+    holes_kicad = []
+    for fp in hole_fps:
+        for p in nodes(fp, 'pad'):
+            assert field(p, 'at')[:2] == ['0', '0']
+            holes_kicad.append((*transform(field(fp, 'at')), float(field(p, 'drill')[0])))
+    assert sorted(holes_kicad) == holes_original, 'Trous mécaniques modifiés'
+
+    errors, pad_report, net_map, reverse_net_map = [], [], {}, {}
+    for ref, e in elements.items():
+        fp = footprints[ref]
+        at = list(map(float, field(fp, 'at')))
+        ex, ey = float(e.get('x')), float(e.get('y'))
+        distance = math.dist(transform(at), [ex, ey])
+        if distance > 0.000002:
+            errors.append(f'{ref}: origine déplacée de {distance} mm')
+        rot = e.get('rot', 'R0')
+        assert field(fp, 'layer') == (['B.Cu'] if 'M' in rot else ['F.Cu'])
+        er = math.radians(float(rot.replace('S', '').replace('M', '').replace('R', '')))
+        kr = math.radians(at[2] if len(at) > 2 else 0)
+        package = packages[(e.get('library'), e.get('package'))]
+        epads = {p.get('name'): p for p in package if p.tag in ('pad', 'smd')}
+        kpads = {p[1]: p for p in nodes(fp, 'pad') if p[2] != 'np_thru_hole'}
+        assert len(kpads) == len([p for p in nodes(fp, 'pad') if p[2] != 'np_thru_hole']), f'Pads dupliqués : {ref}'
+        assert set(kpads) == set(epads), f'Pastilles différentes : {ref}'
+        for number, ep in epads.items():
+            kp = kpads[number]
+            px, py = float(ep.get('x')), float(ep.get('y'))
+            if 'M' in rot:
+                px = -px
+            eagle_xy = [ex+px*math.cos(er)-py*math.sin(er), ey+px*math.sin(er)+py*math.cos(er)]
+            px, py = map(float, field(kp, 'at')[:2])
+            kxy = [at[0]+px*math.cos(kr)+py*math.sin(kr), at[1]-px*math.sin(kr)+py*math.cos(kr)]
+            err = math.dist(eagle_xy, transform(kxy))
+            kn, en = net(kp), contacts.get((ref, number), '')
+            # La notation des signaux actifs bas diffère (!CMD_RESET / ~{CMD_RESET}).
+            # Seule une bijection prouvée par TOUS les contacts autorise la conversion.
+            if kn in net_map and net_map[kn] != en or en in reverse_net_map and reverse_net_map[en] != kn or bool(kn) != bool(en):
+                errors.append(f'{ref}.{number}: connectivité incohérente {en!r} -> {kn!r}')
+            net_map[kn], reverse_net_map[en] = en, kn
+            if err > 0.000002:
+                errors.append(f'{ref}.{number}: erreur {err:.9f} mm, net {en!r} -> {kn!r}')
+            pad_report.append({'component': ref, 'pad': number, 'net': en, 'xy_fusion': eagle_xy, 'error_mm': err})
+    assert not errors, '\n'.join(errors)
+    wires = []
+    for s in nodes(k, 'segment'):
+        sn = net_map[net(s)]
+        assert sn in signals
+        w = {'net': sn, 'layer': layer_map[field(s, 'layer')[0]], 'width': float(field(s, 'width')[0]),
+             'start': transform(field(s, 'start')), 'end': transform(field(s, 'end'))}
+        assert w['width'] > 0 and w['start'] != w['end']
+        wires.append(w)
+    vias = []
+    for v in nodes(k, 'via'):
+        assert v[1] not in ('blind', 'micro')
+        assert field(v, 'layers') == ['F.Cu', 'B.Cu']
+        assert net_map[net(v)] in signals
+        item = {'net': net_map[net(v)], 'at': transform(field(v, 'at')), 'diameter': float(field(v, 'size')[0]), 'drill': float(field(v, 'drill')[0])}
+        item['capping'] = field(v, 'capping', ['no'])[0]
+        item['filling'] = field(v, 'filling', ['no'])[0]
+        assert item['diameter'] > item['drill'] > 0
+        vias.append(item)
+    old_wires = []
+    for name, s in signals.items():
+        for w in s.findall('wire'):
+            if int(w.get('layer')) not in (1, 16):
+                continue
+            assert float(w.get('curve', '0')) == 0, 'Arc original non pris en charge'
+            old_wires.append({'net': name, 'layer': int(w.get('layer')), 'width': float(w.get('width')),
+                              'start': [float(w.get('x1')), float(w.get('y1'))], 'end': [float(w.get('x2')), float(w.get('y2'))]})
+    old_vias = [{'net': name, **v.attrib} for name,s in signals.items() for v in s.findall('via')]
+    existing = collections.Counter(map(sig, old_wires))
+    desired = collections.Counter(map(sig, wires))
+    report = {'source_kicad': str(args.kicad.resolve()), 'source_brd': str(args.original.resolve()),
+              'sha256_kicad': hashlib.sha256(args.kicad.read_bytes()).hexdigest(),
+              'sha256_brd': hashlib.sha256(args.original.read_bytes()).hexdigest(),
+              'transform': {'x_fusion': f'x_kicad - {fmt(dx)}', 'y_fusion': f'{fmt(sy)} - y_kicad'},
+              'components_checked': len(footprints), 'pads_checked': len(pad_report), 'ignored_graphic_footprints': ignored,
+              'max_pad_error_mm': max(p['error_mm'] for p in pad_report),
+              'net_name_mapping': {a:v for a,v in net_map.items() if a != v},
+              'segments_kicad': len(wires), 'vias_kicad': len(vias), 'nets_routed': len(set(w['net'] for w in wires)),
+              'original_copper_segments': len(old_wires), 'original_vias': old_vias,
+              'original_segments_missing_exactly_in_kicad': sum((existing-desired).values()),
+              'widths_mm': sorted(set(w['width'] for w in wires)),
+              'via_sizes_mm': sorted(set((v['diameter'],v['drill']) for v in vias)),
+              'via_fabrication_flags_not_transferred': [v for v in vias if v['capping'] != 'no' or v['filling'] != 'no'],
+              'pads': pad_report, 'segments': wires, 'vias': vias}
+    print(json.dumps({a:v for a,v in report.items() if a not in ('pads','segments','vias')}, ensure_ascii=False, indent=2))
+    if args.output:
+        # L'import remplace le routage des nets concernés, pour éviter doublons et
+        # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
+        involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias})
+        assert not any(s.findall('polygon') for s in signals.values()), 'Polygones : remplacement non prévu'
+        lines = ['# PCB cube_pcb1 : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
+                 '# Remplace le routage des nets cites. Aucun composant, pad ou net logique modifie.',
+                 '# Sources et controles : voir rapport_conversion.json et README.md.',
+                 'GRID MM;', 'DISPLAY @TOP@ @BOTTOM@ @PADS@ @VIAS@;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;']
+        for name in involved:
+            lines.append('RIPUP ' + quoted(name) + ';')
+        for layer in (1, 16):
+            lines.append('LAYER @TOP@;' if layer == 1 else 'LAYER @BOTTOM@;')
+            for w in wires:
+                if w['layer'] == layer:
+                    lines.append(f"LINE {quoted(w['net'])} {fmt(w['width'])} {point(w['start'])} {point(w['end'])};")
+        for v in vias:
+            # L'ancien via CHARGE+ était explicitement ouvert dans le masque Fusion.
+            # Conserver cette propriété, que l'import KiCad n'a pas conservée.
+            stop = any(old['net'] == v['net'] and old.get('alwaysstop') == 'yes'
+                       and math.dist([float(old['x']), float(old['y'])], v['at']) < 0.000002 for old in old_vias)
+            # Ne pas laisser le drapeau STOP du via précédent se propager.
+            lines.append('CHANGE STOP OFF;')
+            lines.append(f"CHANGE DRILL {fmt(v['drill'])};")
+            lines.append(f"VIA {quoted(v['net'])} {fmt(v['diameter'])} ROUND @TOP@-@BOTTOM@{' STOP' if stop else ''} {point(v['at'])};")
+        lines.append('RATSNEST;')
+        args.output.mkdir(parents=True, exist_ok=True)
+        # Les numéros EAGLE exportés ne sont pas ceux de toutes les versions Fusion.
+        # L'ULP valide la cible, puis écrit le SCR avec les constantes de son moteur.
+        ulp = ['// Import du routage cube_pcb1 : 606 segments, 117 vias.',
+               '// Sources et limites de validation dans README.md et rapport_conversion.json.',
+               '// Ne modifie ni composants, ni pads, ni connectivite logique.',
+               'string refs[], packages[], padkeys[], padnets[];',
+               'real ex[], ey[], angles[], px[], py[];', 'int mirrors[];',
+               'string issue = "";', 'int ec = 0, pc = 0;',
+               'int top = LAYER_TOP, bottom = LAYER_BOTTOM;',
+               'int padsLayer = LAYER_PADS, viasLayer = LAYER_VIAS;',
+               'string scriptPath = filesetext(argv[0], ".scr");']
+        q = lambda value: json.dumps(value, ensure_ascii=True)
+        for i, (ref, e) in enumerate(elements.items()):
+            rot = e.get('rot', 'R0')
+            angle = float(rot.replace('S','').replace('M','').replace('R',''))
+            ulp.append(f'refs[{i}]={q(ref)}; packages[{i}]={q(e.get("package"))}; ex[{i}]={e.get("x")}; ey[{i}]={e.get("y")}; angles[{i}]={fmt(angle)}; mirrors[{i}]={int("M" in rot)};')
+        for i, pad in enumerate(pad_report):
+            ulp.append(f'padkeys[{i}]={q(pad["component"]+"/"+pad["pad"])}; padnets[{i}]={q(pad["net"])}; px[{i}]={fmt(pad["xy_fusion"][0])}; py[{i}]={fmt(pad["xy_fusion"][1])};')
+        ulp.extend([
+            'if (!board) { dlgMessageBox("Ouvrir le PCB cube_pcb1 (BRD), pas le schema."); exit(1); }',
+            '// Les controles sont effectues AVANT toute commande de modification.',
+            'board(B) {',
+            '  B.elements(E) {',
+            '    int found = -1;',
+            f'    for (int i=0; i<{len(elements)}; i++) if (E.name==refs[i]) found=i;',
+            '    ec++;',
+            '    if (found<0) issue="Composant inattendu : " + E.name;',
+            '    else {',
+            '      if (abs(u2mm(E.x)-ex[found])>0.00001 || abs(u2mm(E.y)-ey[found])>0.00001 || abs(E.angle-angles[found])>0.0001 || E.mirror!=mirrors[found] || E.footprint.name!=packages[found]) issue="Implantation differente : " + E.name;',
+            '    }',
+            '    E.footprint.contacts(C) {',
+            '      int match = -1;',
+            '      string key=E.name + "/" + C.name;',
+            f'      for (int j=0; j<{len(pad_report)}; j++) if (key==padkeys[j]) match=j;',
+            '      pc++;',
+            '      if (match<0) issue="Pad inattendu : " + key;',
+            '      else if (C.signal!=padnets[match] || abs(u2mm(C.x)-px[match])>0.00001 || abs(u2mm(C.y)-py[match])>0.00001) issue="Pad ou net different : " + key;',
+            '    }',
+            '  }',
+            '}',
+            f'if (ec!={len(elements)} || pc!={len(pad_report)}) issue="Nombre de composants ou de pads different de la source.";',
+            'if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }',
+            '// Generation du SCR : les constantes ULP resolvent les couches de cette version Fusion.',
+            'output(scriptPath, "wt") {'])
+        for line in lines:
+            variables = re.findall(r'@(TOP|BOTTOM|PADS|VIAS)@', line)
+            if variables:
+                template = re.sub(r'@(TOP|BOTTOM|PADS|VIAS)@', '%d', line.replace('%', '%%'))+'\n'
+                names = {'TOP':'top','BOTTOM':'bottom','PADS':'padsLayer','VIAS':'viasLayer'}
+                ulp.append('  printf('+q(template)+', '+', '.join(names[v] for v in variables)+');')
+            else:
+                ulp.append('  printf("%s", '+q(line+'\n')+');')
+        ulp.extend(['}', 'if (fileerror()) { dlgMessageBox("Erreur lors de la creation du script."); exit(1); }',
+                    'exit("SCRIPT \'" + scriptPath + "\';");'])
+        (args.output/'cube_pcb1_pistes_vias.ulp').write_text('\n'.join(ulp)+'\n', encoding='ascii')
+        # Copie de lecture uniquement, avec marqueurs de couche : jamais livrée en .scr.
+        (args.output/'commandes_audit.txt').write_text('\n'.join(lines)+'\n', encoding='ascii')
+        report['replaced_nets'] = involved
+        (args.output/'rapport_conversion.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

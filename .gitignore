@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+Thumbs.db
+Desktop.ini
+# Généré par le lanceur dans Fusion ; ne pas confondre avec la source ULP.
+output/routage_cube_pcb1/cube_pcb1_pistes_vias.scr
