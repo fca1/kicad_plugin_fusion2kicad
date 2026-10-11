@@ -29,3 +29,15 @@
   distante demandée, aucun dépôt distant créé et aucune publication réalisée.
 
 Les notes historiques et extraits verbatim sont inventoriés dans SOURCES.md.
+
+## 11 octobre 2026 — Interface et retour d'essai
+
+- Demande explicite de petit serveur web : réalisée avec Python standard,
+  fichiers locaux, choix des options et génération seule par défaut.
+- Aucun routage appliqué par le serveur. Les rapports et l'interface signalent
+  le défaut connu d'import des vias ; une conversion réussie ne vaut pas DRC.
+- Correction de l'état précédent : l'utilisateur a exécuté l'ULP ; son BRD
+  contient zéro via. L'affirmation que les constantes suffisent à adapter les
+  couches n'est pas démontrée. Ne pas remplacer 16 par 64 sans essai causal.
+- Autorisation explicite reçue pour un test minimal sur copie : copie et ULP
+  préparés. Générateur des vias inchangé dans l'attente du résultat.

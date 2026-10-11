@@ -1,0 +1,42 @@
+// Diagnostic uniquement : reproduit UNE commande du SCR en echec.
+// Refuse la carte d'origine ; n'efface aucune piste et ne sauvegarde pas le PCB.
+if (!board) { dlgMessageBox("Ouvrir la copie diagnostic_via.brd."); exit(1); }
+int count = 0, elements = 0, target = 0;
+string boardName = "";
+int verify = argc > 1;
+board(B) {
+  boardName = B.name;
+  B.elements(E) elements++;
+  B.signals(S) {
+    if (S.name == "DRIVE_IRQ") target = 1;
+    S.vias(V) count++;
+  }
+}
+if (strstr(boardName, "diagnostic_via") < 0 || elements != 88 || !target) {
+  dlgMessageBox("Test refuse : ouvrir uniquement la copie nommee diagnostic_via, avec les 88 composants.");
+  exit(1);
+}
+if (!verify && count != 0) {
+  dlgMessageBox("Test refuse : cette copie contient deja des vias. Repartir de la copie fournie.");
+  exit(1);
+}
+string report = filesetext(argv[0], ".avant.txt");
+if (verify) report = filesetext(argv[0], ".apres.txt");
+output(report, "wt") {
+  printf("Carte : %s\nVias : %d\nConstantes Top=%d Bottom=%d\n", boardName, count, LAYER_TOP, LAYER_BOTTOM);
+  board(B) {
+    B.layers(L) printf("Couche %d : %s\n", L.number, L.name);
+    B.signals(S) {
+      S.vias(V) printf("VIA %s : %.6f %.6f diametre=%.6f percage=%.6f couches=%d-%d\n", S.name, u2mm(V.x), u2mm(V.y), u2mm(V.diameter[LAYER_VIAS]), u2mm(V.drill), V.start, V.end);
+    }
+  }
+}
+if (fileerror()) { dlgMessageBox("Impossible d'ecrire le rapport de diagnostic."); exit(1); }
+if (verify) {
+  string message;
+  sprintf(message, "Test termine : %d via(s) reellement present(s). Rapport : %s", count, report);
+  dlgMessageBox(message);
+  exit(0);
+}
+// Meme bloc que le livrable utilisateur, suivi d'une relecture du PCB.
+exit("GRID MM; CHANGE STOP OFF; CHANGE DRILL 0.3; VIA 'DRIVE_IRQ' 0.6 ROUND 1-16 (64.0989 27.2036); RUN '" + argv[0] + "' verify;");

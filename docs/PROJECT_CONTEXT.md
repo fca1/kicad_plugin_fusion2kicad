@@ -45,3 +45,12 @@ Le résultat n'est pas encore validé par compilation/exécution ULP ni par DRC 
 
 Sources : [SOURCES.md](SOURCES.md). État réel : [STATUS.md](STATUS.md).
 Décisions : [DECISIONS.md](DECISIONS.md).
+
+## Évolution : interface locale et diagnostic des vias
+
+`server.py` et `web/` fournissent une interface française sur 127.0.0.1:8765 :
+choix des deux fichiers, options, conversion, relecture et téléchargement ZIP.
+Les données restent dans `.local/jobs/`. Six tests HTTP réels couvrent génération,
+options et refus. L'essai utilisateur a révélé l'absence de tous les vias :
+les mentions précédentes d'absence d'essai sont dépassées. La cause exacte
+reste ouverte ; voir DIAGNOSTIC_VIAS.md et la copie de test préparée.

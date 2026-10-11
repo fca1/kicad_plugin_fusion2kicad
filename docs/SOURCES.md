@@ -24,3 +24,8 @@ racine pour travailler ici.
 Les références Autodesk de syntaxe et leurs limites d'utilisation sont dans
 `output/routage_cube_pcb1/README.md`. Les recherches documentaires ne constituent
 pas une preuve d'exécution dans Fusion.
+
+Sources supplémentaires : `inputs/diagnostic_vias/`, export utilisateur et SCR
+exécuté, copies complètes avec SHA-256 ; `HISTORY/2026-10-11_web_vias.md`,
+extraits utilisateur visibles et note de réalisation. Diagnostic, lectures API
+et références techniques consignés dans `DIAGNOSTIC_VIAS.md`.

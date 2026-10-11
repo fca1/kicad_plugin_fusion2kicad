@@ -1,3 +1,8 @@
+> État actualisé le 11 octobre 2026 : l’utilisateur a exécuté ce lanceur.
+> Son export contient **0 via sur les 117 attendus**. Le diagnostic reste ouvert.
+> Les indications ci-dessous décrivent la génération initiale ; elles ne
+> constituent pas une validation de l’import. Voir `docs/DIAGNOSTIC_VIAS.md`.
+
 # Retour du routage KiCad vers Fusion — cube_pcb1
 
 Créé le 11 octobre 2026 à la demande de l'utilisateur. **Généré et vérifié hors

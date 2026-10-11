@@ -15,7 +15,7 @@ from kicad_routage_vers_fusion import parse, nodes, field, net
 def check(folder):
     report = json.loads((folder/'rapport_conversion.json').read_text(encoding='utf-8'))
     source = parse(Path(report['source_kicad']).read_text(encoding='utf-8-sig'))
-    code = (folder/'cube_pcb1_pistes_vias.ulp').read_text(encoding='ascii')
+    code = (folder/report.get('ulp_filename','cube_pcb1_pistes_vias.ulp')).read_text(encoding='ascii')
     dx = float(report['transform']['x_fusion'].split(' - ')[1])
     sy = float(report['transform']['y_fusion'].split(' - ')[0])
     mapping = report['net_name_mapping']

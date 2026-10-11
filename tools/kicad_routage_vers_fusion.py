@@ -76,7 +76,15 @@ def main():
     ap.add_argument('kicad', type=Path)
     ap.add_argument('original', type=Path)
     ap.add_argument('--output', type=Path)
+    ap.add_argument('--name', default='cube_pcb1', help='Nom du livrable (lettres, chiffres, _ et -)')
+    ap.add_argument('--prepare-only', action='store_true', help="L'ULP génère le SCR sans l'exécuter")
+    ap.add_argument('--strict-via-options', action='store_true', help='Refuser les options de fabrication de vias non transférables')
+    ap.add_argument('--no-preserve-via-mask', action='store_true', help='Ne pas conserver les ouvertures forcées du masque original')
     args = ap.parse_args()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', args.name):
+        ap.error('Nom invalide : 1 à 64 lettres/chiffres, tirets ou underscores.')
+    if __debug__ is False:
+        ap.error('Ne pas utiliser Python -O : les contrôles doivent rester actifs.')
     k = parse(args.kicad.read_text(encoding='utf-8-sig'))
     b = ET.parse(args.original).getroot().find('./drawing/board')
     assert b is not None
@@ -194,13 +202,19 @@ def main():
               'via_sizes_mm': sorted(set((v['diameter'],v['drill']) for v in vias)),
               'via_fabrication_flags_not_transferred': [v for v in vias if v['capping'] != 'no' or v['filling'] != 'no'],
               'pads': pad_report, 'segments': wires, 'vias': vias}
+    report['ulp_filename'] = args.name + '_pistes_vias.ulp'
+    report['options'] = {'name': args.name, 'prepare_only': args.prepare_only,
+                         'strict_via_options': args.strict_via_options,
+                         'preserve_via_mask': not args.no_preserve_via_mask}
+    if args.strict_via_options and report['via_fabrication_flags_not_transferred']:
+        raise ValueError('Options de vias non transférables : capping/filling. Choisir le mode avec avertissement ou corriger la source KiCad.')
     print(json.dumps({a:v for a,v in report.items() if a not in ('pads','segments','vias')}, ensure_ascii=False, indent=2))
     if args.output:
         # L'import remplace le routage des nets concernés, pour éviter doublons et
         # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
         involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias})
         assert not any(s.findall('polygon') for s in signals.values()), 'Polygones : remplacement non prévu'
-        lines = ['# PCB cube_pcb1 : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
+        lines = [f'# PCB {args.name} : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
                  '# Remplace le routage des nets cites. Aucun composant, pad ou net logique modifie.',
                  '# Sources et controles : voir rapport_conversion.json et README.md.',
                  'GRID MM;', 'DISPLAY @TOP@ @BOTTOM@ @PADS@ @VIAS@;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;']
@@ -214,7 +228,7 @@ def main():
         for v in vias:
             # L'ancien via CHARGE+ était explicitement ouvert dans le masque Fusion.
             # Conserver cette propriété, que l'import KiCad n'a pas conservée.
-            stop = any(old['net'] == v['net'] and old.get('alwaysstop') == 'yes'
+            stop = not args.no_preserve_via_mask and any(old['net'] == v['net'] and old.get('alwaysstop') == 'yes'
                        and math.dist([float(old['x']), float(old['y'])], v['at']) < 0.000002 for old in old_vias)
             # Ne pas laisser le drapeau STOP du via précédent se propager.
             lines.append('CHANGE STOP OFF;')
@@ -224,7 +238,7 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         # Les numéros EAGLE exportés ne sont pas ceux de toutes les versions Fusion.
         # L'ULP valide la cible, puis écrit le SCR avec les constantes de son moteur.
-        ulp = ['// Import du routage cube_pcb1 : 606 segments, 117 vias.',
+        ulp = [f'// Import du routage {args.name} : {len(wires)} segments, {len(vias)} vias.',
                '// Sources et limites de validation dans README.md et rapport_conversion.json.',
                '// Ne modifie ni composants, ni pads, ni connectivite logique.',
                'string refs[], packages[], padkeys[], padnets[];',
@@ -241,7 +255,7 @@ def main():
         for i, pad in enumerate(pad_report):
             ulp.append(f'padkeys[{i}]={q(pad["component"]+"/"+pad["pad"])}; padnets[{i}]={q(pad["net"])}; px[{i}]={fmt(pad["xy_fusion"][0])}; py[{i}]={fmt(pad["xy_fusion"][1])};')
         ulp.extend([
-            'if (!board) { dlgMessageBox("Ouvrir le PCB cube_pcb1 (BRD), pas le schema."); exit(1); }',
+            'if (!board) { dlgMessageBox("Ouvrir le PCB cible (BRD), pas le schema."); exit(1); }',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
             '  B.elements(E) {',
@@ -274,9 +288,12 @@ def main():
                 ulp.append('  printf('+q(template)+', '+', '.join(names[v] for v in variables)+');')
             else:
                 ulp.append('  printf("%s", '+q(line+'\n')+');')
-        ulp.extend(['}', 'if (fileerror()) { dlgMessageBox("Erreur lors de la creation du script."); exit(1); }',
-                    'exit("SCRIPT \'" + scriptPath + "\';");'])
-        (args.output/'cube_pcb1_pistes_vias.ulp').write_text('\n'.join(ulp)+'\n', encoding='ascii')
+        ulp.extend(['}', 'if (fileerror()) { dlgMessageBox("Erreur lors de la creation du script."); exit(1); }'])
+        if args.prepare_only:
+            ulp.extend(['dlgMessageBox("Script genere sans application : " + scriptPath);', 'exit(0);'])
+        else:
+            ulp.append('exit("SCRIPT \'" + scriptPath + "\';");')
+        (args.output/report['ulp_filename']).write_text('\n'.join(ulp)+'\n', encoding='ascii')
         # Copie de lecture uniquement, avec marqueurs de couche : jamais livrée en .scr.
         (args.output/'commandes_audit.txt').write_text('\n'.join(lines)+'\n', encoding='ascii')
         report['replaced_nets'] = involved
