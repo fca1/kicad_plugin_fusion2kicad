@@ -1,0 +1,21 @@
+{
+  "checks_passed": true,
+  "checks": [
+    {
+      "bottom_layer_simulated": 16,
+      "segments_exact": 879,
+      "vias_exact": 124,
+      "zone_contours_exact": 0,
+      "nets_replaced": 48
+    },
+    {
+      "bottom_layer_simulated": 304,
+      "segments_exact": 879,
+      "vias_exact": 124,
+      "zone_contours_exact": 0,
+      "nets_replaced": 48
+    }
+  ],
+  "fusion_executed": false,
+  "drc_executed": false
+}
