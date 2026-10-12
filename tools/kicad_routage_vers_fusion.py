@@ -91,10 +91,10 @@ def main(argv=None):
     assert b is not None
     assert not nodes(k, 'arc') and not nodes(k, 'zone'), 'Arcs/zones KiCad : conversion non prévue'
     try:
-        from .regles_fusion_kicad import copper_mapping
+        from .regles_fusion_kicad import copper_mapping, mm
         from .jonctions_fusion import normalize
     except ImportError:
-        from regles_fusion_kicad import copper_mapping
+        from regles_fusion_kicad import copper_mapping, mm
         from jonctions_fusion import normalize
     layer_map = copper_mapping(b, k)
     layer_names = {int(l.get('number')): l.get('name') for l in document.findall('./drawing/layers/layer')}
@@ -135,6 +135,7 @@ def main(argv=None):
 
     errors, pad_report, net_map, reverse_net_map = [], [], {}, {}
     anchors = []
+    design_rules = {p.get('name'):p.get('value') for p in b.findall('./designrules/param')}
     for ref, e in elements.items():
         fp = footprints[ref]
         at = list(map(float, field(fp, 'at')))
@@ -179,6 +180,15 @@ def main(argv=None):
                     radius = min(float(ep.get('dx')), float(ep.get('dy')), *size)/2
                 elif ep.get('shape', 'round') in ('round', 'square', 'octagon'):
                     diameter = float(ep.get('diameter', '0'))
+                    if diameter == 0:
+                        # Diamètre automatique EAGLE : perçage et anneaux des
+                        # trois catégories de couches. Retenir le plus petit.
+                        drill = float(ep.get('drill'))
+                        rings = [min(mm(design_rules['rlMaxPad'+side]),
+                                     max(mm(design_rules['rlMinPad'+side]),
+                                         drill*float(design_rules['rvPad'+side])))
+                                 for side in ('Top','Inner','Bottom')]
+                        diameter = drill+2*min(rings)
                     radius = min(diameter, *size)/2
                     if ep.get('shape') == 'octagon': radius *= math.cos(math.pi/8)
             if radius and en:

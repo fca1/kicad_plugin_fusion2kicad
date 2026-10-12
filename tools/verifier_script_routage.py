@@ -39,7 +39,12 @@ def check(folder):
         for link in report['junctions']:
             a = link['anchor']
             assert link['net'] == a['net'] and link['layer'] in a['layers']
-            assert all(math.dist(p,a['at'])+link['width']/2 <= a['radius']+0.000002 for p in (link['start'],link['end'])), 'Liaison hors cuivre'
+            if 'second_anchor' in link:
+                b = link['second_anchor']
+                assert a['net']==b['net'] and link['layer'] in b['layers']
+                assert math.dist(a['at'],b['at'])/2+link['width']/2 <= min(a['radius'],b['radius'])+0.000002, 'Liaison hors des deux disques'
+            else:
+                assert all(math.dist(p,a['at'])+link['width']/2 <= a['radius']+0.000002 for p in (link['start'],link['end'])), 'Liaison hors cuivre'
         expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
     results = []

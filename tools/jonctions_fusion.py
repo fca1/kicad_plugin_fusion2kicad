@@ -42,6 +42,22 @@ def normalize(wires, anchors):
                 seen.add(key)
                 links.append(dict(net=w['net'], layer=w['layer'], width=w['width'],
                                   start=list(center), end=list(q), anchor=a))
+    # Deux pastilles/vias de même net peuvent se recouvrir sans centres liés.
+    # Chaque demi-capsule doit tenir dans son disque ; c'est plus restrictif
+    # qu'une simple intersection visuelle, donc aucun saut dans l'air possible.
+    for i, a in enumerate(anchors):
+        for b in anchors[:i]:
+            if a['net'] != b['net']: continue
+            distance = math.dist(a['at'],b['at'])
+            if distance <= EPS: continue
+            for layer in set(a['layers']) & set(b['layers']):
+                widths = [w['width'] for w in wires if w['net']==a['net'] and w['layer']==layer]
+                if not widths: continue
+                width = min(widths)
+                if distance/2+width/2 > min(a['radius'],b['radius'])-EPS: continue
+                links.append(dict(net=a['net'],layer=layer,width=width,
+                                  start=list(point(a['at'])),end=list(point(b['at'])),
+                                  anchor=a,second_anchor=b))
     # Une intersection d'axes doit être un sommet partagé, même si elle se
     # situe au milieu des deux segments (Fusion ne déduit pas tous les contacts).
     for i, a in enumerate(wires):
@@ -72,5 +88,5 @@ def normalize(wires, anchors):
         for a, b in zip(ordered, ordered[1:]):
             if math.dist(a, b) > EPS:
                 result.append(dict(w, start=list(a), end=list(b)))
-    result.extend({k:v for k,v in link.items() if k != 'anchor'} for link in links)
+    result.extend({k:v for k,v in link.items() if k not in ('anchor','second_anchor')} for link in links)
     return result, links
