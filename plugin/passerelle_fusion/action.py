@@ -62,7 +62,8 @@ class PasserelleFusion(pcbnew.ActionPlugin):
         self.name='Passerelle Fusion ↔ KiCad'
         self.category='Échange de cartes'
         self.description='Règles Fusion et retour pistes/vias depuis la carte ouverte'
-        self.show_toolbar_button=False
+        self.show_toolbar_button=True
+        self.icon_file_name=str(Path(__file__).with_name('icon.png'))
 
     def Run(self):
         parent=next((w for w in wx.GetTopLevelWindows() if 'pcb' in w.GetName().lower()),None)

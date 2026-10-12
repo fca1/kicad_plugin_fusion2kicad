@@ -106,3 +106,8 @@ Déploiement de la notice : commit 54b5370 créé, 14 tests passés. Le redémar
 ## 12 octobre 2026 — Plugin et connexions corrigées
 
 Terminé pour le plugin KiCad 10 et le défaut de connectivité observé sur cube_pcb1. Installé e986fd7, 21 tests passés, règles lues par KiCad/KRT sur 51 nets. Deux actions vérifiées dans l’interface. DRC Fusion final checked=true : 31 chevelus GND, 29 largeurs, 8 clearances, 14 bords, 7 perçages, 28 avertissements Wire Stub. 117 vias exacts ; 765 segments générés/752 après regroupement, couverture bidirectionnelle vérifiée. Paquet output/plugin_kicad ; preuves output/jonctions_cube_pcb1_final. Original KiCad non enregistré, copie Fusion non sauvegardée. Validation retour 4/6 couches et fabrication restent hors résultat acquis.
+
+
+## 12 octobre 2026 — Bouton dans la barre supérieure
+
+Demande utilisateur : afficher le plugin dans la barre supérieure et préciser son logo. Cause confirmée : show_toolbar_button=False et aucun icon_file_name dans ActionPlugin. Activation du bouton et icône propre à la passerelle : deux flèches bleue et orange, fond transparent, PNG 32 px avec source SVG. Paquet mis à jour ; installation après commit prévue.

@@ -9,7 +9,8 @@ de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
 ## Plugin KiCad — interface principale
 
 Le plugin autonome **Passerelle Fusion ↔ KiCad** est installé dans KiCad 10.
-Accès : **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
+Accès : bouton aux **deux flèches bleue et orange dans la barre supérieure**,
+ou **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
 Il utilise directement la carte ouverte, y compris ses modifications non
 enregistrées. Aucun serveur ni téléversement du fichier KiCad n'est nécessaire.
 

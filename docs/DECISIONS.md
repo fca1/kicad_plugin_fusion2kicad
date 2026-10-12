@@ -114,3 +114,8 @@ Déploiement de la notice : commit 54b5370 créé, 14 tests passés. Le redémar
 ## 12 octobre 2026 — Plugin et connexions corrigées
 
 Autorisation explicite utilisateur : remplacer le serveur par un plugin et corriger les connexions simultanément. Retenir pcbnew/wx KiCad 10 ; projets copiés, sources non enregistrées. Normalisation des seules jonctions dont le confinement dans le cuivre source est démontré, même net et même couche ; centres traversants liés sur toutes les couches. Conserver les 31 connexions GND non routées de la source, ne pas inventer leur routage. Ne pas confondre transfert électriquement cohérent avec DRC de fabrication vierge. Support 4/6 couches reste préparation jusqu’à essai réel.
+
+
+## 12 octobre 2026 — Bouton dans la barre supérieure
+
+Demande utilisateur : afficher le plugin dans la barre supérieure et préciser son logo. Cause confirmée : show_toolbar_button=False et aucun icon_file_name dans ActionPlugin. Activation du bouton et icône propre à la passerelle : deux flèches bleue et orange, fond transparent, PNG 32 px avec source SVG. Paquet mis à jour ; installation après commit prévue.

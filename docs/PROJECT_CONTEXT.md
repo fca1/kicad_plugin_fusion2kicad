@@ -127,3 +127,8 @@ Déploiement de la notice : commit 54b5370 créé, 14 tests passés. Le redémar
 ## 12 octobre 2026 — Plugin et connexions corrigées
 
 Le flux principal est maintenant le plugin natif KiCad 10, sans serveur. Il capture la carte ouverte et produit une copie des règles ou un ULP/SCR de retour. Installation e986fd7 vérifiée ; dialogue des deux actions testé. Sur cube_pcb1, correction des chevelus de 143 à 31 GND (31 déjà dans KiCad), 117 vias exacts, conservation des composants/contacts et couverture des pistes vérifiée. DRC non vierge : 29 largeurs, 8 clearances, 14 bords, 7 perçages et 28 Wire Stub. Retour 4/6 couches non validé réellement. Détails et preuves : docs/HISTORY/2026-10-12_plugin_connexions.md.
+
+
+## 12 octobre 2026 — Bouton dans la barre supérieure
+
+Demande utilisateur : afficher le plugin dans la barre supérieure et préciser son logo. Cause confirmée : show_toolbar_button=False et aucun icon_file_name dans ActionPlugin. Activation du bouton et icône propre à la passerelle : deux flèches bleue et orange, fond transparent, PNG 32 px avec source SVG. Paquet mis à jour ; installation après commit prévue.
