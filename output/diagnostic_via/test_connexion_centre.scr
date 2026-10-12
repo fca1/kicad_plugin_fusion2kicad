@@ -1,0 +1,7 @@
+# Diagnostic sur la copie uniquement : liaison entierement dans le disque du via DRIVE_IRQ.
+# Centre (132.8989 30.0036), rayon cuivre 0.3 mm, piste commencant 0.1 mm a droite.
+GRID MM;
+LAYER Top;
+LINE 'DRIVE_IRQ' 0.2 (132.8989 30.0036) (132.9989 30.0036);
+RATSNEST;
+DRC;
