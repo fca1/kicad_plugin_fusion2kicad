@@ -390,7 +390,7 @@ def main(argv=None):
             'if (bottomFound != 1) issue="Couche Bottom absente ou ambigue.";',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
-            '  B.signals(S) { S.polypours(P) { issue="Polygone deja present : remplacement non pris en charge. Utiliser une cible sans polygone."; } }',
+            '  B.signals(S) { S.polyPours(P) { issue="Polygone deja present : remplacement non pris en charge. Utiliser une cible sans polygone."; } }',
             '  B.elements(E) {',
             '    int found = -1;',
             f'    for (int i=0; i<{len(elements)}; i++) if (E.name==refs[i]) found=i;',

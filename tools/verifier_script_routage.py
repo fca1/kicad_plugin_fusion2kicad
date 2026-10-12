@@ -146,7 +146,7 @@ def check(folder):
         assert actual_zones == expected_zones, 'Zones différentes après relecture du livrable'
         if expected_zones:
             assert 'SET POLYGON_RATSNEST ON;' in commands and commands[-1] == 'RATSNEST;'
-            assert code.index('S.polypours(P)') < code.index('output(scriptPath'), 'Protection contre les doublons absente'
+            assert code.index('S.polyPours(P)') < code.index('output(scriptPath'), 'Protection contre les doublons absente'
         assert ripped == report['replaced_nets']
         results.append({'bottom_layer_simulated':bottom,'segments_exact':sum(actual_wires.values()),'vias_exact':sum(actual_vias.values()),'zone_contours_exact':sum(actual_zones.values()),'nets_replaced':len(ripped)})
     result = {'checks_passed':True, 'checks':results, 'fusion_executed':False, 'drc_executed':False}
