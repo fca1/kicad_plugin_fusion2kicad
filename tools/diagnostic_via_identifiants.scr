@@ -1,2 +1,3 @@
 # Test sans coordonnees : aucune creation de via.
-VIA 1-304;
+LAYER cb;
+VIA 1-64;
