@@ -136,3 +136,6 @@ Ajout de --confirm-apply, exclusif de --prepare-only. Pour 2 couches, après tou
 Référence de syntaxe : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-ULP-DIALOGS-REF.htm (dlgMessageBox, index 0, bouton par défaut et annulation).
 
 Suivi distinct : le logo proposé a été accepté et la publication publique GitHub du code sans cartes ni rapports privés a été autorisée. Ces deux demandes restent à terminer ; aucune publication confirmée à ce stade.
+
+
+Déploiement terminé : commit 4ae9cdfd1727612d28b1847d1795b7fec96d49bb, paquet output/plugin_confirmation_4ae9cdf ; 10 fichiers installés dans le plugin KiCad et comparés par SHA256. Rechargement de l’interface non effectué. Nouveau livrable généré à partir des instantanés du dernier essai utilisateur : C:/Users/frant/Downloads/cube_pcb1/cube_pcb1_output/fusion_76a347603098/resultat_confirmation/carte_fusion_pistes_vias.ulp. Relecture géométrique réussie ; ancien résultat conservé. Aucun lancement dans Fusion, aucune carte modifiée.
