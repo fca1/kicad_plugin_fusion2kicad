@@ -17,6 +17,9 @@ def build(destination):
     with zipfile.ZipFile(Path(destination)/'passerelle_fusion.zip','w',zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(package.rglob('*')):
             if path.is_file(): archive.write(path,path.relative_to(destination))
+    # Le compagnon est installé séparément dans les compléments Fusion.
+    shutil.copytree(ROOT/'fusion_addin/PasserelleKiCad', Path(destination)/'PasserelleKiCad',
+                    ignore=shutil.ignore_patterns('__pycache__'))
     return package
 
 

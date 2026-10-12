@@ -1,34 +1,44 @@
 """Interface native : carte courante et projet capturés directement dans KiCad."""
 from pathlib import Path
 import traceback
+import json
+import subprocess
+import uuid
 import pcbnew
 import wx
 from .service import run, run_command, create_from_brd
+from .workflow import open_board
+from .import_board import find_cli
 
 
 class BridgeDialog(wx.Dialog):
     def __init__(self, parent):
-        super().__init__(parent, title='Passerelle Fusion ↔ KiCad', size=(850,720),
+        super().__init__(parent, title='Passerelle Fusion ↔ KiCad', size=(900,800),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.target = None
+        self.process = None
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
         self.board = pcbnew.GetBoard()
         name = self.board.GetFileName() if self.board else ''
         layout.Add(wx.StaticText(panel,label='Carte ouverte : '+(name or '(aucune)')),0,wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='BRD Fusion source'),0,wx.LEFT|wx.TOP,10)
+        layout.Add(wx.StaticText(panel,label='BRD Fusion source (vide : lire le PCB actif dans Fusion pour le parcours automatique)'),0,wx.LEFT|wx.TOP,10)
         self.brd = wx.FilePickerCtrl(panel,message='Choisir le BRD XML Fusion',wildcard='Carte Fusion (*.brd)|*.brd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
+            'Préparer et router dans KiCad',
+            'Appliquer la carte ouverte dans Fusion',
             'Créer un projet KiCad depuis le BRD Fusion',
             'Importer les règles Fusion dans une copie du projet',
             'Préparer le retour des pistes et vias vers Fusion'],majorDimension=1,style=wx.RA_SPECIFY_COLS)
         layout.Add(self.mode,0,wx.EXPAND|wx.ALL,10)
-        if self.board and any(self.board.GetFootprints()): self.mode.SetSelection(1)
+        self.route = wx.CheckBox(panel,label='Router automatiquement avec KRT (classes conservées)')
+        self.route.SetValue(True)
+        layout.Add(self.route,0,wx.LEFT|wx.BOTTOM,10)
         layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT,10)
         self.folder = wx.DirPickerCtrl(panel,path=str(Path(name).parent if name else Path.home()),style=wx.DIRP_USE_TEXTCTRL)
         layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
-        hint=wx.StaticText(panel,label='Créer un projet : sélectionner le BRD et le dossier de destination.\nLes autres modes utilisent la carte ouverte, avec ses modifications non enregistrées.\nVias traversants uniquement. Le DRC Fusion reste nécessaire après le retour.')
+        hint=wx.StaticText(panel,label='Le résultat s’ouvre automatiquement dans un nouvel éditeur avec ses règles.\nLe retour automatique exige des dimensions conformes et un DRC KiCad sans erreur.\nFusion : add-in PasserelleKiCad actif, PCB cible au premier plan. Sauvegarde locale avant application.')
         layout.Add(hint,0,wx.ALL,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
@@ -47,28 +57,90 @@ class BridgeDialog(wx.Dialog):
         panel.SetSizer(layout)
         outer=wx.BoxSizer(wx.VERTICAL);outer.Add(panel,1,wx.EXPAND);self.SetSizer(outer)
         self.go.Bind(wx.EVT_BUTTON,self.prepare)
-        self.open.Bind(wx.EVT_BUTTON,lambda event: wx.LaunchDefaultApplication(str(self.target)))
-        close.Bind(wx.EVT_BUTTON,lambda event:self.EndModal(wx.ID_CLOSE))
+        self.open.Bind(wx.EVT_BUTTON,self.open_result)
+        self.timer=wx.Timer(self)
+        self.Bind(wx.EVT_TIMER,self.poll_worker,self.timer)
+        self.Bind(wx.EVT_CLOSE,self.on_close)
+        self.close_button=close
+        close.Bind(wx.EVT_BUTTON,self.on_close)
         self.CentreOnParent()
+
+    def on_close(self,event):
+        if self.process is not None:
+            if isinstance(event,wx.CloseEvent): event.Veto()
+            return
+        self.EndModal(wx.ID_CLOSE)
+
+    def open_result(self,event=None):
+        if self.target and self.target.suffix=='.kicad_pro':
+            open_board(pcbnew,self.target)
+        elif self.target:
+            wx.LaunchDefaultApplication(str(self.target))
+
+    def start_worker(self):
+        job=Path(self.folder.GetPath()).resolve()/('automatisation_'+uuid.uuid4().hex[:12])
+        job.mkdir(parents=True)
+        operation='prepare' if self.mode.GetSelection()==0 else 'apply'
+        config=dict(operation=operation,brd=self.brd.GetPath(),route=self.route.GetValue())
+        if operation=='apply':
+            if not self.board or not any(self.board.GetFootprints()):
+                raise ValueError('Ouvrir la carte KiCad routée avant de l’appliquer.')
+            snapshot=job/'instantane.kicad_pcb'
+            pcbnew.PCB_IO_MGR.Save(pcbnew.PCB_IO_MGR.KICAD_SEXP,str(snapshot),self.board)
+            config['snapshot']=str(snapshot)
+        config_path=job/'request.json'
+        config_path.write_text(json.dumps(config,ensure_ascii=False),encoding='utf-8')
+        python=find_cli(pcbnew).with_name('python.exe')
+        if not python.is_file(): raise ValueError('Python KiCad introuvable.')
+        self.log=(job/'execution.log').open('w',encoding='utf-8')
+        self.job=job
+        self.process=subprocess.Popen([str(python),'-B','-u','-X','utf8',str(Path(__file__).with_name('worker.py')),str(config_path)],
+            stdout=self.log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        for control in (self.go,self.mode,self.route,self.brd,self.folder,self.close_button): control.Disable()
+        self.result.SetValue('Opération en cours. Rapports : '+str(job))
+        self.timer.Start(500)
+
+    def poll_worker(self,event):
+        if self.process.poll() is None:
+            try:
+                text=(self.job/'execution.log').read_text(encoding='utf-8',errors='replace')
+                self.result.SetValue(text[-6000:] or 'Opération en cours…')
+            except OSError: pass
+            return
+        self.timer.Stop();self.log.close();self.process=None
+        for control in (self.go,self.mode,self.route,self.brd,self.folder,self.close_button): control.Enable()
+        try:
+            result=json.loads((self.job/'result.json').read_text(encoding='utf-8'))
+            self.result.SetValue(result['message'])
+            if result['ok']:
+                self.target=Path(result['target']);self.open.Enable()
+                if result.get('open_board'): self.open_result()
+        except Exception as error:
+            self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
 
     def prepare(self,event):
         self.go.Disable();self.open.Disable();self.target=None
         self.command.Clear();self.copy.Disable()
         try:
+            if self.mode.GetSelection()<2:
+                self.start_worker()
+                return
             with wx.BusyCursor():
-                if self.mode.GetSelection()==0:
+                if self.mode.GetSelection()==2:
                     self.target,message=create_from_brd(pcbnew,self.brd.GetPath(),self.folder.GetPath())
                 else:
-                    self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==1)
+                    self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==3)
             self.result.SetValue(message+'\n\n'+str(self.target));self.open.Enable()
-            if self.mode.GetSelection()==2:
+            if self.mode.GetSelection()==4:
                 self.command.SetValue(run_command(self.target));self.copy.Enable()
+            else:
+                self.open_result()
         except Exception as error:
             self.result.SetValue(str(error))
             # Le diagnostic technique reste disponible dans la console KiCad.
             print(traceback.format_exc())
         finally:
-            self.go.Enable()
+            if self.process is None: self.go.Enable()
 
     def copy_command(self,event):
         # Ne remplacer le presse-papiers qu'à la demande explicite du bouton.

@@ -135,10 +135,13 @@ def main(argv=None):
     ap.add_argument('--name', default='cube_pcb1', help='Nom du livrable (lettres, chiffres, _ et -)')
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument('--prepare-only', action='store_true', help="L'ULP génère le SCR sans l'exécuter")
+    ap.add_argument('--quiet-prepare', action='store_true', help='Sans dialogue de succès ; exige --prepare-only pour le compagnon Fusion')
     mode.add_argument('--confirm-apply', action='store_true', help="L'ULP propose d'appliquer le SCR après les contrôles (2 couches)")
     ap.add_argument('--strict-via-options', action='store_true', help='Refuser les options de fabrication de vias non transférables')
     ap.add_argument('--no-preserve-via-mask', action='store_true', help='Ne pas conserver les ouvertures forcées du masque original')
     args = ap.parse_args(argv)
+    if args.quiet_prepare and not args.prepare_only:
+        ap.error('--quiet-prepare exige --prepare-only.')
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', args.name):
         ap.error('Nom invalide : 1 à 64 lettres/chiffres, tirets ou underscores.')
     if __debug__ is False:
@@ -440,7 +443,9 @@ def main(argv=None):
                 '}',
                 'exit(0);'])
         elif args.prepare_only or inner_layers:
-            ulp.extend(['dlgMessageBox("Script genere sans application : " + scriptPath);', 'exit(0);'])
+            if not args.quiet_prepare:
+                ulp.append('dlgMessageBox("Script genere sans application : " + scriptPath);')
+            ulp.append('exit(0);')
         else:
             ulp.append('exit("SCRIPT \'" + scriptPath + "\';");')
         (args.output/report['ulp_filename']).write_text('\n'.join(ulp)+'\n', encoding='ascii')

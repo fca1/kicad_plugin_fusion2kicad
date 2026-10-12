@@ -219,3 +219,35 @@ déplacement du dépôt, régénérer le rapport avant d'exécuter le vérificat
 
 Pour reprendre le projet, lire [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md),
 [DECISIONS](docs/DECISIONS.md), puis [STATUS](docs/STATUS.md).
+
+## Parcours automatique Fusion ↔ KiCad
+
+Le plugin propose « Préparer et router dans KiCad » : laisser le BRD vide pour
+exporter le PCB actif de Fusion, ou sélectionner un BRD existant. Il crée une
+copie, transfère les règles, contrôle leur lecture par KRT, route et ouvre la
+carte résultante dans un nouvel éditeur avec son projet associé. Décocher KRT
+pour préparer et ouvrir seulement. L'éditeur initial et ses modifications restent
+ouverts. Le routage exige le plugin KiCad Routing Tools complet installé.
+
+« Appliquer la carte ouverte dans Fusion » capture les modifications KiCad,
+relit la cible Fusion, contrôle les dimensions et le DRC KiCad, puis prépare
+l'ULP. Le compagnon conserve un BRD avant application, contrôle l'identité et
+l'empreinte du contenu, exécute le retour et le DRC Fusion, et conserve un BRD
+après application et le rapport. Il n'enregistre pas le document cloud Fusion.
+Les erreurs DRC, connexions restantes et dimensions insuffisantes bloquent
+l'application automatique. Un délai dépassé exige de vérifier l'état de Fusion
+avant une nouvelle tentative. Les modes manuels restent disponibles.
+
+Installer le dossier `PasserelleKiCad` produit par `tools/build_plugin.py` dans
+`%APPDATA%/Autodesk/Autodesk Fusion 360/API/AddIns/`, puis démarrer ce complément
+via Scripts et compléments. Les échanges utilisent des fichiers locaux sous
+`%LOCALAPPDATA%/PasserelleFusion`, sans serveur réseau. Le PCB cible doit rester
+actif pendant l'opération. Retour automatique limité aux deux couches et aux
+restrictions du convertisseur (zones, arcs, correspondance des contacts).
+
+Validation du 12 octobre 2026 : 43 tests réussis et routage réel sur copie de
+cube_pcb1_unrouted.brd : 635 segments, 124 vias, zéro non-connecté. Toutes les
+largeurs de pistes passent ; six vias KRT sont trop petits pour leur classe.
+37 erreurs DRC subsistent. Le résultat est destiné au diagnostic, son retour
+automatique est refusé. Ceci ne constitue pas une validation de fabrication.
+L'application native du nouveau compagnon reste à tester sur une copie dédiée.
