@@ -64,14 +64,15 @@ def run(pcbnew, board, brd, destination, rules):
             check(output)
         report = json.loads((output/'rapport_conversion.json').read_text(encoding='utf-8'))
         target = output
-        message = (f"{report['segments_kicad']} segments source, {report['vias_kicad']} vias, {report['zones_kicad']} zone cuivre.\n"
+        message = (f"{report['segments_kicad']} segments source, {report['vias_kicad']} vias, {report['zones_kicad']} zone(s) cuivre.\n"
                    f"{len(report['junctions'])} liaisons explicites contenues dans le cuivre.\n"
                    'Copier la commande RUN ci-dessous et la valider dans le PCB cible ouvert dans Fusion.\n'
                    'Elle vérifie la carte, génère le script et applique les pistes, vias et zones prises en charge.\n'
                    'Le routage des nets concernés est remplacé. Contrôler ensuite le DRC Fusion.\n'
                    'Les contacts non prouvés restent inchangés. Application 4/6 couches non prise en charge.')
         if report['zones_kicad']:
-            message += ('\nLa zone conserve son contour, son net, son isolation et ses connexions directes. '
+            message += ('\nChaque zone conserve son contour, son net, son isolation et ses connexions directes. '
+                        'Une seule zone par couche est acceptée ; sa priorité est normalisée sans concurrence sur cette couche. '
                         'Fusion recalcule le cuivre avec ses règles : vérifier le remplissage et le DRC. '
                         'La cible doit être sans polygone ; une seconde application est refusée pour éviter les doublons.')
         (output/'README.txt').write_text(message, encoding='utf-8')

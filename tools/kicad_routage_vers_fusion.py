@@ -72,20 +72,28 @@ def sig(w):
 
 
 def copper_zones(k, layer_map, net_map, transform):
-    """Conserve un contour électrique simple ; Fusion recalcule son remplissage.
+    """Conserve des contours simples, au plus un par couche cuivre.
 
     Les priorités concurrentes, trous et thermiques n'ont pas une traduction
     démontrée. Les refuser évite un résultat apparemment complet mais différent.
     """
     zones = nodes(k, 'zone')
-    assert len(zones) <= 1, 'Zones multiples : interactions de remplissage non prises en charge'
+    occupied_layers = set()
     result = []
     for z in zones:
         allowed = {'net', 'layer', 'uuid', 'name', 'hatch', 'connect_pads',
                    'min_thickness', 'fill', 'polygon', 'filled_polygon', 'priority', 'locked'}
         assert all(isinstance(x, list) and x[0] in allowed for x in z[1:]), 'Zone : option non prise en charge (keepout, couches ou réglage spécifique)'
         assert field(z, 'layer') in ([l] for l in layer_map), 'Zone : couche cuivre unique requise'
-        assert field(z, 'priority', ['0']) == ['0'], 'Zone : priorité non prise en charge'
+        layer = field(z, 'layer')[0]
+        assert layer not in occupied_layers, 'Zones multiples sur une même couche : interactions de remplissage non prises en charge'
+        occupied_layers.add(layer)
+        priority = field(z, 'priority', ['0'])
+        assert len(priority) == 1 and re.fullmatch(r'[0-9]+', priority[0]), 'Zone : priorité invalide'
+        # Sans autre zone sur cette couche, la priorité ne départage aucun
+        # remplissage. Le rang Fusion 1 est donc conservé indépendamment de
+        # la priorité KiCad. Les polygones déjà présents en cible restent
+        # refusés par l'ULP avant application.
         cp = field(z, 'connect_pads', [])
         assert cp and cp[0] == 'yes', 'Zone : seules les connexions directes sont prises en charge'
         assert len(cp) == 2 and cp[1][0] == 'clearance', 'Zone : isolation explicite requise'

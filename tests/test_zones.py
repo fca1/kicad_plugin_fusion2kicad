@@ -40,7 +40,8 @@ class ZoneTests(unittest.TestCase):
                     ZONE.replace('(fill yes','(fill yes (mode hatch)'),
                     ZONE.replace('(layer "B.Cu")','(layers "F.Cu" "B.Cu")'),
                     ZONE.replace('(zone','(zone (keepout (tracks not_allowed))'),
-                    ZONE.replace('(zone','(zone (priority 1)'),
+                    ZONE.replace('(zone','(zone (priority -1)'),
+                    ZONE.replace('(zone','(zone (priority 1.5)'),
                     ZONE.replace('(min_thickness 0.1)','(min_thickness nan)'),
                     ZONE.replace('(xy 100 80) (xy 100 130)','(xy 100 130) (xy 100 80)'),
                     ZONE.replace('(xy 40 130)','(xy 40 80)'),
@@ -73,6 +74,39 @@ class ZoneTests(unittest.TestCase):
                                  ('CHANGE ISOLATE 0.2','CHANGE ISOLATE 0.3')]:
                 ulp.write_text(code.replace(before,after))
                 with self.subTest(before=before), self.assertRaises(AssertionError): check(out)
+
+    def test_distinct_layers_with_priorities_and_same_layer_rejection(self):
+        bottom = ZONE.replace('(zone', '(zone (priority 6)')
+        top = bottom.replace('B.Cu', 'F.Cu')
+        result = self.extract(parse('(kicad_pcb '+bottom+top+')'))
+        self.assertEqual([(z['layer'], z['rank']) for z in result], [(16, 1), (1, 1)])
+        # Une priorité différente ou un contour disjoint ne doit pas contourner
+        # le refus : les interactions sur une même couche ne sont pas validées.
+        for other in (bottom.replace('priority 6', 'priority 2'),
+                      bottom.replace('40 ', '140 ').replace('100 ', '200 ')):
+            with self.assertRaisesRegex(AssertionError, 'même couche'):
+                self.extract(parse('(kicad_pcb '+bottom+other+')'))
+
+    def test_two_layer_delivery_and_missing_zone_detection(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            pcb = root/'zones.kicad_pcb'
+            original = (ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8')
+            bottom = ZONE.replace('(zone', '(zone (priority 6)')
+            pcb.write_text(original.rstrip()[:-1]+bottom+bottom.replace('B.Cu', 'F.Cu')+')', encoding='utf-8')
+            out = root/'resultat'
+            main([str(pcb), str(ROOT/'inputs/cube_pcb1/original.brd'), '--output', str(out)])
+            check(out)
+            result = json.loads((out/'verification_script.json').read_text())
+            self.assertTrue(all(c['zone_contours_exact'] == 2 for c in result['checks']))
+            report = json.loads((out/'rapport_conversion.json').read_text())
+            ulp = out/report['ulp_filename']
+            lines = ulp.read_text().splitlines(keepends=True)
+            polygon_line = next(i for i, line in enumerate(lines) if "POLYGON 'GND'" in line)
+            del lines[polygon_line]
+            ulp.write_text(''.join(lines))
+            with self.assertRaisesRegex(AssertionError, 'Zones différentes'):
+                check(out)
 
     def test_arc_rejection_is_specific_and_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
