@@ -4,6 +4,7 @@ Exécuter avec le Python fourni par KiCad ; passer --krt vers son répertoire.
 Ce contrôle charge une copie en mémoire et n'enregistre jamais le PCB.
 """
 import argparse
+import atexit
 import json
 from pathlib import Path
 import sys
@@ -19,6 +20,9 @@ def verify(folder, name, krt):
         raise ValueError('KiCad ne charge pas le projet généré.')
     project = manager.GetProject(project_path)
     if project is None: raise ValueError('Projet KiCad introuvable après chargement.')
+    # KiCad possède un verrou même en lecture : libérer le projet sans sauvegarde,
+    # y compris lorsqu'une assertion interrompt le contrôle.
+    atexit.register(manager.UnloadProject, project, False)
     board = pcbnew.LoadBoard(pcb_path)
     board.SetProject(project)
     settings = board.GetDesignSettings().m_NetSettings
