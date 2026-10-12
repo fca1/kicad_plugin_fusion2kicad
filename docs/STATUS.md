@@ -169,3 +169,8 @@ Demande explicite : séparateurs Windows et Linux adaptés à l’OS. Cause du f
 
 
 Chemins natifs déployés : commit 4c05cac6055cd8a49817c9e79f21affe83a6d38c, 10 fichiers installés comparés par SHA256. Paquet output/plugin_chemins_4c05cac. Rechargement KiCad requis ; aucun SCR appliqué dans Fusion.
+
+
+## 12 octobre 2026 — Une seule commande RUN pour appliquer le retour
+
+Clarification utilisateur et accord explicite « go » : une seule ligne copiée dans Fusion doit effectuer le travail sans lancer l’ULP séparément ni copier ensuite SCRIPT. Le mode --prepare-only imposé par le plugin expliquait les deux étapes ; le générateur dispose déjà d’un exit(SCRIPT...) automatique. Modification : activation de ce mode existant, commande RUN pointant vers le fichier ULP déjà généré, libellé et bouton « Copier la commande RUN », notice correspondante. Chemins natifs conservés. Les contrôles cible et les erreurs d’écriture restent avant l’application. Le générateur refuse toujours l’application 4/6 couches non validée ; préparation CLI conservée. 21 tests réussis sous Python KiCad, dont fichier ULP présent, commande native, absence de confirmation supplémentaire et ordre des contrôles avant SCRIPT. Aucune exécution complète dans Fusion ni nouveau DRC effectués pendant cette tâche.

@@ -11,11 +11,11 @@ from .core.kicad_routage_vers_fusion import main as convert
 from .core.verifier_script_routage import check
 
 
-def script_command(folder):
-    """Le SCR sera créé par l'ULP dans Fusion, au même emplacement."""
+def run_command(folder):
+    """L'ULP déjà présent vérifie la cible puis génère et applique le SCR."""
     # Path choisit WindowsPath ou PosixPath selon l'OS du plugin.
-    path = str((Path(folder)/'carte_fusion_pistes_vias.scr').resolve())
-    return "SCRIPT '" + path.replace("'", "''") + "';"
+    path = str((Path(folder)/'carte_fusion_pistes_vias.ulp').resolve())
+    return "RUN '" + path.replace("'", "''") + "';"
 
 
 def run(pcbnew, board, brd, destination, rules):
@@ -60,16 +60,16 @@ def run(pcbnew, board, brd, destination, rules):
         # En préparation : le clic dans KiCad ne déclenche aucune action Fusion.
         with contextlib.redirect_stdout(io.StringIO()):
             convert([str(snapshot),str(inputs/'original.brd'),'--output',str(output),
-                     '--name','carte_fusion','--prepare-only'])
+                     '--name','carte_fusion'])
             check(output)
         report = json.loads((output/'rapport_conversion.json').read_text(encoding='utf-8'))
         target = output
         message = (f"{report['segments_kicad']} segments source, {report['vias_kicad']} vias.\n"
                    f"{len(report['junctions'])} liaisons explicites contenues dans le cuivre.\n"
-                   'Lancer carte_fusion_pistes_vias.ulp sur une copie du PCB Fusion.\n' +
-                   'L’ULP crée le SCR sans appliquer le routage.\n'
-                   'Ensuite, copier la commande SCRIPT ci-dessous dans Fusion, puis contrôler le DRC.\n' +
-                   'Les contacts non prouvés restent inchangés. Retour 4/6 couches non validé dans Fusion.')
+                   'Copier la commande RUN ci-dessous et la valider dans le PCB cible ouvert dans Fusion.\n'
+                   'Elle vérifie la carte, génère le script et applique les pistes et vias en une seule fois.\n'
+                   'Le routage des nets concernés est remplacé. Contrôler ensuite le DRC Fusion.\n'
+                   'Les contacts non prouvés restent inchangés. Application 4/6 couches non prise en charge.')
         (output/'README.txt').write_text(message, encoding='utf-8')
     (job/'capture.json').write_text(json.dumps({'carte_ouverte':str(source),
         'kicad':pcbnew.GetBuildVersion(),'snapshot_inclut_modifications_non_enregistrees':True,

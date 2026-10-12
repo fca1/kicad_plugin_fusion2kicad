@@ -3,7 +3,7 @@ from pathlib import Path
 import traceback
 import pcbnew
 import wx
-from .service import run, script_command
+from .service import run, run_command
 
 
 class BridgeDialog(wx.Dialog):
@@ -30,10 +30,10 @@ class BridgeDialog(wx.Dialog):
         layout.Add(hint,0,wx.ALL,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='Commande Fusion — à utiliser après avoir exécuté l’ULP'),0,wx.LEFT,10)
+        layout.Add(wx.StaticText(panel,label='Commande à coller dans Fusion — vérifie et applique le routage en une seule fois'),0,wx.LEFT,10)
         self.command = wx.TextCtrl(panel,style=wx.TE_READONLY)
         layout.Add(self.command,0,wx.EXPAND|wx.ALL,10)
-        self.copy = wx.Button(panel,label='Copier la commande SCRIPT');self.copy.Disable()
+        self.copy = wx.Button(panel,label='Copier la commande RUN');self.copy.Disable()
         layout.Add(self.copy,0,wx.LEFT|wx.BOTTOM,10)
         self.copy.Bind(wx.EVT_BUTTON,self.copy_command)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -57,7 +57,7 @@ class BridgeDialog(wx.Dialog):
                 self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==0)
             self.result.SetValue(message+'\n\n'+str(self.target));self.open.Enable()
             if self.mode.GetSelection()==1:
-                self.command.SetValue(script_command(self.target));self.copy.Enable()
+                self.command.SetValue(run_command(self.target));self.copy.Enable()
         except Exception as error:
             self.result.SetValue(str(error))
             # Le diagnostic technique reste disponible dans la console KiCad.
