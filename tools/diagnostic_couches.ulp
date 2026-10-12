@@ -1,0 +1,16 @@
+// Lecture seule : aucun script de modification ni sauvegarde de carte.
+if (!board) exit(1);
+string report = filesetext(argv[0], ".txt");
+output(report, "wt") {
+  printf("Constantes Top=%d Bottom=%d Pads=%d Vias=%d\n", LAYER_TOP, LAYER_BOTTOM, LAYER_PADS, LAYER_VIAS);
+  board(B) {
+    printf("Carte=%s\n", B.name);
+    B.layers(L) printf("Couche %d %s used=%d\n", L.number, L.name, L.used);
+    B.signals(S) {
+      S.wires(W) printf("Piste %s couche=%d\n", S.name, W.layer);
+      S.vias(V) printf("Via %s %d-%d\n", S.name, V.start, V.end);
+    }
+  }
+}
+dlgMessageBox("Diagnostic en lecture seule termine : " + report);
+exit(0);
