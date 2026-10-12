@@ -174,3 +174,6 @@ Champ vide signalé : lecture de l’interface confirme le mode import des règl
 ## 12 octobre 2026 — Chemin SCRIPT natif
 
 Demande explicite : séparateurs Windows et Linux adaptés à l’OS. Cause du format établi : script_command utilisait resolve().as_posix(), imposant / sous Windows. Remplacement par str(resolve()), qui utilise automatiquement WindowsPath ou PosixPath. Cela corrige le format ; aucun message de refus Fusion ne permet de conclure que les slashs étaient la cause d’un échec. Test d’intégration réel KiCad réussi sous Windows, y compris commande native et chemins avec apostrophe. Pas d’essai sous Linux. Déploiement après commit.
+
+
+Chemins natifs déployés : commit 4c05cac6055cd8a49817c9e79f21affe83a6d38c, 10 fichiers installés comparés par SHA256. Paquet output/plugin_chemins_4c05cac. Rechargement KiCad requis ; aucun SCR appliqué dans Fusion.
