@@ -40,7 +40,16 @@ Compatible et testé avec KiCad 10.0.7 et lecteur KRT 0.23.0. PCB 2/4/6 couches,
 vias traversants exclusivement ; retour réel 4/6 couches encore non validé.
 Les règles personnalisées existantes non vides sont refusées. Les règles Fusion
 non transposées et les majorations conservatrices sont détaillées dans le rapport.
-Les arcs et zones de cuivre restent hors du périmètre du retour.
+Les arcs de pistes restent refusés. Une zone cuivre pleine unique, avec contour
+droit sans trou, connexions directes et suppression des îlots toujours/jamais,
+dispose désormais d'une conversion en polygone électrique Fusion. La zone GND
+ayant déclenché le refus entre dans ce périmètre. Les autres options sont refusées
+explicitement. Le contour, le net, la couche et les paramètres sont transmis ;
+Fusion recalcule le remplissage selon ses règles, sans recopier le cuivre en cache
+de KiCad. Contrôler ensuite le DRC et la connectivité. Une cible contenant déjà
+un polygone est refusée avant modification, y compris à la seconde application.
+**Extension zones en validation : génération et relecture testées ; compilation
+et remplissage réels dans Fusion encore à vérifier sur la copie diagnostic_zone.**
 
 Validation réelle cube_pcb1 : 117/117 vias, chevelus Fusion **143 → 31**, tous
 les 31 restants sur GND comme dans KiCad. Couverture des pistes contrôlée dans les

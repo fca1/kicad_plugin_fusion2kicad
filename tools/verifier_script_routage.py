@@ -71,6 +71,13 @@ def check(folder):
                     assert a['radius'] == a['source_wire']['width']/2
         expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
+    # Relire les contours depuis KiCad, indépendamment de la liste du rapport.
+    expected_zones = collections.Counter()
+    for z in nodes(source, 'zone'):
+        vertices = tuple(tuple(round(float(v),6) for v in p[1:]) for p in field(nodes(z,'polygon')[0],'pts'))
+        cp = nodes(z,'connect_pads')[0]
+        expected_zones[(net(z), field(z,'layer')[0], float(field(z,'min_thickness')[0]),
+                        float(field(cp,'clearance')[0]), field(nodes(z,'fill')[0],'island_removal_mode') == ['1'], vertices)] += 1
     results = []
     modern_code = 'int viaBottom' in code
     for bottom in ((16,304) if modern_code else (16,64,304)):
@@ -90,6 +97,7 @@ def check(folder):
             else:
                 commands.extend((form % tuple(constants[v.strip()] for v in rest.split(','))).splitlines())
         actual_wires, actual_vias = collections.Counter(), collections.Counter()
+        actual_zones, polygon_settings = collections.Counter(), {}
         layer, drill = None, None
         ripped = []
         for line in commands:
@@ -106,6 +114,19 @@ def check(folder):
                 assert int(top)==1 and int(end)==constants['viaBottom']
                 actual_vias[(inverse.get(name,name),coords(x,y),float(size),drill)] += 1
                 continue
+            match = re.fullmatch(r"POLYGON '([^']+)' ([\d.]+) ((?:\([-\d.]+ [-\d.]+\) ?)+);", line)
+            if match:
+                name, width, points = match.groups()
+                pts = tuple(coords(x,y) for x,y in re.findall(r'\(([-\d.]+) ([-\d.]+)\)',points))
+                assert len(pts) >= 4 and pts[0] == pts[-1], 'Polygone non fermé'
+                assert polygon_settings.get('ORPHANS') in ('ON','OFF')
+                assert polygon_settings == {'POUR':'SOLID', 'THERMALS':'OFF', 'ORPHANS':polygon_settings['ORPHANS'], 'RANK':'1', 'ISOLATE':polygon_settings.get('ISOLATE')}, 'Paramètres de polygone absents ou différents'
+                actual_zones[(inverse.get(name,name),layer,float(width),float(polygon_settings['ISOLATE']),polygon_settings['ORPHANS']=='ON',pts[:-1])] += 1
+                continue
+            match = re.fullmatch(r'CHANGE (POUR|THERMALS|ORPHANS|RANK|ISOLATE) ([\w.]+);',line)
+            if match:
+                polygon_settings[match[1]] = match[2]
+                continue
             if line.startswith('LAYER '):
                 selected = line[6:-1]
                 if selected.startswith("'"):
@@ -119,11 +140,15 @@ def check(folder):
                 ripped.append(re.fullmatch(r"RIPUP '([^']+)';",line)[1])
             else:
                 display='DISPLAY '+ ' '.join(str(constants[k]) for k in ('top','bottom','padsLayer','viasLayer'))+';'
-                assert line in ('GRID MM;',display, 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;', 'CHANGE STOP OFF;', 'RATSNEST;'), line
+                assert line in ('GRID MM;',display, 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;', 'CHANGE STOP OFF;', 'SET POLYGON_RATSNEST ON;', 'RATSNEST;'), line
         assert actual_wires == expected_wires, 'Segments différents après relecture du livrable'
         assert actual_vias == expected_vias, 'Vias différents après relecture du livrable'
+        assert actual_zones == expected_zones, 'Zones différentes après relecture du livrable'
+        if expected_zones:
+            assert 'SET POLYGON_RATSNEST ON;' in commands and commands[-1] == 'RATSNEST;'
+            assert code.index('S.polypours(P)') < code.index('output(scriptPath'), 'Protection contre les doublons absente'
         assert ripped == report['replaced_nets']
-        results.append({'bottom_layer_simulated':bottom,'segments_exact':sum(actual_wires.values()),'vias_exact':sum(actual_vias.values()),'nets_replaced':len(ripped)})
+        results.append({'bottom_layer_simulated':bottom,'segments_exact':sum(actual_wires.values()),'vias_exact':sum(actual_vias.values()),'zone_contours_exact':sum(actual_zones.values()),'nets_replaced':len(ripped)})
     result = {'checks_passed':True, 'checks':results, 'fusion_executed':False, 'drc_executed':False}
     (folder/'verification_script.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(result,indent=2))

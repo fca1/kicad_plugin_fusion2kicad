@@ -71,6 +71,62 @@ def sig(w):
             tuple(sorted(tuple(round(v, 6) for v in w[k]) for k in ('start', 'end'))))
 
 
+def copper_zones(k, layer_map, net_map, transform):
+    """Conserve un contour électrique simple ; Fusion recalcule son remplissage.
+
+    Les priorités concurrentes, trous et thermiques n'ont pas une traduction
+    démontrée. Les refuser évite un résultat apparemment complet mais différent.
+    """
+    zones = nodes(k, 'zone')
+    assert len(zones) <= 1, 'Zones multiples : interactions de remplissage non prises en charge'
+    result = []
+    for z in zones:
+        allowed = {'net', 'layer', 'uuid', 'name', 'hatch', 'connect_pads',
+                   'min_thickness', 'fill', 'polygon', 'filled_polygon', 'priority', 'locked'}
+        assert all(isinstance(x, list) and x[0] in allowed for x in z[1:]), 'Zone : option non prise en charge (keepout, couches ou réglage spécifique)'
+        assert field(z, 'layer') in ([l] for l in layer_map), 'Zone : couche cuivre unique requise'
+        assert field(z, 'priority', ['0']) == ['0'], 'Zone : priorité non prise en charge'
+        cp = field(z, 'connect_pads', [])
+        assert cp and cp[0] == 'yes', 'Zone : seules les connexions directes sont prises en charge'
+        assert len(cp) == 2 and cp[1][0] == 'clearance', 'Zone : isolation explicite requise'
+        clearance = float(cp[1][1])
+        width = float(field(z, 'min_thickness')[0])
+        assert math.isfinite(clearance) and clearance >= 0 and math.isfinite(width) and width > 0, 'Zone : dimensions invalides'
+        fill = field(z, 'fill', [])
+        assert fill and fill[0] == 'yes', 'Zone : remplir dans KiCad avant conversion'
+        assert all(isinstance(x, list) and x[0] in {'thermal_gap', 'thermal_bridge_width', 'island_removal_mode', 'mode'} for x in fill[1:]), 'Zone : paramètre de remplissage non pris en charge'
+        assert field(['fill']+fill, 'mode', ['polygon']) == ['polygon'], 'Zone hachurée non prise en charge'
+        island_mode = field(['fill']+fill, 'island_removal_mode', ['2'])
+        assert island_mode in (['0'], ['1']), 'Zone : suppression des îlots selon leur aire non prise en charge'
+        polygons = nodes(z, 'polygon')
+        assert len(polygons) == 1 and len(polygons[0]) == 2, 'Zone : contour unique sans trou requis'
+        pts = field(polygons[0], 'pts', [])
+        assert 3 <= len(pts) <= 1000 and all(p[0] == 'xy' and len(p) == 3 for p in pts), 'Zone : contour droit requis'
+        xy = [transform(p[1:]) for p in pts]
+        assert all(math.isfinite(v) for p in xy for v in p), 'Zone : coordonnées invalides'
+        assert len(set(map(tuple, xy))) == len(xy), 'Zone : sommets répétés ou trou non pris en charge'
+        # Intersections et contacts entre arêtes non adjacentes sont ambigus pour
+        # les deux moteurs. Même les intersections colinéaires sont rejetées.
+        def cross(a, b, c):
+            return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+        for i, a in enumerate(xy):
+            b = xy[(i+1) % len(xy)]
+            for j in range(i+2, len(xy)):
+                if i == 0 and j == len(xy)-1: continue
+                c, d = xy[j], xy[(j+1) % len(xy)]
+                overlap = all(max(min(a[t], b[t]), min(c[t], d[t])) <= min(max(a[t], b[t]), max(c[t], d[t])) for t in (0, 1))
+                assert not (overlap and cross(a,b,c)*cross(a,b,d) <= 0 and cross(c,d,a)*cross(c,d,b) <= 0), 'Zone : contour auto-intersectant'
+        assert abs(sum(cross([0,0], a, xy[(i+1)%len(xy)]) for i,a in enumerate(xy))) > 1e-10, 'Zone : aire nulle'
+        for fp in nodes(k, 'footprint'):
+            for item in [fp]+nodes(fp, 'pad'):
+                assert field(item, 'zone_connect', ['2']) == ['2'], 'Zone : connexion locale de pastille non directe'
+        signal = net_map.get(net(z))
+        assert signal, 'Zone : signal non associé aux contacts Fusion'
+        result.append(dict(net=signal, layer=layer_map[field(z,'layer')[0]], width=width,
+                           isolate=clearance, vertices=xy, thermals=False, orphans=island_mode == ['1'], rank=1))
+    return result
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('kicad', type=Path)
@@ -91,7 +147,7 @@ def main(argv=None):
     document = ET.parse(args.original).getroot()
     b = document.find('./drawing/board')
     assert b is not None
-    assert not nodes(k, 'arc') and not nodes(k, 'zone'), 'Arcs/zones KiCad : conversion non prévue'
+    assert not nodes(k, 'arc'), 'Arcs de pistes KiCad : conversion non prise en charge'
     try:
         from .regles_fusion_kicad import copper_mapping, mm
         from .jonctions_fusion import normalize
@@ -199,6 +255,7 @@ def main(argv=None):
                 anchors.append(dict(net=en, at=eagle_xy, radius=radius, layers=layers,
                                     source=f'{ref}.{number}'))
     assert not errors, '\n'.join(errors)
+    zones = copper_zones(k, layer_map, net_map, transform)
     wires = []
     for s in nodes(k, 'segment'):
         sn = net_map[net(s)]
@@ -248,7 +305,9 @@ def main(argv=None):
               'widths_mm': sorted(set(w['width'] for w in wires)),
               'via_sizes_mm': sorted(set((v['diameter'],v['drill']) for v in vias)),
               'via_fabrication_flags_not_transferred': [v for v in vias if v['capping'] != 'no' or v['filling'] != 'no'],
-              'pads': pad_report, 'segments': wires, 'vias': vias,
+              'pads': pad_report, 'segments': wires, 'vias': vias, 'zones': zones,
+              'zones_kicad': len(zones),
+              'zone_fill_recomputed_by_fusion': bool(zones),
               'fusion_segments': fusion_wires, 'junctions': junctions,
               'layer_mapping':layer_map, 'source_layer_names':layer_names,
               'fusion_layer_mapping_verified':False}
@@ -263,7 +322,7 @@ def main(argv=None):
     if args.output:
         # L'import remplace le routage des nets concernés, pour éviter doublons et
         # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
-        involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias})
+        involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias} | {z['net'] for z in zones})
         assert not any(s.findall('polygon') for s in signals.values()), 'Polygones : remplacement non prévu'
         lines = [f'# PCB {args.name} : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
                  '# Remplace le routage des nets cites. Aucun composant, pad ou net logique modifie.',
@@ -288,6 +347,15 @@ def main(argv=None):
             lines.append('CHANGE STOP OFF;')
             lines.append(f"CHANGE DRILL {fmt(v['drill'])};")
             lines.append(f"VIA {quoted(v['net'])} {fmt(v['diameter'])} ROUND 1-@VIA_BOTTOM@{' STOP' if stop else ''} {point(v['at'])};")
+        for z in zones:
+            klayer = next(k for k,v in layer_map.items() if v == z['layer'])
+            lines.append('LAYER @TOP@;' if klayer == 'F.Cu' else 'LAYER @BOTTOM@;' if klayer == 'B.Cu' else 'LAYER '+quoted(layer_names[z['layer']])+';')
+            lines.extend(['CHANGE POUR SOLID;', 'CHANGE THERMALS OFF;', 'CHANGE ORPHANS '+('ON;' if z['orphans'] else 'OFF;'),
+                          'CHANGE RANK 1;', f"CHANGE ISOLATE {fmt(z['isolate'])};"])
+            # Retour au premier sommet : fermeture explicite du polygone.
+            lines.append(f"POLYGON {quoted(z['net'])} {fmt(z['width'])} "+' '.join(point(p) for p in z['vertices']+[z['vertices'][0]])+';')
+        if zones:
+            lines.append('SET POLYGON_RATSNEST ON;')
         lines.append('RATSNEST;')
         args.output.mkdir(parents=True, exist_ok=True)
         # Les numéros EAGLE exportés ne sont pas ceux de toutes les versions Fusion.
@@ -322,6 +390,7 @@ def main(argv=None):
             'if (bottomFound != 1) issue="Couche Bottom absente ou ambigue.";',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
+            '  B.signals(S) { S.polypours(P) { issue="Polygone deja present : remplacement non pris en charge. Utiliser une cible sans polygone."; } }',
             '  B.elements(E) {',
             '    int found = -1;',
             f'    for (int i=0; i<{len(elements)}; i++) if (E.name==refs[i]) found=i;',
