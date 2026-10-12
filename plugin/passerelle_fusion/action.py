@@ -26,15 +26,13 @@ class BridgeDialog(wx.Dialog):
         self.brd = wx.FilePickerCtrl(panel,message='Choisir le BRD XML Fusion',wildcard='Carte Fusion (*.brd)|*.brd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
-            'Préparer et router dans KiCad',
+            'Préparer la carte et ouvrir le dialogue KRT',
             'Appliquer la carte ouverte dans Fusion',
             'Créer un projet KiCad depuis le BRD Fusion',
             'Importer les règles Fusion dans une copie du projet',
             'Préparer le retour des pistes et vias vers Fusion'],majorDimension=1,style=wx.RA_SPECIFY_COLS)
         layout.Add(self.mode,0,wx.EXPAND|wx.ALL,10)
-        self.route = wx.CheckBox(panel,label='Router automatiquement avec KRT (classes conservées)')
-        self.route.SetValue(True)
-        layout.Add(self.route,0,wx.LEFT|wx.BOTTOM,10)
+        layout.Add(wx.StaticText(panel,label='Dans KRT, choisir le routage et ses paramètres, puis le démarrer.'),0,wx.LEFT|wx.BOTTOM,10)
         layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT,10)
         self.folder = wx.DirPickerCtrl(panel,path=str(Path(name).parent if name else Path.home()),style=wx.DIRP_USE_TEXTCTRL)
         layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
@@ -81,7 +79,7 @@ class BridgeDialog(wx.Dialog):
         job=Path(self.folder.GetPath()).resolve()/('automatisation_'+uuid.uuid4().hex[:12])
         job.mkdir(parents=True)
         operation='prepare' if self.mode.GetSelection()==0 else 'apply'
-        config=dict(operation=operation,brd=self.brd.GetPath(),route=self.route.GetValue())
+        config=dict(operation=operation,brd=self.brd.GetPath())
         if operation=='apply':
             if not self.board or not any(self.board.GetFootprints()):
                 raise ValueError('Ouvrir la carte KiCad routée avant de l’appliquer.')
@@ -96,7 +94,7 @@ class BridgeDialog(wx.Dialog):
         self.job=job
         self.process=subprocess.Popen([str(python),'-B','-u','-X','utf8',str(Path(__file__).with_name('worker.py')),str(config_path)],
             stdout=self.log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-        for control in (self.go,self.mode,self.route,self.brd,self.folder,self.close_button): control.Disable()
+        for control in (self.go,self.mode,self.brd,self.folder,self.close_button): control.Disable()
         self.result.SetValue('Opération en cours. Rapports : '+str(job))
         self.timer.Start(500)
 
@@ -108,13 +106,14 @@ class BridgeDialog(wx.Dialog):
             except OSError: pass
             return
         self.timer.Stop();self.log.close();self.process=None
-        for control in (self.go,self.mode,self.route,self.brd,self.folder,self.close_button): control.Enable()
+        for control in (self.go,self.mode,self.brd,self.folder,self.close_button): control.Enable()
         try:
             result=json.loads((self.job/'result.json').read_text(encoding='utf-8'))
             self.result.SetValue(result['message'])
             if result['ok']:
                 self.target=Path(result['target']);self.open.Enable()
-                if result.get('open_board'): self.open_result()
+                if result.get('open_board'):
+                    open_board(pcbnew,self.target,with_krt=result.get('open_krt',False))
         except Exception as error:
             self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
 

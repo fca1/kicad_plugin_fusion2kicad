@@ -222,12 +222,17 @@ Pour reprendre le projet, lire [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md),
 
 ## Parcours automatique Fusion ↔ KiCad
 
-Le plugin propose « Préparer et router dans KiCad » : laisser le BRD vide pour
-exporter le PCB actif de Fusion, ou sélectionner un BRD existant. Il crée une
-copie, transfère les règles, contrôle leur lecture par KRT, route et ouvre la
-carte résultante dans un nouvel éditeur avec son projet associé. Décocher KRT
-pour préparer et ouvrir seulement. L'éditeur initial et ses modifications restent
-ouverts. Le routage exige le plugin KiCad Routing Tools complet installé.
+Le plugin propose « Préparer la carte et ouvrir le dialogue KRT » : laisser le
+BRD vide pour exporter le PCB actif de Fusion, ou sélectionner un BRD existant.
+Il crée une copie, transfère les règles, puis ouvre sa carte dans un nouvel
+éditeur et affiche la boîte de dialogue native KiCad Routing Tools. Choisir
+les nets, le routage et les paramètres dans KRT, puis démarrer le routage.
+La passerelle ne lance aucun routage à cette étape et n'impose pas les options
+CLI du précédent parcours. Fermer KRT permet aussi d'inspecter la carte d'abord.
+Les contrôles avant retour Fusion restent actifs, quels que soient les choix KRT.
+L'éditeur initial et ses modifications restent ouverts. Le plugin KiCad Routing
+Tools complet doit être installé. Si un dialogue KiCad de démarrage retarde le
+chargement plus d'une minute, ouvrir KRT avec son bouton après l'avoir fermé.
 
 « Appliquer la carte ouverte dans Fusion » capture les modifications KiCad,
 relit la cible Fusion, contrôle les dimensions et le DRC KiCad, puis prépare

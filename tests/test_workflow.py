@@ -7,7 +7,8 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+import xml.etree.ElementTree as ET
+from unittest.mock import patch, Mock
 
 from tools.build_plugin import build
 try:
@@ -57,6 +58,50 @@ class WorkflowTests(unittest.TestCase):
         with patch.object(self.workflow,'find_cli',return_value=self.root/'kicad-cli.exe'), patch.object(self.workflow.subprocess,'Popen') as popen:
             self.workflow.open_board(pcbnew,project)
             self.assertEqual(popen.call_args.args[0],[str(editor),str(project.with_suffix('.kicad_pcb'))])
+            self.assertNotIn('PASSERELLE_FUSION_KRT_BOARD',popen.call_args.kwargs['env'])
+            self.workflow.open_board(pcbnew,project,with_krt=True)
+            self.assertEqual(popen.call_args.kwargs['env']['PASSERELLE_FUSION_KRT_BOARD'],
+                             str(project.with_suffix('.kicad_pcb').resolve()))
+            self.assertNotIn('PASSERELLE_FUSION_KRT_BOARD',os.environ)
+
+    def test_prepare_for_dialog_imports_rules_without_routing(self):
+        with patch.object(self.workflow,'find_krt',return_value=self.root), patch.object(self.workflow,'run_process') as run:
+            result=self.workflow.prepare_for_krt(pcbnew,self.root,str(ROOT/'inputs/cube_pcb1/original.brd'))
+            run.assert_not_called()
+        self.assertTrue(result['open_krt'])
+        board=pcbnew.LoadBoard(str(Path(result['target']).with_suffix('.kicad_pcb')))
+        self.assertGreater(len(list(board.GetFootprints())),0)
+        source=ET.parse(ROOT/'inputs/cube_pcb1/original.brd').getroot()
+        copper=[w for w in source.findall('./drawing/board/signals/signal/wire') if w.get('layer') in ('1','16')]
+        vias=source.findall('./drawing/board/signals/signal/via')
+        self.assertEqual(len(list(board.GetTracks())),len(copper)+len(vias))
+        report=json.loads((Path(result['target']).parent/'rapport_regles.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(report['assignments']),51)
+
+    def test_dialog_waits_for_correct_editor_and_consumes_request_once(self):
+        dialog=importlib.import_module('passerelle_fusion.krt_dialog')
+        target=self.root/'target.kicad_pcb'
+        board=Mock();board.GetFileName.return_value=str(self.root/'other.kicad_pcb')
+        window=Mock();window.IsShown.return_value=True
+        with patch.dict(os.environ,{dialog.ENVIRONMENT_KEY:str(target)}), patch.object(dialog.wx,'CallLater') as later, patch.object(dialog.pcbnew,'GetBoard',return_value=board), patch.object(dialog.wx,'GetTopLevelWindows',return_value=[window]), patch.object(dialog,'show_krt') as show:
+            dialog.schedule_requested_dialog()
+            self.assertNotIn(dialog.ENVIRONMENT_KEY,os.environ)
+            callback=later.call_args.args[1]
+            callback();show.assert_not_called()
+            board.GetFileName.return_value=str(target)
+            later.call_args.args[1]();show.assert_called_once()
+            count=later.call_count
+            dialog.schedule_requested_dialog()
+            self.assertEqual(later.call_count,count)
+        self.assertEqual(json.loads(target.with_suffix('.krt-dialog.json').read_text())['state'],'dialogue_closed')
+
+    def test_dialog_timeout_never_opens_on_another_board(self):
+        dialog=importlib.import_module('passerelle_fusion.krt_dialog')
+        target=self.root/'target.kicad_pcb'
+        with patch.dict(os.environ,{dialog.ENVIRONMENT_KEY:str(target)}), patch.object(dialog.wx,'CallLater') as later, patch.object(dialog.pcbnew,'GetBoard',return_value=None), patch.object(dialog.wx,'GetTopLevelWindows',return_value=[]), patch.object(dialog,'show_krt') as show, patch.object(dialog.wx,'MessageBox'), patch.object(dialog.time,'monotonic',side_effect=[0,61]):
+            dialog.schedule_requested_dialog();later.call_args.args[1]()
+            show.assert_not_called()
+        self.assertEqual(json.loads(target.with_suffix('.krt-dialog.json').read_text())['state'],'timeout')
 
     def test_bad_dimensions_prevent_any_apply_request(self):
         job=self.root/'job';job.mkdir()

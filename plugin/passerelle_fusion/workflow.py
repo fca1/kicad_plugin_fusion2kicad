@@ -109,7 +109,19 @@ def export_source(folder):
     return result
 
 
-def prepare_and_route(pcbnew, job, brd='', route=True):
+def prepare_for_krt(pcbnew, job, brd=''):
+    # L'étape utilisateur ne lance jamais la CLI : seul le dialogue natif KRT
+    # décidera du routage, après chargement de la copie dans son propre éditeur.
+    find_krt()
+    result = prepare_and_route(pcbnew, job, brd, route=False)
+    result['open_krt'] = True
+    result['message'] = ('Carte et règles préparées. Le dialogue KRT va s’ouvrir dans le nouvel éditeur.\n'
+                         'Choisir le routage et ses paramètres, puis le démarrer dans KRT.\n'
+                         'Aucun routage n’a été lancé par la passerelle.\nProjet : '+result['target'])
+    return result
+
+
+def prepare_and_route(pcbnew, job, brd='', route=False):
     source = export_source(job) if not brd else None
     brd = Path(brd) if brd else Path(source['path'])
     print('Import BRD et transfert des règles…', flush=True)
@@ -183,11 +195,15 @@ def apply_to_fusion(pcbnew, job, snapshot):
                 message=f"Retour appliqué dans {result['name']}. DRC exécuté : {result['drc_checked']}, {len(result['errors'])} signalements.\nSauvegarde : {result['backup']}\nLe document Fusion reste non enregistré.")
 
 
-def open_board(pcbnew, project):
+def open_board(pcbnew, project, with_krt=False):
     board = Path(project).with_suffix('.kicad_pcb')
     editor = find_cli(pcbnew).with_name('pcbnew.exe' if sys.platform=='win32' else 'pcbnew')
     if not board.is_file() or not editor.is_file():
         raise ValueError('Carte ou éditeur introuvable pour l’ouverture automatique.')
     # Un processus indépendant charge le projet frère de la carte et conserve
     # l'éditeur d'origine, même si son document n'est pas enregistré.
-    return subprocess.Popen([str(editor), str(board)])
+    environment = os.environ.copy()
+    environment.pop('PASSERELLE_FUSION_KRT_BOARD', None)
+    if with_krt:
+        environment['PASSERELLE_FUSION_KRT_BOARD'] = str(board.resolve())
+    return subprocess.Popen([str(editor), str(board)], env=environment)
