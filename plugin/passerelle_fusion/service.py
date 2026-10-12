@@ -6,6 +6,7 @@ import json
 import shutil
 import uuid
 
+from .import_board import import_board
 from .core.regles_fusion_kicad import transfer
 from .core.kicad_routage_vers_fusion import main as convert
 from .core.verifier_script_routage import check
@@ -26,6 +27,8 @@ def run(pcbnew, board, brd, destination, rules):
         raise ValueError('Ouvrir une carte KiCad avec un nom de fichier.')
     if not pcbnew.GetBuildVersion().startswith('10.'):
         raise ValueError('Cette version du plugin nécessite KiCad 10.')
+    if not any(board.GetFootprints()):
+        raise ValueError('La carte KiCad ouverte est vide. Choisir « Créer un projet KiCad depuis le BRD Fusion ».')
     source = Path(board.GetFileName()).resolve()
     # Un dossier neuf conserve les instantanés audités sans écraser un projet.
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
@@ -51,15 +54,7 @@ def run(pcbnew, board, brd, destination, rules):
         report = transfer(inputs/'original.brd', snapshot, project, output,
                           'carte_fusion', copied_dru if dru.exists() else None)
         target = output/'carte_fusion.kicad_pro'
-        message = (f"{len(report['classes'])} classes, {len(report['assignments'])} nets.\n"
-                   'Ouvrir le projet généré pour router avec ces règles dans KRT.\n'
-                   'Les règles non traduites et les majorations sont dans le rapport.\n')
-        message += '\n'.join(f"{c['class']} : piste {c['after']['track_width']:g} mm ; clearance {c['after']['clearance']:g} mm" for c in report['classes'])+'\n\n'
-        if report['modern_rules']['rules']:
-            message += 'Minima DRC des pistes : '+', '.join(
-                f"{c['class']} {c['track_width_minimum']:g} mm" for c in report['classes'])+'\n'
-            message += 'Transfert moderne partiel : consulter le rapport et les avertissements.\n' if not report['modern_rules']['complete'] else 'Règles modernes présentes traitées ; autres limites dans le rapport.\n'
-        message += '\n'.join(report.get('warnings', []))
+        message = rules_message(report)
     else:
         # En préparation : le clic dans KiCad ne déclenche aucune action Fusion.
         with contextlib.redirect_stdout(io.StringIO()):
@@ -83,3 +78,47 @@ def run(pcbnew, board, brd, destination, rules):
         'kicad':pcbnew.GetBuildVersion(),'snapshot_inclut_modifications_non_enregistrees':True,
         'source_originale_enregistree':False},ensure_ascii=False,indent=2),encoding='utf-8')
     return target, message
+
+
+def rules_message(report):
+    message = (f"{len(report['classes'])} classes, {len(report['assignments'])} nets.\n"
+               'Ouvrir le résultat puis sa carte avant de router dans KRT.\n'
+               'Les règles sont dans ce nouveau projet ; la carte actuellement ouverte reste inchangée.\n'
+               'Les règles non traduites et les majorations sont dans le rapport.\n')
+    message += '\n'.join(f"{c['class']} : piste {c['after']['track_width']:g} mm ; clearance {c['after']['clearance']:g} mm" for c in report['classes'])+'\n\n'
+    if report['modern_rules']['rules']:
+        message += 'Minima DRC des pistes : '+', '.join(
+            f"{c['class']} {c['track_width_minimum']:g} mm" for c in report['classes'])+'\n'
+        message += 'Transfert moderne partiel : consulter le rapport et les avertissements.\n' if not report['modern_rules']['complete'] else 'Règles modernes présentes traitées ; autres limites dans le rapport.\n'
+    message += '\n'.join(report.get('warnings', []))
+    return message
+
+
+def create_from_brd(pcbnew, brd, destination):
+    """Parcours autonome autorisé : BRD -> carte -> projet -> règles."""
+    brd = Path(brd).resolve()
+    if not brd.is_file() or brd.suffix.lower() != '.brd':
+        raise ValueError('Sélectionner le BRD XML Fusion source.')
+    if not pcbnew.GetBuildVersion().startswith('10.'):
+        raise ValueError('Cette version du plugin nécessite KiCad 10.')
+    job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
+    inputs, output = job/'sources', job/'resultat'
+    inputs.mkdir(parents=True)
+    source = inputs/'original.brd'
+    shutil.copy2(brd, source)
+    imported = import_board(pcbnew, source, inputs)
+    report = transfer(source, inputs/'carte.kicad_pcb', inputs/'carte.kicad_pro',
+                      output, 'carte_fusion')
+    shutil.copy2(inputs/'rapport_import.json', output/'rapport_import.json')
+    (job/'capture.json').write_text(json.dumps({
+        'operation': 'creation_depuis_brd', 'brd_source': str(brd),
+        'kicad': pcbnew.GetBuildVersion(), 'carte_ouverte_modifiee': False,
+        'import': imported}, ensure_ascii=False, indent=2), encoding='utf-8')
+    message = 'Projet créé depuis le BRD Fusion.\n'+rules_message(report)
+    message += '\nRapport d’import : '+str(output/'rapport_import.json')
+    for warning in imported.get('warnings', []):
+        message += '\nAvertissement import : '+str(warning)
+    if imported.get('statistics', {}).get('zones', 0):
+        message += ('\nZones importées : vérifier et recalculer leur remplissage dans KiCad. '
+                    'Les paramètres des zones ne sont pas corrigés par le transfert des règles.')
+    return output/'carte_fusion.kicad_pro', message

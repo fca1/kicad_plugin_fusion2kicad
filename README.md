@@ -11,19 +11,31 @@ de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
 Le plugin autonome **Passerelle Fusion ↔ KiCad** est installé dans KiCad 10.
 Accès : bouton aux **deux flèches bleue et orange dans la barre supérieure**,
 ou **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
-Il utilise directement la carte ouverte, y compris ses modifications non
-enregistrées. Aucun serveur ni téléversement du fichier KiCad n'est nécessaire.
+Le mode de création importe directement un BRD Fusion, même si la carte ouverte
+est vide. Les modes de transfert des règles et de retour utilisent la carte
+ouverte, y compris ses modifications non enregistrées.
 
-1. Importer normalement le BRD dans KiCad et disposer d'un projet `.kicad_pro`.
-2. Dans la passerelle, sélectionner le BRD Fusion source et **Importer les règles**.
-3. Ouvrir le projet créé avec **Ouvrir le résultat**, puis travailler dans KRT.
-   BIG_POWER = 0,8 mm et POWER = 0,5 mm pour l'exemple cube_pcb1.
+1. Dans la passerelle, sélectionner **Créer un projet KiCad depuis le BRD Fusion**.
+2. Choisir le BRD et le dossier des résultats, puis **Préparer**. L'importeur
+   EAGLE de KiCad 10 crée la carte ; le plugin crée le projet et applique les
+   règles prises en charge. Aucun schéma n'est importé.
+3. Cliquer **Ouvrir le résultat**, puis ouvrir la carte `carte_fusion.kicad_pcb`
+   depuis ce nouveau projet avant de lancer KRT. Les règles concernent cette
+   copie : rester sur l'ancien projet laisserait ses anciennes largeurs actives.
 4. Après routage, lancer la passerelle sur cette carte et sélectionner **Préparer
    le retour**, puis **Préparer**. Cliquer **Copier la commande RUN** et coller
    cette unique commande dans le PCB cible ouvert dans Fusion. L’ULP vérifie la
    carte, génère le script et applique immédiatement les pistes et vias.
    Contrôler ensuite le DRC. L’application 4/6 couches reste non prise en charge ;
    la préparation seule reste disponible par le générateur CLI.
+
+Pour une carte déjà importée et modifiée, utiliser **Importer les règles Fusion
+dans une copie du projet**. Ce mode nécessite le `.kicad_pro` associé.
+L'import direct utilise `kicad-cli` de KiCad 10 installé avec l'éditeur, dans un
+processus séparé. Le rapport de l'importeur est conservé dans `rapport_import.json`
+et son journal dans `sources/import.log`. Les erreurs bloquent la préparation ;
+les avertissements et les limites du transfert des règles restent affichés.
+Référence : [import PCB KiCad 10](https://docs.kicad.org/10.0/en/cli/cli.html).
 
 Chaque opération crée un dossier neuf `fusion_<identifiant>` avec sources,
 résultats et rapport. Le projet initial n'est pas enregistré ou écrasé.

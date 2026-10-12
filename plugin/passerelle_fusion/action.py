@@ -3,7 +3,7 @@ from pathlib import Path
 import traceback
 import pcbnew
 import wx
-from .service import run, run_command
+from .service import run, run_command, create_from_brd
 
 
 class BridgeDialog(wx.Dialog):
@@ -20,13 +20,15 @@ class BridgeDialog(wx.Dialog):
         self.brd = wx.FilePickerCtrl(panel,message='Choisir le BRD XML Fusion',wildcard='Carte Fusion (*.brd)|*.brd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
+            'Créer un projet KiCad depuis le BRD Fusion',
             'Importer les règles Fusion dans une copie du projet',
             'Préparer le retour des pistes et vias vers Fusion'],majorDimension=1,style=wx.RA_SPECIFY_COLS)
         layout.Add(self.mode,0,wx.EXPAND|wx.ALL,10)
+        if self.board and any(self.board.GetFootprints()): self.mode.SetSelection(1)
         layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT,10)
         self.folder = wx.DirPickerCtrl(panel,path=str(Path(name).parent if name else Path.home()),style=wx.DIRP_USE_TEXTCTRL)
         layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
-        hint=wx.StaticText(panel,label='La copie inclut les modifications présentes dans l’éditeur.\nFermer les réglages de carte après les avoir validés avant de lancer la passerelle.\nVias traversants uniquement. Le DRC Fusion reste nécessaire après le retour.')
+        hint=wx.StaticText(panel,label='Créer un projet : sélectionner le BRD et le dossier de destination.\nLes autres modes utilisent la carte ouverte, avec ses modifications non enregistrées.\nVias traversants uniquement. Le DRC Fusion reste nécessaire après le retour.')
         layout.Add(hint,0,wx.ALL,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
@@ -54,9 +56,12 @@ class BridgeDialog(wx.Dialog):
         self.command.Clear();self.copy.Disable()
         try:
             with wx.BusyCursor():
-                self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==0)
+                if self.mode.GetSelection()==0:
+                    self.target,message=create_from_brd(pcbnew,self.brd.GetPath(),self.folder.GetPath())
+                else:
+                    self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==1)
             self.result.SetValue(message+'\n\n'+str(self.target));self.open.Enable()
-            if self.mode.GetSelection()==1:
+            if self.mode.GetSelection()==2:
                 self.command.SetValue(run_command(self.target));self.copy.Enable()
         except Exception as error:
             self.result.SetValue(str(error))
@@ -84,7 +89,7 @@ class PasserelleFusion(pcbnew.ActionPlugin):
     def defaults(self):
         self.name='Passerelle Fusion ↔ KiCad'
         self.category='Échange de cartes'
-        self.description='Règles Fusion et retour pistes/vias depuis la carte ouverte'
+        self.description='Import BRD Fusion, règles et retour du routage'
         self.show_toolbar_button=True
         self.icon_file_name=str(Path(__file__).with_name('icon.png'))
 

@@ -7,6 +7,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import subprocess
 
 from tools.build_plugin import build
 
@@ -20,12 +22,76 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(pcbnew, 'Exécuter avec le Python KiCad pour tester le plugin')
 class PluginIntegrationTests(unittest.TestCase):
+    def service(self, folder):
+        # Les imports différés ne doivent pas pointer vers le paquet temporaire
+        # d'un test précédent, supprimé à sa sortie.
+        for name in list(sys.modules):
+            if name == 'passerelle_fusion' or name.startswith('passerelle_fusion.'):
+                del sys.modules[name]
+        package = build(folder/'bundle')
+        sys.path.insert(0, str(package.parent))
+        self.addCleanup(sys.path.remove, str(package.parent))
+        return importlib.import_module('passerelle_fusion.service')
+
+    def test_brd_import_without_open_board_and_source_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)/'chemin avec espaces et é'; folder.mkdir()
+            service = self.service(folder)
+            source = ROOT/'inputs/cube_pcb1/original.brd'
+            before = source.read_bytes()
+            for attempt in range(2):
+                target, message = service.create_from_brd(pcbnew, source, folder/'jobs')
+                self.assertTrue(target.is_file())
+                board = pcbnew.LoadBoard(str(target.with_suffix('.kicad_pcb')))
+                # Quatre empreintes supplémentaires représentent les trous libres.
+                self.assertEqual(len(list(board.GetFootprints())), 92)
+                report = json.loads((target.parent/'rapport_regles.json').read_text(encoding='utf-8'))
+                self.assertEqual(len(report['assignments']), 51)
+                self.assertTrue(target.with_suffix('.kicad_dru').is_file())
+                self.assertIn('Projet créé depuis le BRD', message)
+                manager = pcbnew.SETTINGS_MANAGER()
+                self.assertTrue(manager.LoadProject(str(target), False))
+                project = manager.GetProject(str(target))
+                try:
+                    board.SetProject(project)
+                    self.assertEqual(board.GetNetCount(), 52)
+                finally:
+                    manager.UnloadProject(project, False)
+            self.assertEqual(len(list((folder/'jobs').glob('fusion_*'))), 2)
+            self.assertEqual(source.read_bytes(), before)
+
+    def test_import_failures_never_publish_a_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            service = self.service(folder)
+            importer = importlib.import_module('passerelle_fusion.import_board')
+            source = ROOT/'inputs/cube_pcb1/original.brd'
+            version = subprocess.CompletedProcess([], 0, '10.0.7', '')
+            failure = subprocess.CompletedProcess([], 1, '', 'échec import')
+            with patch.object(importer.subprocess, 'run', side_effect=[version, failure]):
+                with self.assertRaisesRegex(ValueError, 'Import BRD échoué'):
+                    service.create_from_brd(pcbnew, source, folder/'jobs')
+            with patch.object(importer.subprocess, 'run', side_effect=[version, subprocess.TimeoutExpired([],180)]):
+                with self.assertRaisesRegex(ValueError, '180 secondes'):
+                    service.create_from_brd(pcbnew, source, folder/'jobs')
+            with patch.object(importer, 'find_cli', side_effect=ValueError('kicad-cli introuvable')):
+                with self.assertRaisesRegex(ValueError, 'introuvable'):
+                    service.create_from_brd(pcbnew, source, folder/'jobs')
+            self.assertFalse(list((folder/'jobs').glob('*/resultat')))
+
+    def test_empty_board_explains_the_new_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            service = self.service(folder)
+            board = pcbnew.BOARD(); board.SetFileName(str(folder/'empty.kicad_pcb'))
+            with self.assertRaisesRegex(ValueError, 'Créer un projet KiCad depuis le BRD'):
+                service.run(pcbnew, board, ROOT/'inputs/cube_pcb1/original.brd', folder/'jobs', True)
+            self.assertFalse((folder/'jobs').exists())
+
     def test_live_snapshot_both_modes_and_original_preserved(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            package = build(root/'bundle')
-            sys.path.insert(0,str(package.parent))
-            service = importlib.import_module('passerelle_fusion.service')
+            service = self.service(root)
             pcb = root/'source.kicad_pcb'; pro = root/'source.kicad_pro'
             shutil.copy2(ROOT/'inputs/cube_pcb1/route.kicad_pcb',pcb)
             shutil.copy2(ROOT/'inputs/cube_pcb1/source.kicad_pro',pro)
@@ -68,4 +134,3 @@ class PluginIntegrationTests(unittest.TestCase):
                 self.assertEqual(before,{p:hashlib.sha256(p.read_bytes()).hexdigest() for p in before})
             finally:
                 manager.UnloadProject(project,False)
-                sys.path.remove(str(package.parent))
