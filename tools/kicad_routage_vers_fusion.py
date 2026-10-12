@@ -171,8 +171,8 @@ def main(argv=None):
                 errors.append(f'{ref}.{number}: erreur {err:.9f} mm, net {en!r} -> {kn!r}')
             pad_report.append({'component': ref, 'pad': number, 'net': en, 'xy_fusion': eagle_xy, 'error_mm': err})
             # Disque inscrit commun aux deux pastilles : limite conservatrice,
-            # indépendante de leur rotation. Les diamètres automatiques et les
-            # formes personnalisées sont exclus faute de preuve géométrique.
+            # indépendante de leur rotation. Les diamètres automatiques sont
+            # calculés avec les anneaux ; les formes personnalisées sont exclues.
             size = list(map(float, field(kp, 'size')))
             radius = 0.
             if kp[3] in ('circle', 'rect', 'roundrect', 'oval'):

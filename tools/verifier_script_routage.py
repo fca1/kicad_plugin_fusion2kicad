@@ -53,8 +53,8 @@ def check(folder):
                 assert a['net']==b['net'] and link['layer'] in b['layers']
                 assert math.dist(a['at'],b['at'])/2+link['width']/2 <= min(a['radius'],b['radius'])+0.000002, 'Liaison hors des deux disques'
             else:
-                # Rectangle de la liaison et cap côté centre dans le disque ;
-                # cap à l'arrivée déjà contenu dans la piste source.
+                # La capsule tient dans l'union du disque d'ancrage et du
+                # disque garanti au point de raccordement de la piste.
                 w = link['endpoint_wire']
                 assert w in report['segments'] and (w['net'],w['layer'])==(link['net'],link['layer'])
                 assert link['width'] <= w['width']

@@ -108,6 +108,27 @@ def normalize(wires, anchors):
         for a, b in zip(ordered, ordered[1:]):
             if math.dist(a, b) > EPS:
                 result.append(dict(w, start=list(a), end=list(b)))
+    # Ne conserver qu'une forêt des raccordements nécessaires. Les axes
+    # source restent tous présents ; seuls les nouveaux ponts redondants sont
+    # supprimés. Un via/pad traversant relie ses centres sur toutes ses couches.
+    parent = {}
+    def find(k):
+        parent.setdefault(k,k)
+        if parent[k] != k: parent[k] = find(parent[k])
+        return parent[k]
+    def join(a,b):
+        a,b = find(a),find(b)
+        if a == b: return False
+        parent[a] = b
+        return True
+    def key(w,p): return (w['net'],w['layer'],*point(p))
+    for w in result: join(key(w,w['start']),key(w,w['end']))
+    for a in anchors:
+        keys = [(a['net'],layer,*point(a['at'])) for layer in a['layers']]
+        for k in keys[1:]: join(keys[0],k)
+    links = [w for w in sorted(links,key=lambda w:(
+        w['width'] < w['anchor'].get('min_width',0), math.dist(w['start'],w['end'])))
+        if join(key(w,w['start']),key(w,w['end']))]
     result.extend({k:v for k,v in link.items() if k not in ('anchor','second_anchor','container_wire','endpoint_wire')} for link in links)
     return result, links
 

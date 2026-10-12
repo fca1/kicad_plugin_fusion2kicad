@@ -47,6 +47,7 @@ def run(pcbnew, board, brd, destination, rules):
         message = (f"{len(report['classes'])} classes, {len(report['assignments'])} nets.\n"
                    'Ouvrir le projet généré pour router avec ces règles dans KRT.\n'
                    'Les règles non traduites et les majorations sont dans le rapport.\n')
+        message += '\n'.join(f"{c['class']} : piste {c['after']['track_width']:g} mm ; clearance {c['after']['clearance']:g} mm" for c in report['classes'])+'\n\n'
         message += '\n'.join(report.get('warnings', []))
     else:
         # En préparation : le clic dans KiCad ne déclenche aucune action Fusion.
