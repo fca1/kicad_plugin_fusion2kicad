@@ -1,0 +1,10 @@
+{
+  "kicad_version": "10.0.7",
+  "krt_version": "0.23.0",
+  "nets_checked": 51,
+  "values_checked_per_net": 4,
+  "kicad_effective_classes_match": true,
+  "krt_reader_matches": true,
+  "routing_executed": false,
+  "gui_dialog_checked": false
+}

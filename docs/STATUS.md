@@ -101,3 +101,8 @@ Le test test_connexion_centre.scr a d’abord été interrompu par « Unknown la
 Aucun document Fusion sauvegardé ; copie active laissée modifiée avec les 117 vias et la liaison diagnostique supplémentaire. Export distinct apres_connexion_centre.brd conservé. Aucun générateur de connexion automatique ajouté : une normalisation des jonctions pistes/pads/vias, sans cuivre supplémentaire hors cuivre existant, reste à concevoir et à tester avant validation électrique du retour. Notice web et README des livrables actualisés ; 14 tests réussis. L’ancien échec 0/117 reste un fait historique, plus le résultat courant.
 
 Déploiement de la notice : commit 54b5370 créé, 14 tests passés. Le redémarrage du serveur a été refusé par le contrôle automatique (« blocked by policy », sans motif détaillé) avant exécution. Ne pas considérer cette révision comme déployée : processus précédent b6eff20 conservé ; les fichiers statiques sur disque peuvent refléter la notice récente. Aucun contournement tenté.
+
+
+## 12 octobre 2026 — Plugin et connexions corrigées
+
+Terminé pour le plugin KiCad 10 et le défaut de connectivité observé sur cube_pcb1. Installé e986fd7, 21 tests passés, règles lues par KiCad/KRT sur 51 nets. Deux actions vérifiées dans l’interface. DRC Fusion final checked=true : 31 chevelus GND, 29 largeurs, 8 clearances, 14 bords, 7 perçages, 28 avertissements Wire Stub. 117 vias exacts ; 765 segments générés/752 après regroupement, couverture bidirectionnelle vérifiée. Paquet output/plugin_kicad ; preuves output/jonctions_cube_pcb1_final. Original KiCad non enregistré, copie Fusion non sauvegardée. Validation retour 4/6 couches et fabrication restent hors résultat acquis.

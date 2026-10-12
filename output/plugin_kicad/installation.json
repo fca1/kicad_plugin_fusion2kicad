@@ -1,0 +1,14 @@
+{
+  "commit": "e986fd77984cd59b77bd994b36f7b7bf910570ba",
+  "destination": "C:\\Users\\frant\\Documents\\KiCad\\10.0\\3rdparty\\plugins\\passerelle_fusion",
+  "sha256": {
+    "action.py": "863ccf80d796d4761e240d40ed905c597a5b070da71e24bdff6fc1f98fc1d05b",
+    "service.py": "466780567e7a40f503f35010a342bc4f9e63cb2fd82e066bac5e521a1fd8dffe",
+    "__init__.py": "06770d81fedad506c85835ec466d86c45dd0a3faafe754e7fea1d6d7fc2733bb",
+    "core\\jonctions_fusion.py": "e59a6c90b14b35931026d1203ce396d68b77ed8c6e25434fa952da4394c62426",
+    "core\\kicad_routage_vers_fusion.py": "8ffe309a63e132b3988a50a382df8e6069a3a22ab99756a2797c3a90409aa1a9",
+    "core\\regles_fusion_kicad.py": "32023036c24c1f9138170e26072b708ce986a7e43fa52457862aa810006afb8d",
+    "core\\verifier_script_routage.py": "1d4dc9a31b1a4c5d1049b5b99d9573abba1b4b9badc6372aceff07e43681923f",
+    "core\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

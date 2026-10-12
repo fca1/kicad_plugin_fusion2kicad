@@ -1,0 +1,24 @@
+{
+  "coverage_bidirectional": true,
+  "tolerance_mm": 2e-06,
+  "segments_generated": 765,
+  "segments_fusion": 752,
+  "vias_exact": 117,
+  "components_plain_contacts_unchanged": true,
+  "airwires_by_net": {
+    "GND": 31
+  },
+  "junctions_added": 116,
+  "drc": {
+    "checked": true,
+    "counts": {
+      "Copper Width - Net Class: 2 POWER": 1,
+      "Copper Width - Net Class: 1 BIG_POWER": 28,
+      "Wire Stub": 28,
+      "Air Wire": 31,
+      "Copper Clearance": 8,
+      "Board Outline Clearance": 14,
+      "Drill Clearance": 7
+    }
+  }
+}

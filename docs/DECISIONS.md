@@ -109,3 +109,8 @@ Le test test_connexion_centre.scr a d’abord été interrompu par « Unknown la
 Aucun document Fusion sauvegardé ; copie active laissée modifiée avec les 117 vias et la liaison diagnostique supplémentaire. Export distinct apres_connexion_centre.brd conservé. Aucun générateur de connexion automatique ajouté : une normalisation des jonctions pistes/pads/vias, sans cuivre supplémentaire hors cuivre existant, reste à concevoir et à tester avant validation électrique du retour. Notice web et README des livrables actualisés ; 14 tests réussis. L’ancien échec 0/117 reste un fait historique, plus le résultat courant.
 
 Déploiement de la notice : commit 54b5370 créé, 14 tests passés. Le redémarrage du serveur a été refusé par le contrôle automatique (« blocked by policy », sans motif détaillé) avant exécution. Ne pas considérer cette révision comme déployée : processus précédent b6eff20 conservé ; les fichiers statiques sur disque peuvent refléter la notice récente. Aucun contournement tenté.
+
+
+## 12 octobre 2026 — Plugin et connexions corrigées
+
+Autorisation explicite utilisateur : remplacer le serveur par un plugin et corriger les connexions simultanément. Retenir pcbnew/wx KiCad 10 ; projets copiés, sources non enregistrées. Normalisation des seules jonctions dont le confinement dans le cuivre source est démontré, même net et même couche ; centres traversants liés sur toutes les couches. Conserver les 31 connexions GND non routées de la source, ne pas inventer leur routage. Ne pas confondre transfert électriquement cohérent avec DRC de fabrication vierge. Support 4/6 couches reste préparation jusqu’à essai réel.

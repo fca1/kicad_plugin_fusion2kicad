@@ -122,3 +122,8 @@ Le test test_connexion_centre.scr a d’abord été interrompu par « Unknown la
 Aucun document Fusion sauvegardé ; copie active laissée modifiée avec les 117 vias et la liaison diagnostique supplémentaire. Export distinct apres_connexion_centre.brd conservé. Aucun générateur de connexion automatique ajouté : une normalisation des jonctions pistes/pads/vias, sans cuivre supplémentaire hors cuivre existant, reste à concevoir et à tester avant validation électrique du retour. Notice web et README des livrables actualisés ; 14 tests réussis. L’ancien échec 0/117 reste un fait historique, plus le résultat courant.
 
 Déploiement de la notice : commit 54b5370 créé, 14 tests passés. Le redémarrage du serveur a été refusé par le contrôle automatique (« blocked by policy », sans motif détaillé) avant exécution. Ne pas considérer cette révision comme déployée : processus précédent b6eff20 conservé ; les fichiers statiques sur disque peuvent refléter la notice récente. Aucun contournement tenté.
+
+
+## 12 octobre 2026 — Plugin et connexions corrigées
+
+Le flux principal est maintenant le plugin natif KiCad 10, sans serveur. Il capture la carte ouverte et produit une copie des règles ou un ULP/SCR de retour. Installation e986fd7 vérifiée ; dialogue des deux actions testé. Sur cube_pcb1, correction des chevelus de 143 à 31 GND (31 déjà dans KiCad), 117 vias exacts, conservation des composants/contacts et couverture des pistes vérifiée. DRC non vierge : 29 largeurs, 8 clearances, 14 bords, 7 perçages et 28 Wire Stub. Retour 4/6 couches non validé réellement. Détails et preuves : docs/HISTORY/2026-10-12_plugin_connexions.md.

@@ -1,0 +1,12 @@
+{
+  "checked": true,
+  "counts": {
+    "Copper Width - Net Class: 2 POWER": 1,
+    "Copper Width - Net Class: 1 BIG_POWER": 30,
+    "Wire Stub": 20,
+    "Air Wire": 39,
+    "Copper Clearance": 8,
+    "Board Outline Clearance": 14,
+    "Drill Clearance": 7
+  }
+}

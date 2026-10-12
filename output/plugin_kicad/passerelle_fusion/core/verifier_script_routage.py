@@ -1,0 +1,129 @@
+"""Relit le corps printf de l'ULP et compare ses commandes aux objets KiCad.
+
+Ce contrôle hors Fusion détecte les pertes/duplications, les erreurs d'unités,
+de couche, de net, de largeur et de perçage dans le fichier réellement livré.
+Il ne remplace ni la compilation ULP par Fusion ni son DRC.
+"""
+import collections
+import json
+from pathlib import Path
+import re
+
+try:
+    from .kicad_routage_vers_fusion import parse, nodes, field, net
+except ImportError:
+    from kicad_routage_vers_fusion import parse, nodes, field, net
+
+
+def check(folder):
+    report = json.loads((folder/'rapport_conversion.json').read_text(encoding='utf-8'))
+    source = parse(Path(report['source_kicad']).read_text(encoding='utf-8-sig'))
+    code = (folder/report.get('ulp_filename','cube_pcb1_pistes_vias.ulp')).read_text(encoding='ascii')
+    dx = float(report['transform']['x_fusion'].split(' - ')[1])
+    sy = float(report['transform']['y_fusion'].split(' - ')[0])
+    mapping = report['net_name_mapping']
+    inverse = {v:k for k,v in mapping.items()}
+
+    def coords(x, y):
+        return round(float(x)+dx, 6), round(sy-float(y), 6)
+
+    def wire_key(n, l, width, start, end):
+        return n, l, round(float(width),6), tuple(sorted((tuple(round(float(x),6) for x in start), tuple(round(float(x),6) for x in end))))
+
+    expected_wires = collections.Counter(wire_key(net(s), field(s,'layer')[0], field(s,'width')[0], field(s,'start'), field(s,'end')) for s in nodes(source,'segment'))
+    layers = {v:k for k,v in report['layer_mapping'].items()}
+    original_report = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['segments'])
+    assert original_report == expected_wires, 'Source et rapport différents'
+    if 'fusion_segments' in report:
+        import math
+        for link in report['junctions']:
+            a = link['anchor']
+            assert link['net'] == a['net'] and link['layer'] in a['layers']
+            if 'container_wire' in link:
+                try:
+                    from .jonctions_fusion import projection
+                except ImportError:
+                    from jonctions_fusion import projection
+                w = link['container_wire']
+                assert w in report['segments']
+                assert (w['net'],w['layer'])==(link['net'],link['layer'])
+                assert all(math.dist(p,projection(p,w['start'],w['end']))+link['width']/2 <= w['width']/2+0.000002 for p in (link['start'],link['end'])), 'Liaison hors piste'
+            elif 'second_anchor' in link:
+                b = link['second_anchor']
+                assert a['net']==b['net'] and link['layer'] in b['layers']
+                assert math.dist(a['at'],b['at'])/2+link['width']/2 <= min(a['radius'],b['radius'])+0.000002, 'Liaison hors des deux disques'
+            else:
+                # La capsule tient dans l'union du disque d'ancrage et du
+                # disque garanti au point de raccordement de la piste.
+                w = link['endpoint_wire']
+                assert w in report['segments'] and (w['net'],w['layer'])==(link['net'],link['layer'])
+                assert link['width'] <= w['width']
+                try:
+                    from .jonctions_fusion import projection, covered
+                except ImportError:
+                    from jonctions_fusion import projection, covered
+                assert math.dist(link['start'],a['at']) <= 0.000002
+                assert math.dist(link['end'],projection(link['end'],w['start'],w['end'])) <= 0.000002
+                assert covered(math.dist(link['start'],link['end']),link['width'],a['radius'],w['width']/2), 'Liaison hors cuivre'
+                if a.get('source') == 'track_endpoint':
+                    assert a['source_wire'] in report['segments']
+                    assert a['at'] in (a['source_wire']['start'],a['source_wire']['end'])
+                    assert a['radius'] == a['source_wire']['width']/2
+        expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
+    expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
+    results = []
+    for bottom in (16, 64, 304):
+        constants = {'top':1,'bottom':bottom,'padsLayer':17,'viasLayer':18}
+        commands = []
+        for line in code.splitlines():
+            if not line.startswith('  printf('):
+                continue
+            args = line[len('  printf('):-2]
+            form, end = json.JSONDecoder().raw_decode(args)
+            rest = args[end:].lstrip(', ')
+            if form == '%s':
+                commands.extend(json.loads(rest).splitlines())
+            else:
+                commands.extend((form % tuple(constants[v.strip()] for v in rest.split(','))).splitlines())
+        actual_wires, actual_vias = collections.Counter(), collections.Counter()
+        layer, drill = None, None
+        ripped = []
+        for line in commands:
+            if line.startswith('#'):
+                continue
+            match = re.fullmatch(r"LINE '([^']+)' ([\d.]+) \(([-\d.]+) ([-\d.]+)\) \(([-\d.]+) ([-\d.]+)\);", line)
+            if match:
+                name,width,x1,y1,x2,y2 = match.groups()
+                actual_wires[wire_key(inverse.get(name,name), layer, width, coords(x1,y1),coords(x2,y2))] += 1
+                continue
+            match = re.fullmatch(r"VIA '([^']+)' ([\d.]+) ROUND (\d+)-(\d+)(?: STOP)? \(([-\d.]+) ([-\d.]+)\);", line)
+            if match:
+                name,size,top,end,x,y = match.groups()
+                assert int(top)==1 and int(end)==bottom
+                actual_vias[(inverse.get(name,name),coords(x,y),float(size),drill)] += 1
+                continue
+            if line.startswith('LAYER '):
+                selected = line[6:-1]
+                if selected.startswith("'"):
+                    names = report['source_layer_names']
+                    layer = next(k for k, n in report['layer_mapping'].items() if names[str(n)] == selected[1:-1])
+                else:
+                    layer = {1:'F.Cu',bottom:'B.Cu'}[int(selected)]
+            elif line.startswith('CHANGE DRILL '):
+                drill = float(line[13:-1])
+            elif line.startswith('RIPUP '):
+                ripped.append(re.fullmatch(r"RIPUP '([^']+)';",line)[1])
+            else:
+                assert line in ('GRID MM;',f'DISPLAY 1 {bottom} 17 18;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;', 'CHANGE STOP OFF;', 'RATSNEST;'), line
+        assert actual_wires == expected_wires, 'Segments différents après relecture du livrable'
+        assert actual_vias == expected_vias, 'Vias différents après relecture du livrable'
+        assert ripped == report['replaced_nets']
+        results.append({'bottom_layer_simulated':bottom,'segments_exact':sum(actual_wires.values()),'vias_exact':sum(actual_vias.values()),'nets_replaced':len(ripped)})
+    result = {'checks_passed':True, 'checks':results, 'fusion_executed':False, 'drc_executed':False}
+    (folder/'verification_script.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+    print(json.dumps(result,indent=2))
+
+
+if __name__=='__main__':
+    import sys
+    check(Path(sys.argv[1]))

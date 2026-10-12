@@ -1,0 +1,12 @@
+{
+  "rules_ui_success": true,
+  "return_ui_success": true,
+  "live_board_snapshot_matches_validated_geometry": true,
+  "classes": 4,
+  "nets": 51,
+  "segments_source": 606,
+  "vias": 117,
+  "junctions": 116,
+  "source_project_not_saved": true,
+  "tests_passed": 21
+}

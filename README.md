@@ -6,7 +6,50 @@ d'origine dans **Fusion Electronics**, sans modifier le schéma ou l'implantatio
 Projet autonome extrait du dépôt Autodesk le **11 octobre 2026**, à la demande
 de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
 
-## Interface web locale
+## Plugin KiCad — interface principale
+
+Le plugin autonome **Passerelle Fusion ↔ KiCad** est installé dans KiCad 10.
+Accès : **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
+Il utilise directement la carte ouverte, y compris ses modifications non
+enregistrées. Aucun serveur ni téléversement du fichier KiCad n'est nécessaire.
+
+1. Importer normalement le BRD dans KiCad et disposer d'un projet `.kicad_pro`.
+2. Dans la passerelle, sélectionner le BRD Fusion source et **Importer les règles**.
+3. Ouvrir le projet créé avec **Ouvrir le résultat**, puis travailler dans KRT.
+   BIG_POWER = 0,8 mm et POWER = 0,5 mm pour l'exemple cube_pcb1.
+4. Après routage, lancer la passerelle sur cette carte, sélectionner **Préparer
+   le retour** et lancer l'ULP produit dans une copie du PCB Fusion. Cette option
+   prépare un SCR : l'appliquer ensuite et lancer le DRC Fusion.
+
+Chaque opération crée un dossier neuf `fusion_<identifiant>` avec sources,
+résultats et rapport. Le projet initial n'est pas enregistré ou écrasé.
+Le transfert des règles produit une copie du projet : ouvrir cette copie pour
+que KRT utilise les nouvelles valeurs. Fermer les réglages de carte après les
+avoir validés avant de lancer la passerelle.
+
+Paquet : `output/plugin_kicad/passerelle_fusion.zip`. Installation manuelle :
+extraire le dossier `passerelle_fusion` dans le répertoire des plugins de KiCad
+10, puis **Refresh Plugins** (ou redémarrer KiCad). Assemblage depuis les sources :
+`python tools/build_plugin.py <dossier_neuf>`.
+
+Compatible et testé avec KiCad 10.0.7 et lecteur KRT 0.23.0. PCB 2/4/6 couches,
+vias traversants exclusivement ; retour réel 4/6 couches encore non validé.
+Les règles personnalisées existantes non vides sont refusées. Les règles Fusion
+non transposées et les majorations conservatrices sont détaillées dans le rapport.
+Les arcs et zones de cuivre restent hors du périmètre du retour.
+
+Validation réelle cube_pcb1 : 117/117 vias, chevelus Fusion **143 → 31**, tous
+les 31 restants sur GND comme dans KiCad. Couverture des pistes contrôlée dans les
+deux sens ; composants, contacts et objets non électriques inchangés. Le DRC
+final conserve 29 alertes de largeur, 8 de clearance, 14 de bord, 7 de perçage
+et 28 avertissements Wire Stub. Les raccordements explicites restent dans le
+cuivre existant ; ce contrôle de transfert ne vaut pas validation de fabrication.
+Preuves : `output/jonctions_cube_pcb1_final/verification_retour.json`.
+
+Tests : `D:/kicad/bin/python.exe -m unittest discover -s tests -v` (21 tests,
+dont capture réelle d'une modification en mémoire et conservation des originaux).
+
+## Ancienne interface web locale
 
 Démarrer avec `python -X utf8 server.py`, puis ouvrir http://127.0.0.1:8765.
 Python 3 et Git suffisent ; aucune dépendance Python externe.
