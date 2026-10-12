@@ -1,0 +1,365 @@
+{
+  "items": [
+    {
+      "object_id": 1051279,
+      "name": "N$1",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051284,
+      "name": "N$2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051289,
+      "name": "N$3",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051294,
+      "name": "N$4",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051302,
+      "name": "DRIVE_IRQ",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051308,
+      "name": "N$6",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051318,
+      "name": "N$7",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051326,
+      "name": "N$8",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051337,
+      "name": "N$9",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051345,
+      "name": "N$10",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051354,
+      "name": "N$11",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051361,
+      "name": "SWDIO",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 3
+    },
+    {
+      "object_id": 1051369,
+      "name": "SWCLK",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 3
+    },
+    {
+      "object_id": 1051379,
+      "name": "NRST",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051387,
+      "name": "+3.3V",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 2
+    },
+    {
+      "object_id": 1051398,
+      "name": "+24V",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051410,
+      "name": "GND_24V",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051416,
+      "name": "CHARGE+",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051428,
+      "name": "CHARGE-",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051438,
+      "name": "MEAS_CAN2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 3
+    },
+    {
+      "object_id": 1051444,
+      "name": "MEAS_CAN1",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 3
+    },
+    {
+      "object_id": 1051450,
+      "name": "PWM_FAN+",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051459,
+      "name": "PWM_FAN-",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051466,
+      "name": "MEAS_FAN+",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051473,
+      "name": "MEAS_FAN-",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051477,
+      "name": "N$15",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051482,
+      "name": "N$16",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051492,
+      "name": "MEAS_MOT-",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051504,
+      "name": "N$18",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051516,
+      "name": "N$19",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 1
+    },
+    {
+      "object_id": 1051526,
+      "name": "N$20",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051531,
+      "name": "PBUTTON_1",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051535,
+      "name": "PBUTTON_2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051539,
+      "name": "MEAS_MOT+",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051551,
+      "name": "MEAS_BUSE_CMD",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051555,
+      "name": "CTCT_CTN_OK2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051561,
+      "name": "CTCT_CHARGE1",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 2
+    },
+    {
+      "object_id": 1051569,
+      "name": "CTCT_CHARGE2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 2
+    },
+    {
+      "object_id": 1051571,
+      "name": "MEAS_LED1",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051575,
+      "name": "MEAS_LED2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051579,
+      "name": "MEAS_12V_FILT",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051585,
+      "name": "MEAS_GND_FILT",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051591,
+      "name": "!CMD_RESET",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051595,
+      "name": "CMD_RESET2",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051597,
+      "name": "MEAS_24V_ON",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051601,
+      "name": "MEAS_5V",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051605,
+      "name": "MEAS_VPOWER",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051609,
+      "name": "CTCT_CTN_OK1",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051613,
+      "name": "N$5",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    },
+    {
+      "object_id": 1051615,
+      "name": "GND",
+      "board_object_id": 1048802,
+      "airwires_hidden": 1,
+      "net_class_number": 2
+    },
+    {
+      "object_id": 1051679,
+      "name": "N$14",
+      "board_object_id": 1048802,
+      "airwires_hidden": 0,
+      "net_class_number": 0
+    }
+  ],
+  "pagination": {
+    "hasMore": false
+  },
+  "coordinate_unit": "mm"
+}

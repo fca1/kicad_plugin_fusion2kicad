@@ -1,0 +1,67 @@
+{
+  "source_fusion_export": "C:\\Users\\frant\\Documents\\ChatGPT\\script_krt_fusion\\output\\diagnostic_zone\\retour_fusion.brd",
+  "import_kicad": ".local/zone_validation/retour_importe.kicad_pcb",
+  "zone": {
+    "net": [
+      "GND"
+    ],
+    "layer": [
+      "B.Cu"
+    ],
+    "connect_pads": [
+      "yes",
+      [
+        "clearance",
+        "0.2"
+      ]
+    ],
+    "min_thickness": [
+      "0.05"
+    ],
+    "priority": [
+      "6"
+    ],
+    "fill": [
+      [
+        "thermal_gap",
+        "0.5"
+      ],
+      [
+        "thermal_bridge_width",
+        "0.5"
+      ],
+      [
+        "island_removal_mode",
+        "0"
+      ]
+    ],
+    "polygon": [
+      [
+        "pts",
+        [
+          "xy",
+          "219.8",
+          "-0.2"
+        ],
+        [
+          "xy",
+          "0.2",
+          "-0.2"
+        ],
+        [
+          "xy",
+          "0.2",
+          "-61.8"
+        ],
+        [
+          "xy",
+          "219.8",
+          "-61.8"
+        ]
+      ]
+    ]
+  },
+  "fusion_min_thickness": 0.1,
+  "kicad_min_thickness": 0.05,
+  "complete_roundtrip": false
+}

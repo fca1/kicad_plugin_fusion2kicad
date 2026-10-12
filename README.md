@@ -48,8 +48,18 @@ explicitement. Le contour, le net, la couche et les paramètres sont transmis ;
 Fusion recalcule le remplissage selon ses règles, sans recopier le cuivre en cache
 de KiCad. Contrôler ensuite le DRC et la connectivité. Une cible contenant déjà
 un polygone est refusée avant modification, y compris à la seconde application.
-**Extension zones en validation : génération et relecture testées ; compilation
-et remplissage réels dans Fusion encore à vérifier sur la copie diagnostic_zone.**
+Essai réel sur la copie `diagnostic_zone` : ULP compilé et exécuté, contour et
+paramètres GND concordants, 164/164 vias, couverture des pistes conservée, aucun
+chevelu GND. Le DRC conserve 47 erreurs (dont 3 chevelus CHARGE-) et 39 warnings :
+ce n'est pas une validation de fabrication. Une seconde exécution est refusée
+avant modification. Voir `docs/HISTORY/2026-10-12_zone_gnd_validation.md`.
+
+**Sens Fusion → KiCad : import partiel.** Essai réel via l'importeur EAGLE de
+KiCad 10 : contour, net GND, Bottom, isolation et connexions directes conservés,
+mais largeur minimale de remplissage 0,1 → 0,05 mm. La zone arrive non remplie,
+avec priorité 6. La passerelle de règles ne corrige pas ces paramètres. Le retour
+refuse encore les BRD/cibles contenant déjà un polygone : l'aller-retour complet
+avec remplacement des zones existantes n'est pas implémenté.
 
 Validation réelle cube_pcb1 : 117/117 vias, chevelus Fusion **143 → 31**, tous
 les 31 restants sur GND comme dans KiCad. Couverture des pistes contrôlée dans les

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "object_id": 1118798,
+      "layer": 16,
+      "width": 0.1,
+      "isolate": 0.2,
+      "spacing": 1.27,
+      "rank": 1,
+      "thermals": 0,
+      "orphans": 0,
+      "symbol_object_id": 0,
+      "hatched": 0,
+      "thermal_width": 0.1524,
+      "signal_object_id": 1051615
+    }
+  ],
+  "pagination": {
+    "hasMore": false
+  },
+  "coordinate_unit": "mm"
+}
