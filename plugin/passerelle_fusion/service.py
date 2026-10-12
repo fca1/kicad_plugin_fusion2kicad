@@ -53,14 +53,16 @@ def run(pcbnew, board, brd, destination, rules):
         # En préparation : le clic dans KiCad ne déclenche aucune action Fusion.
         with contextlib.redirect_stdout(io.StringIO()):
             convert([str(snapshot),str(inputs/'original.brd'),'--output',str(output),
-                     '--name','carte_fusion','--prepare-only'])
+                     '--name','carte_fusion','--confirm-apply'])
             check(output)
         report = json.loads((output/'rapport_conversion.json').read_text(encoding='utf-8'))
         target = output
         message = (f"{report['segments_kicad']} segments source, {report['vias_kicad']} vias.\n"
                    f"{len(report['junctions'])} liaisons explicites contenues dans le cuivre.\n"
-                   'Lancer carte_fusion_pistes_vias.ulp sur une copie du PCB Fusion.\n'
-                   'Il prépare le SCR ; appliquer ensuite le SCR et contrôler le DRC.\n'
+                   'Lancer carte_fusion_pistes_vias.ulp sur une copie du PCB Fusion.\n' +
+                   ('Cliquer « Appliquer les pistes et vias » dans Fusion, puis contrôler le DRC.\n'
+                    if report['options']['confirm_apply'] else
+                    'Préparation seule pour 4/6 couches : SCR généré sans application ; retour non validé.\n') +
                    'Les contacts non prouvés restent inchangés. Retour 4/6 couches non validé dans Fusion.')
         (output/'README.txt').write_text(message, encoding='utf-8')
     (job/'capture.json').write_text(json.dumps({'carte_ouverte':str(source),

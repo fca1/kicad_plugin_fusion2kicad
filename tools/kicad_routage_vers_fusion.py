@@ -77,7 +77,9 @@ def main(argv=None):
     ap.add_argument('original', type=Path)
     ap.add_argument('--output', type=Path)
     ap.add_argument('--name', default='cube_pcb1', help='Nom du livrable (lettres, chiffres, _ et -)')
-    ap.add_argument('--prepare-only', action='store_true', help="L'ULP génère le SCR sans l'exécuter")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--prepare-only', action='store_true', help="L'ULP génère le SCR sans l'exécuter")
+    mode.add_argument('--confirm-apply', action='store_true', help="L'ULP propose d'appliquer le SCR après les contrôles (2 couches)")
     ap.add_argument('--strict-via-options', action='store_true', help='Refuser les options de fabrication de vias non transférables')
     ap.add_argument('--no-preserve-via-mask', action='store_true', help='Ne pas conserver les ouvertures forcées du masque original')
     args = ap.parse_args(argv)
@@ -101,7 +103,7 @@ def main(argv=None):
     assert all(n in layer_names for n in layer_map.values()), 'Couche de l’empilement absente de la table BRD'
     inner_layers = list(layer_map.values())[1:-1]
     assert len({layer_names[n] for n in layer_map.values()}) == len(layer_map), 'Noms de couches ambigus'
-    if inner_layers and not args.prepare_only:
+    if inner_layers and not (args.prepare_only or args.confirm_apply):
         raise ValueError('Retour 4/6 couches : génération en mode préparation uniquement jusqu’à validation des couches dans Fusion.')
     elements = {e.get('name'): e for e in b.findall('./elements/element')}
     packages = {(lib.get('name'), p.get('name')): p for lib in b.findall('./libraries/library') for p in lib.findall('./packages/package')}
@@ -251,7 +253,8 @@ def main(argv=None):
               'layer_mapping':layer_map, 'source_layer_names':layer_names,
               'fusion_layer_mapping_verified':False}
     report['ulp_filename'] = args.name + '_pistes_vias.ulp'
-    report['options'] = {'name': args.name, 'prepare_only': args.prepare_only,
+    report['options'] = {'name': args.name, 'prepare_only': args.prepare_only or bool(inner_layers),
+                         'confirm_apply': args.confirm_apply and not bool(inner_layers),
                          'strict_via_options': args.strict_via_options,
                          'preserve_via_mask': not args.no_preserve_via_mask}
     if args.strict_via_options and report['via_fabrication_flags_not_transferred']:
@@ -348,7 +351,16 @@ def main(argv=None):
             else:
                 ulp.append('  printf("%s", '+q(line+'\n')+');')
         ulp.extend(['}', 'if (fileerror()) { dlgMessageBox("Erreur lors de la creation du script."); exit(1); }'])
-        if args.prepare_only:
+        if args.confirm_apply and not inner_layers:
+            # Le clic KiCad prépare seulement le livrable ; la décision d'appliquer
+            # appartient au dialogue Fusion, après contrôle de la carte cible.
+            # Fermer, Échap et Entrée conservent le script sans modifier le PCB.
+            ulp.extend([
+                'if (dlgMessageBox("Controles termines. Appliquer les pistes et vias sur le PCB ouvert ?\\nLe routage des nets concernes sera remplace.\\nScript : " + scriptPath, "Appliquer les pistes et vias", "+Conserver sans appliquer") == 0) {',
+                '''  exit("SCRIPT '" + scriptPath + "';");''',
+                '}',
+                'exit(0);'])
+        elif args.prepare_only or inner_layers:
             ulp.extend(['dlgMessageBox("Script genere sans application : " + scriptPath);', 'exit(0);'])
         else:
             ulp.append('exit("SCRIPT \'" + scriptPath + "\';");')

@@ -52,7 +52,11 @@ class PluginIntegrationTests(unittest.TestCase):
                     else:
                         report=json.loads((target/'rapport_conversion.json').read_text(encoding='utf-8'))
                         self.assertEqual(report['vias_kicad'],117)
-                        self.assertTrue(report['options']['prepare_only'])
+                        self.assertFalse(report['options']['prepare_only'])
+                        self.assertTrue(report['options']['confirm_apply'])
+                        ulp=(target/report['ulp_filename']).read_text(encoding='ascii')
+                        self.assertIn('"+Conserver sans appliquer") == 0)',ulp)
+                        self.assertLess(ulp.index('if (issue!="")'),ulp.index('Appliquer les pistes et vias'))
                 self.assertEqual(before,{p:hashlib.sha256(p.read_bytes()).hexdigest() for p in before})
             finally:
                 manager.UnloadProject(project,False)

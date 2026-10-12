@@ -121,3 +121,18 @@ Autorisation explicite utilisateur : remplacer le serveur par un plugin et corri
 Demande utilisateur : afficher le plugin dans la barre supérieure et préciser son logo. Cause confirmée : show_toolbar_button=False et aucun icon_file_name dans ActionPlugin. Activation du bouton et icône propre à la passerelle : deux flèches bleue et orange, fond transparent, PNG 32 px avec source SVG. Paquet mis à jour ; installation après commit prévue.
 
 Déployé après commit 36d3d92 ; 10 fichiers installés comparés par SHA256. GetShowToolbarButton=True et icône PNG valide contrôlés. Le rechargement de la fenêtre KiCad ouverte n’a pas pu être confirmé : les actions UI n’ouvrent pas le menu Tools dans cette session. Demander Refresh Plugins ou redémarrage ; ne pas prétendre que le bouton est déjà visible à l’écran.
+
+## 12 octobre 2026 — Proposition de logo avec symboles Fusion et KiCad
+
+L'utilisateur juge les flèches seules insuffisantes pour identifier le plugin et fournit deux captures : F blanc sur orange (Fusion), Ki blanc sur bleu (KiCad). Proposition visuelle générée à partir de ces références : deux badges disposés en diagonale, reliés par des flèches d'échange. Fichier : C:/Users/frant/.codex/generated_images/01a12b8b-b617-7693-87d8-55fb03e971f0/exec-d5c34300-3d35-4ac5-b8ea-ddb756c2c27f.png. Une première génération sans références, affichée tardivement, n'est pas la proposition retenue. Proposition seulement : aucun remplacement de l'icône installée, aucune validation utilisateur reçue. Vérification de lisibilité à 32 px à effectuer lors de l'intégration.
+
+
+## 12 octobre 2026 — Confirmation d’application dans l’ULP
+
+Demande utilisateur et accord « go » : remplacer l’arrêt après génération par une proposition explicite d’application. Cause confirmée dans le code installé et le livrable utilisateur : service.py impose --prepare-only ; le lanceur affiche « Script genere sans application » puis exit(0). Aucun échec de génération observé.
+
+Ajout de --confirm-apply, exclusif de --prepare-only. Pour 2 couches, après tous les contrôles et la création du SCR, l’ULP propose « Appliquer les pistes et vias » ou « Conserver sans appliquer ». Fermer, Échap et Entrée ne modifient pas la carte. Le premier bouton appelle la commande SCRIPT existante. Le mode historique préparation seule est conservé ; 4/6 couches restent préparation seule. Notice plugin mise à jour. Les 21 tests passent avec D:/kicad/bin/python.exe, dont intégration des deux opérations, contrôle du dialogue généré, ordre des vérifications et sources inchangées. Compilation/exécution du nouveau dialogue dans Fusion non vérifiée à ce stade ; aucune application au PCB par l’agent.
+
+Référence de syntaxe : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-ULP-DIALOGS-REF.htm (dlgMessageBox, index 0, bouton par défaut et annulation).
+
+Suivi distinct : le logo proposé a été accepté et la publication publique GitHub du code sans cartes ni rapports privés a été autorisée. Ces deux demandes restent à terminer ; aucune publication confirmée à ce stade.
