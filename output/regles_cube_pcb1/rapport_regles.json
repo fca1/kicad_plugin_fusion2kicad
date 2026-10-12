@@ -1,0 +1,554 @@
+{
+  "classes": [
+    {
+      "class": "Default",
+      "source": {
+        "number": "0",
+        "name": "default",
+        "width": "0",
+        "drill": "0"
+      },
+      "before": {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      "after": {
+        "track_width": 0.1524,
+        "clearance": 0.1524,
+        "via_diameter": 0.5,
+        "via_drill": 0.3
+      },
+      "width_policy": "minimum Fusion utilisé comme largeur de routage",
+      "annular_width": 0.1
+    },
+    {
+      "class": "BIG_POWER",
+      "source": {
+        "number": "1",
+        "name": "BIG_POWER",
+        "width": "0.8",
+        "drill": "0"
+      },
+      "before": {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "BIG_POWER",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.4,
+        "tuning_profile": "",
+        "via_diameter": 0.55,
+        "via_drill": 0.35,
+        "wire_width": 6
+      },
+      "after": {
+        "track_width": 0.8,
+        "clearance": 0.1524,
+        "via_diameter": 0.5,
+        "via_drill": 0.3
+      },
+      "width_policy": "minimum Fusion utilisé comme largeur de routage",
+      "annular_width": 0.1
+    },
+    {
+      "class": "POWER",
+      "source": {
+        "number": "2",
+        "name": "POWER",
+        "width": "0.5",
+        "drill": "0"
+      },
+      "before": {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "POWER",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      "after": {
+        "track_width": 0.5,
+        "clearance": 0.1524,
+        "via_diameter": 0.5,
+        "via_drill": 0.3
+      },
+      "width_policy": "minimum Fusion utilisé comme largeur de routage",
+      "annular_width": 0.1
+    },
+    {
+      "class": "FSIGNAL",
+      "source": {
+        "number": "3",
+        "name": "FSIGNAL",
+        "width": "0",
+        "drill": "0"
+      },
+      "before": {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "FSIGNAL",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.1524,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      "after": {
+        "track_width": 0.1524,
+        "clearance": 0.1524,
+        "via_diameter": 0.5,
+        "via_drill": 0.3
+      },
+      "width_policy": "minimum Fusion utilisé comme largeur de routage",
+      "annular_width": 0.1
+    }
+  ],
+  "nets": 51,
+  "layers": {
+    "F.Cu": 1,
+    "B.Cu": 16
+  },
+  "net_mapping": {
+    "+3.3V": "+3.3V",
+    "GND": "GND",
+    "SWDIO": "SWDIO",
+    "SWCLK": "SWCLK",
+    "NRST": "NRST",
+    "N$7": "N$7",
+    "N$19": "N$19",
+    "MEAS_LED2": "MEAS_LED2",
+    "MEAS_BUSE_CMD": "MEAS_BUSE_CMD",
+    "PBUTTON_2": "PBUTTON_2",
+    "PBUTTON_1": "PBUTTON_1",
+    "CTCT_CHARGE2": "CTCT_CHARGE2",
+    "CTCT_CHARGE1": "CTCT_CHARGE1",
+    "!CMD_RESET": "~{CMD_RESET}",
+    "CMD_RESET2": "CMD_RESET2",
+    "CTCT_CTN_OK1": "CTCT_CTN_OK1",
+    "CTCT_CTN_OK2": "CTCT_CTN_OK2",
+    "DRIVE_IRQ": "DRIVE_IRQ",
+    "N$5": "N$5",
+    "MEAS_MOT+": "MEAS_MOT+",
+    "MEAS_VPOWER": "MEAS_VPOWER",
+    "N$3": "N$3",
+    "N$6": "N$6",
+    "MEAS_CAN1": "MEAS_CAN1",
+    "N$14": "N$14",
+    "MEAS_CAN2": "MEAS_CAN2",
+    "MEAS_GND_FILT": "MEAS_GND_FILT",
+    "MEAS_12V_FILT": "MEAS_12V_FILT",
+    "MEAS_MOT-": "MEAS_MOT-",
+    "PWM_FAN-": "PWM_FAN-",
+    "+24V": "+24V",
+    "N$8": "N$8",
+    "MEAS_24V_ON": "MEAS_24V_ON",
+    "N$11": "N$11",
+    "N$10": "N$10",
+    "N$9": "N$9",
+    "CHARGE-": "CHARGE-",
+    "N$16": "N$16",
+    "N$18": "N$18",
+    "CHARGE+": "CHARGE+",
+    "N$15": "N$15",
+    "N$2": "N$2",
+    "N$20": "N$20",
+    "MEAS_FAN+": "MEAS_FAN+",
+    "PWM_FAN+": "PWM_FAN+",
+    "MEAS_FAN-": "MEAS_FAN-",
+    "GND_24V": "GND_24V",
+    "N$1": "N$1",
+    "MEAS_5V": "MEAS_5V",
+    "N$4": "N$4",
+    "MEAS_LED1": "MEAS_LED1"
+  },
+  "assignments": [
+    {
+      "pattern": "N$1",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$2",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$3",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$4",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "DRIVE_IRQ",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$6",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$7",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$8",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$9",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$10",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$11",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "SWDIO",
+      "netclass": "FSIGNAL"
+    },
+    {
+      "pattern": "SWCLK",
+      "netclass": "FSIGNAL"
+    },
+    {
+      "pattern": "NRST",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "+3.3V",
+      "netclass": "POWER"
+    },
+    {
+      "pattern": "+24V",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "GND_24V",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "CHARGE+",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "CHARGE-",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "MEAS_CAN2",
+      "netclass": "FSIGNAL"
+    },
+    {
+      "pattern": "MEAS_CAN1",
+      "netclass": "FSIGNAL"
+    },
+    {
+      "pattern": "PWM_FAN+",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "PWM_FAN-",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_FAN+",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_FAN-",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$15",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "N$16",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "MEAS_MOT-",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$18",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "N$19",
+      "netclass": "BIG_POWER"
+    },
+    {
+      "pattern": "N$20",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "PBUTTON_1",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "PBUTTON_2",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_MOT+",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_BUSE_CMD",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "CTCT_CTN_OK2",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "CTCT_CHARGE1",
+      "netclass": "POWER"
+    },
+    {
+      "pattern": "CTCT_CHARGE2",
+      "netclass": "POWER"
+    },
+    {
+      "pattern": "MEAS_LED1",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_LED2",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_12V_FILT",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_GND_FILT",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "~{CMD_RESET}",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "CMD_RESET2",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_24V_ON",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_5V",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "MEAS_VPOWER",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "CTCT_CTN_OK1",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "N$5",
+      "netclass": "Default"
+    },
+    {
+      "pattern": "GND",
+      "netclass": "POWER"
+    },
+    {
+      "pattern": "N$14",
+      "netclass": "Default"
+    }
+  ],
+  "board_rules_before": {
+    "max_error": 0.005,
+    "min_clearance": 0.1524,
+    "min_connection": 0.0,
+    "min_copper_edge_clearance": 0.2,
+    "min_groove_width": 0.0,
+    "min_hole_clearance": 0.2,
+    "min_hole_to_hole": 0.25,
+    "min_microvia_diameter": 0.2,
+    "min_microvia_drill": 0.1,
+    "min_resolved_spokes": 2,
+    "min_silk_clearance": 0.0,
+    "min_text_height": 0.8,
+    "min_text_thickness": 0.08,
+    "min_through_hole_diameter": 0.3,
+    "min_track_width": 0.1524,
+    "min_via_annular_width": 0.1,
+    "min_via_diameter": 0.5,
+    "solder_mask_to_copper_clearance": 0.0,
+    "use_height_for_length_calcs": true
+  },
+  "board_rules_after": {
+    "min_track_width": 0.1524,
+    "min_through_hole_diameter": 0.3,
+    "min_clearance": 0.1524,
+    "min_copper_edge_clearance": 0.3,
+    "min_hole_to_hole": 0.254,
+    "min_via_annular_width": 0.1,
+    "min_via_diameter": 0.5
+  },
+  "warnings": [
+    "Clearances par type d’objet différentes : majoration conservatrice à leur maximum 0.1524 mm ; certaines distances seront plus grandes que dans Fusion.",
+    "Largeur de routage choisie = minimum effectif Fusion de chaque classe ; aucune préférence de largeur supérieure n’est déduite.",
+    "Anneaux calculés pour les perçages de classe. Le cuivre existant est inchangé ; des vias redimensionnés nécessitent un nouveau contrôle.",
+    "Dans KRT : utiliser les valeurs des classes, désactiver Clearance ceiling et choisir Escalation off ; vérifier le résumé des dimensions.",
+    "Les règles non transférées sont inventoriées dans le rapport. Validation DRC et essai de routage requis.",
+    "Paramètres différentiels conservés du projet KiCad, non traduits depuis Fusion : ne pas les considérer comme validés. Microvias interdits par la règle dédiée."
+  ],
+  "untranslated_rules": {
+    "dpMaxLengthDifference": "10mm",
+    "dpGapFactor": "2.5",
+    "mtCopper": "0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm",
+    "mtIsolate": "1.5mm 0.71mm 0.36mm 0.2mm 0.2mm 0.2mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm",
+    "mdViaViaSameLayer": "0.2mm",
+    "mnLayersViaInSmd": "2",
+    "mdSmdStop": "0mil",
+    "msMicroVia": "0.2mm",
+    "msBlindViaRatio": "0.5",
+    "rvPadTop": "0.25",
+    "rvPadInner": "0.25",
+    "rvPadBottom": "0.25",
+    "rvViaInner": "0.25",
+    "rvMicroViaOuter": "0.25",
+    "rvMicroViaInner": "0.25",
+    "rlMinPadTop": "6mil",
+    "rlMaxPadTop": "0.75mm",
+    "rlMinPadInner": "6mil",
+    "rlMaxPadInner": "0.75mm",
+    "rlMinPadBottom": "6mil",
+    "rlMaxPadBottom": "0.75mm",
+    "rlMinViaInner": "0.1mm",
+    "rlMaxViaInner": "1mm",
+    "rlMinMicroViaOuter": "0.1mm",
+    "rlMaxMicroViaOuter": "0.75mm",
+    "rlMinMicroViaInner": "0.1mm",
+    "rlMaxMicroViaInner": "0.75mm",
+    "psTop": "-1",
+    "psBottom": "-1",
+    "psFirst": "-1",
+    "psElongationLong": "100",
+    "psElongationOffset": "100",
+    "mvStopFrame": "1",
+    "mvCreamFrame": "0",
+    "mlMinStopFrame": "2mil",
+    "mlMaxStopFrame": "2mil",
+    "mlMinCreamFrame": "0mil",
+    "mlMaxCreamFrame": "0mil",
+    "mlViaStopLimit": "0.45mm",
+    "srRoundness": "0",
+    "srMinRoundness": "0mil",
+    "srMaxRoundness": "0mil",
+    "slThermalIsolate": "0.2mm",
+    "slThermalsForVias": "0",
+    "checkAngle": "0",
+    "checkRestrict": "1",
+    "checkStop": "0",
+    "checkValues": "0",
+    "checkNames": "1",
+    "checkWireStubs": "1",
+    "checkPolygonWidth": "0",
+    "useDiameter": "13",
+    "flattenRefDes": "0",
+    "maxErrors": "50"
+  },
+  "clearance_source": {
+    "mdWireWire": 0.1524,
+    "mdWirePad": 0.1524,
+    "mdWireVia": 0.1524,
+    "mdPadPad": 0.1524,
+    "mdPadVia": 0.1524,
+    "mdViaVia": 0.1524,
+    "mdSmdPad": 0.0,
+    "mdSmdVia": 0.0,
+    "mdSmdSmd": 0.0
+  },
+  "inherited_kicad_parameters": {
+    "Default": {
+      "diff_pair_gap": 0.25,
+      "diff_pair_via_gap": 0.25,
+      "diff_pair_width": 0.2,
+      "microvia_diameter": 0.3,
+      "microvia_drill": 0.1
+    },
+    "BIG_POWER": {
+      "diff_pair_gap": 0.25,
+      "diff_pair_via_gap": 0.25,
+      "diff_pair_width": 0.2,
+      "microvia_diameter": 0.3,
+      "microvia_drill": 0.1
+    },
+    "POWER": {
+      "diff_pair_gap": 0.25,
+      "diff_pair_via_gap": 0.25,
+      "diff_pair_width": 0.2,
+      "microvia_diameter": 0.3,
+      "microvia_drill": 0.1
+    },
+    "FSIGNAL": {
+      "diff_pair_gap": 0.25,
+      "diff_pair_via_gap": 0.25,
+      "diff_pair_width": 0.2,
+      "microvia_diameter": 0.3,
+      "microvia_drill": 0.1
+    }
+  },
+  "geometry_unchanged": true,
+  "drc_executed": false,
+  "sources": {
+    "C:\\Users\\frant\\Documents\\ChatGPT\\script_krt_fusion\\inputs\\cube_pcb1\\original.brd": "3fa3108075d2e962d544aee1ca6f9dca8fd34987480042b3b78fb357f686693f",
+    "C:\\Users\\frant\\Documents\\ChatGPT\\script_krt_fusion\\inputs\\cube_pcb1\\route.kicad_pcb": "1ee3ed9f70e112bdae37b0d6ab0a31bd0e9077836a63440dfc85e874caac336e",
+    "C:\\Users\\frant\\Documents\\ChatGPT\\script_krt_fusion\\inputs\\cube_pcb1\\source.kicad_pro": "95dbd494d7530c86a40d1a2d0357ce93d960b05dee2a10ccba08fad46e2a952a"
+  }
+}

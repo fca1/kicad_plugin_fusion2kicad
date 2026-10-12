@@ -110,3 +110,49 @@ $('conversion').addEventListener('submit',async event => {
   } catch(error) {showError(error.message || 'Le serveur ne répond pas.');} finally {busyState(false);}
 });
 fetch('/api/health').then(responseJSON).then(data => {$('revision').textContent=data.revision;}).catch(()=>showError('Le serveur local ne répond pas.'));
+
+let rulesRevision = 0;
+$('rules-form').addEventListener('input', () => {
+  rulesRevision++;
+  $('rules-results').hidden = true;
+  $('rules-status').textContent = '';
+});
+$('rules-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const version = rulesRevision;
+  const selection = {brd:$('rules-brd').files[0], kicad:$('rules-pcb').files[0], project:$('rules-pro').files[0], dru:$('rules-dru').files[0]};
+  const payload = {name:$('rules-name').value.trim(), no_custom_rules:$('rules-no-dru').checked};
+  $('rules-submit').disabled = true;
+  $('rules-results').hidden = true;
+  $('rules-status').textContent = 'Lecture des classes, comparaison des nets et préparation de la copie…';
+  try {
+    for (const [kind,file] of Object.entries(selection)) {
+      if (!file && kind === 'dru') continue;
+      if (!file || file.size > 8*1024*1024) throw new Error('Fichier manquant ou supérieur à 8 Mio.');
+      payload[kind] = await readFile(file);
+    }
+    const result = await responseJSON(await fetch('/api/rules', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}));
+    if (version !== rulesRevision) throw new Error('Les fichiers ont changé. Relancez le transfert.');
+    const box = $('rules-results'); box.replaceChildren();
+    const title = document.createElement('h2'); title.textContent = result.report.classes.length+' classes · '+result.report.nets+' nets · '+Object.keys(result.report.layers).length+' couches';
+    const table = document.createElement('table');
+    for (const values of [['Classe','Largeur mm','Clearance mm','Via / perçage mm'], ...result.report.classes.map(c => [c.class,c.after.track_width,c.after.clearance,c.after.via_diameter+' / '+c.after.via_drill])]) {
+      const row = document.createElement('tr');
+      for (const value of values) {const cell = document.createElement('td');cell.textContent = value;row.append(cell);}
+      table.append(row);
+    }
+    const list = document.createElement('ul');
+    for (const warning of result.report.warnings) {const item = document.createElement('li');item.textContent=warning;list.append(item);}
+    const untranslated = document.createElement('p'); untranslated.textContent = Object.keys(result.report.untranslated_rules).length+' paramètres Fusion non transférés : consulter le rapport avant utilisation.';
+    const links = document.createElement('div'); links.className='downloads';
+    for (const [file,url] of Object.entries(result.downloads)) {
+      const a = document.createElement('a');a.href=url;a.download=file;a.textContent=file+' ↓';links.append(a);
+    }
+    box.append(title,table,list,untranslated,links); box.hidden=false;
+    $('rules-status').textContent = 'Copie préparée. Extraire le ZIP, ouvrir son projet KiCad et vérifier les valeurs dans KRT. Géométrie inchangée ; DRC non exécuté par le serveur.';
+  } catch(error) {
+    $('rules-status').textContent = error.message;
+  } finally {
+    $('rules-submit').disabled=false;
+  }
+});

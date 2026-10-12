@@ -86,13 +86,18 @@ def main():
     if __debug__ is False:
         ap.error('Ne pas utiliser Python -O : les contrôles doivent rester actifs.')
     k = parse(args.kicad.read_text(encoding='utf-8-sig'))
-    b = ET.parse(args.original).getroot().find('./drawing/board')
+    document = ET.parse(args.original).getroot()
+    b = document.find('./drawing/board')
     assert b is not None
     assert not nodes(k, 'arc') and not nodes(k, 'zone'), 'Arcs/zones KiCad : conversion non prévue'
-    copper = {n[1] for n in nodes(k, 'layers')[0][1:] if isinstance(n, list) and n[1].endswith('.Cu')}
-    assert copper == {'F.Cu', 'B.Cu'}, copper
-    assert b.find('./designrules/param[@name="layerSetup"]').get('value') == '(1*16)'
-    layer_map = {'F.Cu': 1, 'B.Cu': 16}
+    from regles_fusion_kicad import copper_mapping
+    layer_map = copper_mapping(b, k)
+    layer_names = {int(l.get('number')): l.get('name') for l in document.findall('./drawing/layers/layer')}
+    assert all(n in layer_names for n in layer_map.values()), 'Couche de l’empilement absente de la table BRD'
+    inner_layers = list(layer_map.values())[1:-1]
+    assert len({layer_names[n] for n in layer_map.values()}) == len(layer_map), 'Noms de couches ambigus'
+    if inner_layers and not args.prepare_only:
+        raise ValueError('Retour 4/6 couches : génération en mode préparation uniquement jusqu’à validation des couches dans Fusion.')
     elements = {e.get('name'): e for e in b.findall('./elements/element')}
     packages = {(lib.get('name'), p.get('name')): p for lib in b.findall('./libraries/library') for p in lib.findall('./packages/package')}
     signals = {s.get('name'): s for s in b.findall('./signals/signal')}
@@ -180,12 +185,13 @@ def main():
     old_wires = []
     for name, s in signals.items():
         for w in s.findall('wire'):
-            if int(w.get('layer')) not in (1, 16):
+            if int(w.get('layer')) not in layer_map.values():
                 continue
             assert float(w.get('curve', '0')) == 0, 'Arc original non pris en charge'
             old_wires.append({'net': name, 'layer': int(w.get('layer')), 'width': float(w.get('width')),
                               'start': [float(w.get('x1')), float(w.get('y1'))], 'end': [float(w.get('x2')), float(w.get('y2'))]})
     old_vias = [{'net': name, **v.attrib} for name,s in signals.items() for v in s.findall('via')]
+    assert all(v.get('extent') == f'{list(layer_map.values())[0]}-{list(layer_map.values())[-1]}' for v in old_vias), 'Via original non traversant'
     existing = collections.Counter(map(sig, old_wires))
     desired = collections.Counter(map(sig, wires))
     report = {'source_kicad': str(args.kicad.resolve()), 'source_brd': str(args.original.resolve()),
@@ -201,7 +207,9 @@ def main():
               'widths_mm': sorted(set(w['width'] for w in wires)),
               'via_sizes_mm': sorted(set((v['diameter'],v['drill']) for v in vias)),
               'via_fabrication_flags_not_transferred': [v for v in vias if v['capping'] != 'no' or v['filling'] != 'no'],
-              'pads': pad_report, 'segments': wires, 'vias': vias}
+              'pads': pad_report, 'segments': wires, 'vias': vias,
+              'layer_mapping':layer_map, 'source_layer_names':layer_names,
+              'fusion_layer_mapping_verified':False}
     report['ulp_filename'] = args.name + '_pistes_vias.ulp'
     report['options'] = {'name': args.name, 'prepare_only': args.prepare_only,
                          'strict_via_options': args.strict_via_options,
@@ -220,8 +228,11 @@ def main():
                  'GRID MM;', 'DISPLAY @TOP@ @BOTTOM@ @PADS@ @VIAS@;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;']
         for name in involved:
             lines.append('RIPUP ' + quoted(name) + ';')
-        for layer in (1, 16):
-            lines.append('LAYER @TOP@;' if layer == 1 else 'LAYER @BOTTOM@;')
+        for klayer, layer in layer_map.items():
+            # Le nom source des couches internes évite de déduire un numéro CLI
+            # Fusion du numéro XML. Leur existence est vérifiée par l'ULP.
+            command = 'LAYER @TOP@;' if klayer == 'F.Cu' else 'LAYER @BOTTOM@;' if klayer == 'B.Cu' else 'LAYER '+quoted(layer_names[layer])+';'
+            lines.append(command)
             for w in wires:
                 if w['layer'] == layer:
                     lines.append(f"LINE {quoted(w['net'])} {fmt(w['width'])} {point(w['start'])} {point(w['end'])};")
@@ -278,8 +289,16 @@ def main():
             '}',
             f'if (ec!={len(elements)} || pc!={len(pad_report)}) issue="Nombre de composants ou de pads different de la source.";',
             'if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }',
-            '// Generation du SCR : les constantes ULP resolvent les couches de cette version Fusion.',
+            '// Generation du SCR. La compatibilite CLI des constantes reste a valider dans Fusion.',
             'output(scriptPath, "wt") {'])
+        if inner_layers:
+            # Insérer les contrôles AVANT la création du SCR, sans action PCB.
+            guard = ['int layerFound = 0;']
+            for number in inner_layers:
+                lname = q(layer_names[number])
+                guard.extend(['layerFound = 0;', f'board(B) {{ B.layers(L) if (L.name == {lname}) layerFound++; }}',
+                              f'if (layerFound != 1) {{ dlgMessageBox("Couche interne absente ou ambigue : " + {lname}); exit(1); }}'])
+            ulp[-1:-1] = guard
         for line in lines:
             variables = re.findall(r'@(TOP|BOTTOM|PADS|VIAS)@', line)
             if variables:

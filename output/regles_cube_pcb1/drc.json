@@ -1,0 +1,3982 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-10-12T05:29:23",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.7",
+    "schematic_parity": [],
+    "source": "cube_pcb1.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [GND] of R1 on F.Cu",
+                    "pos": {
+                        "x": 54.0916,
+                        "y": 96.6336
+                    },
+                    "uuid": "a491de08-016f-413f-8d78-88186b92e7b2"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of TP1",
+                    "pos": {
+                        "x": 58.8211,
+                        "y": 130.9236
+                    },
+                    "uuid": "2563e727-ffbb-4552-b47f-6dbcd8a77b87"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GND] of J1",
+                    "pos": {
+                        "x": 85.4911,
+                        "y": 130.5336
+                    },
+                    "uuid": "91df0078-c1e7-4784-95c9-84a9d20d7fa4"
+                },
+                {
+                    "description": "PTH pad 6 [GND] of J1",
+                    "pos": {
+                        "x": 88.0311,
+                        "y": 130.5336
+                    },
+                    "uuid": "a075f2c0-6478-4065-b571-2733bc627dc9"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GND] of J1",
+                    "pos": {
+                        "x": 85.4911,
+                        "y": 130.5336
+                    },
+                    "uuid": "91df0078-c1e7-4784-95c9-84a9d20d7fa4"
+                },
+                {
+                    "description": "PTH pad 3 [GND] of J1",
+                    "pos": {
+                        "x": 85.4911,
+                        "y": 133.0736
+                    },
+                    "uuid": "9d2c38c8-e1e3-4d1a-8a86-3f49af989502"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GND] of J1",
+                    "pos": {
+                        "x": 85.4911,
+                        "y": 130.5336
+                    },
+                    "uuid": "91df0078-c1e7-4784-95c9-84a9d20d7fa4"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of TP1",
+                    "pos": {
+                        "x": 58.8211,
+                        "y": 130.9236
+                    },
+                    "uuid": "2563e727-ffbb-4552-b47f-6dbcd8a77b87"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 3 [GND] of J1",
+                    "pos": {
+                        "x": 85.4911,
+                        "y": 133.0736
+                    },
+                    "uuid": "9d2c38c8-e1e3-4d1a-8a86-3f49af989502"
+                },
+                {
+                    "description": "PTH pad 5 [GND] of J1",
+                    "pos": {
+                        "x": 88.0311,
+                        "y": 133.0736
+                    },
+                    "uuid": "c584d550-a482-412c-84ba-c9c36b963901"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 6 [GND] of J1",
+                    "pos": {
+                        "x": 88.0311,
+                        "y": 130.5336
+                    },
+                    "uuid": "a075f2c0-6478-4065-b571-2733bc627dc9"
+                },
+                {
+                    "description": "PTH pad 8 [GND] of J1",
+                    "pos": {
+                        "x": 90.5711,
+                        "y": 130.5336
+                    },
+                    "uuid": "68eec248-94a7-4abd-9ecc-06add6c0b68b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 10 [GND] of J1",
+                    "pos": {
+                        "x": 93.1111,
+                        "y": 130.5336
+                    },
+                    "uuid": "25f54c40-a4e8-446e-83a1-c2aa91ad5235"
+                },
+                {
+                    "description": "PTH pad 12 [GND] of J1",
+                    "pos": {
+                        "x": 95.6511,
+                        "y": 130.5336
+                    },
+                    "uuid": "95593233-a4a7-4402-96e6-943ab917d819"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 10 [GND] of J1",
+                    "pos": {
+                        "x": 93.1111,
+                        "y": 130.5336
+                    },
+                    "uuid": "25f54c40-a4e8-446e-83a1-c2aa91ad5235"
+                },
+                {
+                    "description": "PTH pad 8 [GND] of J1",
+                    "pos": {
+                        "x": 90.5711,
+                        "y": 130.5336
+                    },
+                    "uuid": "68eec248-94a7-4abd-9ecc-06add6c0b68b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 1 [GND] of TP506",
+                    "pos": {
+                        "x": 95.6011,
+                        "y": 122.9936
+                    },
+                    "uuid": "a1c8e430-76a7-49b3-99c1-a161a5f37f51"
+                },
+                {
+                    "description": "Pad 1 [GND] of R8 on F.Cu",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 107.3136
+                    },
+                    "uuid": "f3be170a-6a2c-4193-b566-dee28fb53610"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 12 [GND] of J1",
+                    "pos": {
+                        "x": 95.6511,
+                        "y": 130.5336
+                    },
+                    "uuid": "95593233-a4a7-4402-96e6-943ab917d819"
+                },
+                {
+                    "description": "PTH pad 14 [GND] of J1",
+                    "pos": {
+                        "x": 98.1911,
+                        "y": 130.5336
+                    },
+                    "uuid": "3bcacc3c-d0a3-41a9-941c-59fbc493026d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 12 [GND] of J1",
+                    "pos": {
+                        "x": 95.6511,
+                        "y": 130.5336
+                    },
+                    "uuid": "95593233-a4a7-4402-96e6-943ab917d819"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of TP506",
+                    "pos": {
+                        "x": 95.6011,
+                        "y": 122.9936
+                    },
+                    "uuid": "a1c8e430-76a7-49b3-99c1-a161a5f37f51"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 14 [GND] of J1",
+                    "pos": {
+                        "x": 98.1911,
+                        "y": 130.5336
+                    },
+                    "uuid": "3bcacc3c-d0a3-41a9-941c-59fbc493026d"
+                },
+                {
+                    "description": "PTH pad 16 [GND] of J1",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 130.5336
+                    },
+                    "uuid": "9d1df616-b4a4-491c-9c60-d85597306c2c"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [GND] of R8 on F.Cu",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 107.3136
+                    },
+                    "uuid": "f3be170a-6a2c-4193-b566-dee28fb53610"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of M1",
+                    "pos": {
+                        "x": 116.1511,
+                        "y": 101.7136
+                    },
+                    "uuid": "de71f41c-cfbe-4838-b3e6-19b75e67cf5f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 18 [GND] of J1",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 130.5336
+                    },
+                    "uuid": "e7a461a1-e074-4c8f-b8ec-7ad4336b1008"
+                },
+                {
+                    "description": "PTH pad 20 [GND] of J1",
+                    "pos": {
+                        "x": 105.8111,
+                        "y": 130.5336
+                    },
+                    "uuid": "f2d0205c-582a-4eba-b147-8690a51c2b4f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 18 [GND] of J1",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 130.5336
+                    },
+                    "uuid": "e7a461a1-e074-4c8f-b8ec-7ad4336b1008"
+                },
+                {
+                    "description": "PTH pad 16 [GND] of J1",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 130.5336
+                    },
+                    "uuid": "9d1df616-b4a4-491c-9c60-d85597306c2c"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 20 [GND] of J1",
+                    "pos": {
+                        "x": 105.8111,
+                        "y": 130.5336
+                    },
+                    "uuid": "f2d0205c-582a-4eba-b147-8690a51c2b4f"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of TP507",
+                    "pos": {
+                        "x": 115.5511,
+                        "y": 123.9636
+                    },
+                    "uuid": "4359ce12-17f2-4fba-8201-82d6459acbec"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 1 [GND] of TP505",
+                    "pos": {
+                        "x": 128.1011,
+                        "y": 110.9036
+                    },
+                    "uuid": "2df4646d-9186-48a1-8bea-d9c234aa416d"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of M1",
+                    "pos": {
+                        "x": 116.1511,
+                        "y": 101.7136
+                    },
+                    "uuid": "de71f41c-cfbe-4838-b3e6-19b75e67cf5f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad MH1 [GND] of U$2",
+                    "pos": {
+                        "x": 164.2311,
+                        "y": 94.3436
+                    },
+                    "uuid": "0562ad1f-b9a5-4cf7-b4f0-ea0ae59fedcf"
+                },
+                {
+                    "description": "PTH pad MH1 [GND] of U$1",
+                    "pos": {
+                        "x": 164.2311,
+                        "y": 80.3736
+                    },
+                    "uuid": "27c923da-220e-4476-8c66-d8da783c6aa2"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad MH1 [GND] of U$2",
+                    "pos": {
+                        "x": 164.2311,
+                        "y": 94.3436
+                    },
+                    "uuid": "0562ad1f-b9a5-4cf7-b4f0-ea0ae59fedcf"
+                },
+                {
+                    "description": "PTH pad MH1 [GND] of U$3",
+                    "pos": {
+                        "x": 164.2311,
+                        "y": 109.5836
+                    },
+                    "uuid": "d199d213-606e-4658-a195-fe2671fd1881"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad MH1 [GND] of U$3",
+                    "pos": {
+                        "x": 164.2311,
+                        "y": 109.5836
+                    },
+                    "uuid": "d199d213-606e-4658-a195-fe2671fd1881"
+                },
+                {
+                    "description": "Pad 1 [GND] of R3 on F.Cu",
+                    "pos": {
+                        "x": 188.7116,
+                        "y": 133.4636
+                    },
+                    "uuid": "a729c0ea-9da8-4b4d-a5ad-232fc7a70292"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad MH1 [GND] of U$3",
+                    "pos": {
+                        "x": 164.2311,
+                        "y": 109.5836
+                    },
+                    "uuid": "d199d213-606e-4658-a195-fe2671fd1881"
+                },
+                {
+                    "description": "PTH pad 1 [GND] of TP505",
+                    "pos": {
+                        "x": 128.1011,
+                        "y": 110.9036
+                    },
+                    "uuid": "2df4646d-9186-48a1-8bea-d9c234aa416d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [GND] of R3 on F.Cu",
+                    "pos": {
+                        "x": 188.7116,
+                        "y": 133.4636
+                    },
+                    "uuid": "a729c0ea-9da8-4b4d-a5ad-232fc7a70292"
+                },
+                {
+                    "description": "PTH pad DIG_GND [GND] of U$3",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 110.6036
+                    },
+                    "uuid": "391b8ed4-594f-4744-a879-49911264cf4b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad A_CH032 [GND] of U$3",
+                    "pos": {
+                        "x": 211.2211,
+                        "y": 108.0636
+                    },
+                    "uuid": "5751da02-64eb-4c20-a4bc-3bb4ffd460ca"
+                },
+                {
+                    "description": "PTH pad DIG_GND@1 [GND] of U$3",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 108.0636
+                    },
+                    "uuid": "726f7781-a98d-456c-8b7b-768bf237d46d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad GROUND [GND] of U$1",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 81.3936
+                    },
+                    "uuid": "92953b62-d589-49d9-880e-a3d6b2e4f862"
+                },
+                {
+                    "description": "PTH pad MH2 [GND] of U$1",
+                    "pos": {
+                        "x": 222.6511,
+                        "y": 80.3736
+                    },
+                    "uuid": "f9863372-faca-49fe-95b5-c06571f17f42"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad GROUND [GND] of U$1",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 81.3936
+                    },
+                    "uuid": "92953b62-d589-49d9-880e-a3d6b2e4f862"
+                },
+                {
+                    "description": "PTH pad GND [GND] of U$2",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 95.3636
+                    },
+                    "uuid": "750b13f1-299b-4712-b1df-a8b521e335ba"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad GND [GND] of U$2",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 95.3636
+                    },
+                    "uuid": "750b13f1-299b-4712-b1df-a8b521e335ba"
+                },
+                {
+                    "description": "PTH pad MH2 [GND] of U$2",
+                    "pos": {
+                        "x": 222.6511,
+                        "y": 94.3436
+                    },
+                    "uuid": "4fc1bf74-a2e9-4b96-b914-ba5924f6070d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad GND [GND] of U$2",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 95.3636
+                    },
+                    "uuid": "750b13f1-299b-4712-b1df-a8b521e335ba"
+                },
+                {
+                    "description": "PTH pad DIG_GND@1 [GND] of U$3",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 108.0636
+                    },
+                    "uuid": "726f7781-a98d-456c-8b7b-768bf237d46d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad DIG_GND@1 [GND] of U$3",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 108.0636
+                    },
+                    "uuid": "726f7781-a98d-456c-8b7b-768bf237d46d"
+                },
+                {
+                    "description": "PTH pad DIG_GND [GND] of U$3",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 110.6036
+                    },
+                    "uuid": "391b8ed4-594f-4744-a879-49911264cf4b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad DIG_GND [GND] of U$3",
+                    "pos": {
+                        "x": 213.7611,
+                        "y": 110.6036
+                    },
+                    "uuid": "391b8ed4-594f-4744-a879-49911264cf4b"
+                },
+                {
+                    "description": "PTH pad MH2 [GND] of U$3",
+                    "pos": {
+                        "x": 222.6511,
+                        "y": 109.5836
+                    },
+                    "uuid": "f7c537d3-45d1-4902-9d21-bc68ad2b48fd"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad Z2 [GND] of J2",
+                    "pos": {
+                        "x": 246.7811,
+                        "y": 93.0236
+                    },
+                    "uuid": "1f72f3af-4fbc-428a-8919-0ce4fd73e33e"
+                },
+                {
+                    "description": "PTH pad MH2 [GND] of U$2",
+                    "pos": {
+                        "x": 222.6511,
+                        "y": 94.3436
+                    },
+                    "uuid": "4fc1bf74-a2e9-4b96-b914-ba5924f6070d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad Z1 [GND] of J2",
+                    "pos": {
+                        "x": 246.7811,
+                        "y": 118.0236
+                    },
+                    "uuid": "754bc669-cf8d-4ff9-813e-7002078b1766"
+                },
+                {
+                    "description": "PTH pad Z2 [GND] of J2",
+                    "pos": {
+                        "x": 246.7811,
+                        "y": 93.0236
+                    },
+                    "uuid": "1f72f3af-4fbc-428a-8919-0ce4fd73e33e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "description": "Items not allowed (keepout area of U$5)",
+            "items": [
+                {
+                    "description": "Pad P$1 [<no net>] of U$5 on F.Cu",
+                    "pos": {
+                        "x": 41.5011,
+                        "y": 129.0036
+                    },
+                    "uuid": "63ef5a34-4ec8-4edc-8a17-fac16d82e9ce"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area of U$6)",
+            "items": [
+                {
+                    "description": "Pad P$1 [<no net>] of U$6 on F.Cu",
+                    "pos": {
+                        "x": 256.5811,
+                        "y": 87.3536
+                    },
+                    "uuid": "0f4ca45e-8843-4133-b624-bfa595311e72"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "66804676-99d7-48bd-8f76-6b37831b2de9"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "b1a11f1d-cb55-4d10-a4a9-fd32af62f057"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "49a51531-7f6e-4f45-86de-4e38f205a541"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "723b0a8e-e484-449e-89a4-0b5ca83c48be"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "e973a34f-3c18-47a9-a4ea-359aee6a0588"
+                },
+                {
+                    "description": "NPTH pad of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "f133ccc7-b9a6-4f24-80d1-80a6ac1fd5f5"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "66804676-99d7-48bd-8f76-6b37831b2de9"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "b1a11f1d-cb55-4d10-a4a9-fd32af62f057"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "49a51531-7f6e-4f45-86de-4e38f205a541"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "723b0a8e-e484-449e-89a4-0b5ca83c48be"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "e973a34f-3c18-47a9-a4ea-359aee6a0588"
+                },
+                {
+                    "description": "NPTH pad of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "f133ccc7-b9a6-4f24-80d1-80a6ac1fd5f5"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "312bd068-dd17-41c2-a6f1-7629b46a7801"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "35d60451-fce0-413a-b4ab-cccdb767c397"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "af87b8f5-da7e-48ce-9d62-9225458d08e7"
+                },
+                {
+                    "description": "NPTH pad of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "d1867ed2-9279-4cae-9458-4c91dd1fa0be"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "0e394a2a-18a4-4bae-9510-e887af7720b6"
+                },
+                {
+                    "description": "NPTH pad of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "d10407e9-98ef-4539-ac06-e480fd1f67eb"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "af87b8f5-da7e-48ce-9d62-9225458d08e7"
+                },
+                {
+                    "description": "NPTH pad of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "d1867ed2-9279-4cae-9458-4c91dd1fa0be"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "0e394a2a-18a4-4bae-9510-e887af7720b6"
+                },
+                {
+                    "description": "NPTH pad of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "d10407e9-98ef-4539-ac06-e480fd1f67eb"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "312bd068-dd17-41c2-a6f1-7629b46a7801"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "35d60451-fce0-413a-b4ab-cccdb767c397"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "1fbc012b-947a-49e7-b09c-a9995777388b"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "58afe877-c8b5-4f60-ade7-1f3ce9f9db98"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.1524 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "1fbc012b-947a-49e7-b09c-a9995777388b"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "58afe877-c8b5-4f60-ade7-1f3ce9f9db98"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Unresolved text variable",
+            "items": [
+                {
+                    "description": "Footprint text of TP2 (${TP_SIGNAL_NAME})",
+                    "pos": {
+                        "x": 156.6111,
+                        "y": 85.9436
+                    },
+                    "uuid": "5217667a-2b40-427c-b8f6-c5ecee53de14"
+                }
+            ],
+            "severity": "error",
+            "type": "unresolved_variable"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 1.1314 mm",
+                    "pos": {
+                        "x": 194.7,
+                        "y": 80.9
+                    },
+                    "uuid": "0481c112-2fef-457b-96ed-c8b5d68662ff"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 11.0309 mm",
+                    "pos": {
+                        "x": 133.9,
+                        "y": 93.9
+                    },
+                    "uuid": "09439097-d4ff-47b7-ad46-554a779d77e4"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 4.9000 mm",
+                    "pos": {
+                        "x": 85.5,
+                        "y": 75.8
+                    },
+                    "uuid": "1cecf492-fed3-436a-a49e-3b2337b9c9d8"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 30.1000 mm",
+                    "pos": {
+                        "x": 141.7,
+                        "y": 101.7
+                    },
+                    "uuid": "29d50c29-1203-4690-adf2-715dcb78572b"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 24.2000 mm",
+                    "pos": {
+                        "x": 78.4,
+                        "y": 74.6
+                    },
+                    "uuid": "2fe6f33f-e0d4-4c8a-96cc-f7815759db54"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 0.8000 mm",
+                    "pos": {
+                        "x": 43.7,
+                        "y": 92.3
+                    },
+                    "uuid": "348317bf-8374-4947-92f9-1335405a186a"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 0.8485 mm",
+                    "pos": {
+                        "x": 85.5,
+                        "y": 75.8
+                    },
+                    "uuid": "3af3216c-73ab-4461-bc4f-31d94766415e"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 16.9000 mm",
+                    "pos": {
+                        "x": 193.9,
+                        "y": 80.1
+                    },
+                    "uuid": "4caec547-54a5-4a59-b463-e49f2ab9312d"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 10.1823 mm",
+                    "pos": {
+                        "x": 187.5,
+                        "y": 89.0
+                    },
+                    "uuid": "51acf524-d64f-464b-834c-ea8bd9f6ec0a"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 7.2000 mm",
+                    "pos": {
+                        "x": 53.1,
+                        "y": 75.7
+                    },
+                    "uuid": "55daa784-c6e9-4e7e-be23-b33973cc4888"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 13.2936 mm",
+                    "pos": {
+                        "x": 53.1,
+                        "y": 82.9
+                    },
+                    "uuid": "58b7f1fd-0f1e-4bfd-8f33-089abe51daef"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 194.7,
+                        "y": 81.8
+                    },
+                    "uuid": "6255c4a6-e237-47e6-beb8-47b837a3640d"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 7.2000 mm",
+                    "pos": {
+                        "x": 180.3,
+                        "y": 89.0
+                    },
+                    "uuid": "6bbb7513-4e7e-45a8-9dca-dce0f2acde36"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 7.2125 mm",
+                    "pos": {
+                        "x": 171.8,
+                        "y": 101.7
+                    },
+                    "uuid": "74aac898-fd30-45bc-8b15-36e3bf973525"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 89.4000 mm",
+                    "pos": {
+                        "x": 44.5,
+                        "y": 93.9
+                    },
+                    "uuid": "84aeb6cc-924b-431a-a62a-0315a3105434"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 1.5556 mm",
+                    "pos": {
+                        "x": 54.2,
+                        "y": 74.6
+                    },
+                    "uuid": "980645a5-fa36-4cd6-b247-1faf310a983e"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 4.2000 mm",
+                    "pos": {
+                        "x": 176.9,
+                        "y": 96.6
+                    },
+                    "uuid": "99bd10ef-2b2a-4d08-ac99-8a136f54d6fe"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 1.8385 mm",
+                    "pos": {
+                        "x": 177.0,
+                        "y": 80.1
+                    },
+                    "uuid": "a59f4802-16ca-40e8-baf7-e61409dd0d7e"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 1.1314 mm",
+                    "pos": {
+                        "x": 43.7,
+                        "y": 93.1
+                    },
+                    "uuid": "ad0cb19d-7fb0-495b-85e9-e3d7e83b77cd"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 3.2000 mm",
+                    "pos": {
+                        "x": 86.1,
+                        "y": 75.2
+                    },
+                    "uuid": "d5430175-d3cc-4231-9872-148a38c51af3"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 2.4042 mm",
+                    "pos": {
+                        "x": 80.1,
+                        "y": 76.3
+                    },
+                    "uuid": "df725862-47a9-4b5d-9df5-dc5e33e29300"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Track width (rule 'Fusion BIG_POWER' min width 0.8000 mm; actual 0.4180 mm)",
+            "items": [
+                {
+                    "description": "Track [+24V] on F.Cu, length 4.8083 mm",
+                    "pos": {
+                        "x": 176.9,
+                        "y": 92.4
+                    },
+                    "uuid": "f2ded4f3-d5ad-4268-b0cd-953ec3299a43"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "1fbc012b-947a-49e7-b09c-a9995777388b"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "58afe877-c8b5-4f60-ade7-1f3ce9f9db98"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "1fbc012b-947a-49e7-b09c-a9995777388b"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "58afe877-c8b5-4f60-ade7-1f3ce9f9db98"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "f133ccc7-b9a6-4f24-80d1-80a6ac1fd5f5"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "e973a34f-3c18-47a9-a4ea-359aee6a0588"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "f133ccc7-b9a6-4f24-80d1-80a6ac1fd5f5"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "e973a34f-3c18-47a9-a4ea-359aee6a0588"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "d10407e9-98ef-4539-ac06-e480fd1f67eb"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "0e394a2a-18a4-4bae-9510-e887af7720b6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "d10407e9-98ef-4539-ac06-e480fd1f67eb"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "0e394a2a-18a4-4bae-9510-e887af7720b6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "312bd068-dd17-41c2-a6f1-7629b46a7801"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "35d60451-fce0-413a-b4ab-cccdb767c397"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "312bd068-dd17-41c2-a6f1-7629b46a7801"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "35d60451-fce0-413a-b4ab-cccdb767c397"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "49a51531-7f6e-4f45-86de-4e38f205a541"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "723b0a8e-e484-449e-89a4-0b5ca83c48be"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "49a51531-7f6e-4f45-86de-4e38f205a541"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "723b0a8e-e484-449e-89a4-0b5ca83c48be"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "66804676-99d7-48bd-8f76-6b37831b2de9"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "b1a11f1d-cb55-4d10-a4a9-fd32af62f057"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "66804676-99d7-48bd-8f76-6b37831b2de9"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "b1a11f1d-cb55-4d10-a4a9-fd32af62f057"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "d1867ed2-9279-4cae-9458-4c91dd1fa0be"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "af87b8f5-da7e-48ce-9d62-9225458d08e7"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "NPTH pad of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "d1867ed2-9279-4cae-9458-4c91dd1fa0be"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "af87b8f5-da7e-48ce-9d62-9225458d08e7"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 38.5011,
+                        "y": 136.0036
+                    },
+                    "uuid": "9c03795d-7098-437c-a7a2-40988ea512b0"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 77.7511,
+                        "y": 127.2786
+                    },
+                    "uuid": "cf76386b-396c-4f21-8583-f6f4e34033ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 38.5011,
+                        "y": 136.0036
+                    },
+                    "uuid": "9c03795d-7098-437c-a7a2-40988ea512b0"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 111.0111,
+                        "y": 136.3286
+                    },
+                    "uuid": "5bef6155-b880-4161-8dca-1eec836c7e14"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 38.5011,
+                        "y": 136.0036
+                    },
+                    "uuid": "9c03795d-7098-437c-a7a2-40988ea512b0"
+                },
+                {
+                    "description": "Polygon of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 92.1311,
+                        "y": 136.2286
+                    },
+                    "uuid": "de0f7de6-774c-4378-9fe0-94e381e1d975"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 258.5011,
+                        "y": 74.0036
+                    },
+                    "uuid": "ada938b6-4547-434f-9811-306b4c13abf2"
+                },
+                {
+                    "description": "Reference field of D1",
+                    "pos": {
+                        "x": 87.3961,
+                        "y": 74.4086
+                    },
+                    "uuid": "f77cacd2-b5bb-44e9-b59f-a54e864582ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 258.5011,
+                        "y": 74.0036
+                    },
+                    "uuid": "ada938b6-4547-434f-9811-306b4c13abf2"
+                },
+                {
+                    "description": "Segment of K1 on F.Silkscreen",
+                    "pos": {
+                        "x": 53.5011,
+                        "y": 86.3636
+                    },
+                    "uuid": "e2ec8171-7ca6-45b6-a1f1-530e8a9d0b8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 258.5011,
+                        "y": 74.0036
+                    },
+                    "uuid": "ada938b6-4547-434f-9811-306b4c13abf2"
+                },
+                {
+                    "description": "Segment of K1 on F.Silkscreen",
+                    "pos": {
+                        "x": 82.3011,
+                        "y": 73.8636
+                    },
+                    "uuid": "cec3c496-2426-497b-8c86-ad517c2c9098"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 258.5011,
+                        "y": 74.0036
+                    },
+                    "uuid": "ada938b6-4547-434f-9811-306b4c13abf2"
+                },
+                {
+                    "description": "Reference field of C1",
+                    "pos": {
+                        "x": 86.7611,
+                        "y": 74.688
+                    },
+                    "uuid": "afe2c3e2-6e84-495c-a594-a35e31917148"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 38.5011,
+                        "y": 136.0036
+                    },
+                    "uuid": "9c03795d-7098-437c-a7a2-40988ea512b0"
+                },
+                {
+                    "description": "Reference field of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 134.7336
+                    },
+                    "uuid": "61c38e88-e9ed-4723-aa65-756fd5cf9746"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 38.5011,
+                        "y": 136.0036
+                    },
+                    "uuid": "9c03795d-7098-437c-a7a2-40988ea512b0"
+                },
+                {
+                    "description": "Reference field of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 135.8176
+                    },
+                    "uuid": "d8ffbdbc-d120-42bc-8233-18159ff6c352"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "NPTH pad of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "1fbc012b-947a-49e7-b09c-a9995777388b"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "58afe877-c8b5-4f60-ade7-1f3ce9f9db98"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "e973a34f-3c18-47a9-a4ea-359aee6a0588"
+                },
+                {
+                    "description": "NPTH pad of MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "f133ccc7-b9a6-4f24-80d1-80a6ac1fd5f5"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "0e394a2a-18a4-4bae-9510-e887af7720b6"
+                },
+                {
+                    "description": "NPTH pad of MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "d10407e9-98ef-4539-ac06-e480fd1f67eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "NPTH pad of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "312bd068-dd17-41c2-a6f1-7629b46a7801"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "35d60451-fce0-413a-b4ab-cccdb767c397"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "NPTH pad of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "49a51531-7f6e-4f45-86de-4e38f205a541"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "723b0a8e-e484-449e-89a4-0b5ca83c48be"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "NPTH pad of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "66804676-99d7-48bd-8f76-6b37831b2de9"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "b1a11f1d-cb55-4d10-a4a9-fd32af62f057"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "PTH pad 1 [<no net>] of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "af87b8f5-da7e-48ce-9d62-9225458d08e7"
+                },
+                {
+                    "description": "NPTH pad of MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "d1867ed2-9279-4cae-9458-4c91dd1fa0be"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP407",
+                    "pos": {
+                        "x": 70.0311,
+                        "y": 97.3936
+                    },
+                    "uuid": "00ea5a40-c847-400b-8124-a4e5b3f4798e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 94.3811,
+                        "y": 131.8036
+                    },
+                    "uuid": "07252715-a1f1-4da0-8b2c-a593929e4874"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP410",
+                    "pos": {
+                        "x": 107.7011,
+                        "y": 113.7536
+                    },
+                    "uuid": "0a54d39a-2b76-4f25-9880-ce4321c2b326"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ300.4",
+                    "pos": {
+                        "x": 152.0511,
+                        "y": 90.3036
+                    },
+                    "uuid": "0ae9842b-191b-4fea-a2a4-661f7fa522f4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ402.2",
+                    "pos": {
+                        "x": 41.8761,
+                        "y": 104.7836
+                    },
+                    "uuid": "0d2e683f-46e3-4ef6-ab3e-5dec6c4246d6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ300.1",
+                    "pos": {
+                        "x": 146.5511,
+                        "y": 86.1036
+                    },
+                    "uuid": "0d4d1e73-4d0f-42ee-92ef-a2b441b065f9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ402.1",
+                    "pos": {
+                        "x": 41.8761,
+                        "y": 102.2436
+                    },
+                    "uuid": "18ded8e5-8d9d-4b7f-af6c-60ec884fcbcf"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint U$4",
+                    "pos": {
+                        "x": 173.1211,
+                        "y": 125.8436
+                    },
+                    "uuid": "1a9095a0-a584-4b15-a4ac-33e25f71859f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ301.1",
+                    "pos": {
+                        "x": 42.4511,
+                        "y": 118.1536
+                    },
+                    "uuid": "1c8c26c2-2bc0-4312-89a8-f441a172dbf7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R8",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 108.0636
+                    },
+                    "uuid": "1cd49817-90d0-4444-9fea-2df951cf0167"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP501",
+                    "pos": {
+                        "x": 66.0011,
+                        "y": 88.6736
+                    },
+                    "uuid": "1df5ea1b-6268-46fe-83bb-54e22b849324"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP416",
+                    "pos": {
+                        "x": 143.0411,
+                        "y": 120.5436
+                    },
+                    "uuid": "1dfc4705-e639-4273-bafd-a8c6427a0b46"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP601",
+                    "pos": {
+                        "x": 58.1111,
+                        "y": 104.5136
+                    },
+                    "uuid": "23c14fb1-4bda-4d19-846b-d2f231cf43f1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP503",
+                    "pos": {
+                        "x": 125.2511,
+                        "y": 113.7836
+                    },
+                    "uuid": "2626e660-d3de-4ff5-b47f-3d1d91469419"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP400",
+                    "pos": {
+                        "x": 91.0411,
+                        "y": 104.4936
+                    },
+                    "uuid": "2e6ef94a-3f4d-450c-8349-7a31c2f9a592"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP506",
+                    "pos": {
+                        "x": 95.6011,
+                        "y": 122.9936
+                    },
+                    "uuid": "32078cb4-dd49-4539-b04c-b0756b48f09c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP409",
+                    "pos": {
+                        "x": 96.7811,
+                        "y": 111.1436
+                    },
+                    "uuid": "328f71a0-87d4-40fa-afb6-ea066a71fe66"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP205",
+                    "pos": {
+                        "x": 74.4211,
+                        "y": 126.2536
+                    },
+                    "uuid": "330c68de-6436-4b55-9a6b-8ffcc3b9359a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 246.7811,
+                        "y": 105.5236
+                    },
+                    "uuid": "36a0da02-fdfb-4d20-9115-da6e83921b35"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP507",
+                    "pos": {
+                        "x": 115.5511,
+                        "y": 123.9636
+                    },
+                    "uuid": "3e567737-c5a6-4797-b2f7-9c4c163b16f7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R2",
+                    "pos": {
+                        "x": 76.6011,
+                        "y": 101.7136
+                    },
+                    "uuid": "3eb5fd31-e576-4d67-8e85-2453d28a0d9a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP401",
+                    "pos": {
+                        "x": 85.1011,
+                        "y": 104.2236
+                    },
+                    "uuid": "3f1fa5bb-92e5-462d-8963-d29e6cf7bda8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP402",
+                    "pos": {
+                        "x": 78.8011,
+                        "y": 89.5136
+                    },
+                    "uuid": "4809569d-d6f2-4c5e-99b5-ec52c1c349c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R7",
+                    "pos": {
+                        "x": 74.0611,
+                        "y": 116.9536
+                    },
+                    "uuid": "49c6f4ef-c4fd-4804-92b8-4c69ef3e60c8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ302.4",
+                    "pos": {
+                        "x": 154.1511,
+                        "y": 103.5386
+                    },
+                    "uuid": "52bd4965-1d7b-47d2-af16-42c59310ec27"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP1",
+                    "pos": {
+                        "x": 58.8211,
+                        "y": 130.9236
+                    },
+                    "uuid": "5353f844-5f2a-439b-8b1f-fb6c3da61747"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP202",
+                    "pos": {
+                        "x": 86.7611,
+                        "y": 125.4836
+                    },
+                    "uuid": "542726de-8857-4cc4-be11-747618f7ca1d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint D1",
+                    "pos": {
+                        "x": 89.3011,
+                        "y": 76.3136
+                    },
+                    "uuid": "547fc5f6-db84-44c1-b0df-d2b34efc7b1d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ601.1",
+                    "pos": {
+                        "x": 44.9011,
+                        "y": 96.9036
+                    },
+                    "uuid": "55f3bb61-c675-4e4e-8289-c683f11306c4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP411",
+                    "pos": {
+                        "x": 96.6311,
+                        "y": 113.6936
+                    },
+                    "uuid": "5ce776ef-27b0-44e2-9234-b3a96ef29609"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP502",
+                    "pos": {
+                        "x": 112.4911,
+                        "y": 87.6936
+                    },
+                    "uuid": "5f149665-3c2a-4d3a-9306-bdf681431d0a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP403",
+                    "pos": {
+                        "x": 75.5311,
+                        "y": 90.1436
+                    },
+                    "uuid": "61d0d92f-f535-4eb0-b107-564a09ad9404"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint M1",
+                    "pos": {
+                        "x": 122.5011,
+                        "y": 89.0136
+                    },
+                    "uuid": "6363e1e0-1ba3-4cb0-afe5-510b5b722ec5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint K1",
+                    "pos": {
+                        "x": 67.5011,
+                        "y": 80.0136
+                    },
+                    "uuid": "65e8f083-a6a3-4ddb-ae72-d426dbab4849"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP413",
+                    "pos": {
+                        "x": 93.9711,
+                        "y": 116.6936
+                    },
+                    "uuid": "6f527e37-5889-481b-b173-0fb85f8b522b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint U$5",
+                    "pos": {
+                        "x": 41.5011,
+                        "y": 129.0036
+                    },
+                    "uuid": "70b41f47-8992-421c-853a-2766cd1a9ddd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP203",
+                    "pos": {
+                        "x": 70.4011,
+                        "y": 123.9536
+                    },
+                    "uuid": "73c9e2a5-d988-4dd7-a47c-8fe0df0d0420"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP415",
+                    "pos": {
+                        "x": 143.0211,
+                        "y": 118.0736
+                    },
+                    "uuid": "7842fdc6-a05d-42e0-87df-c71040ff62ab"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ300.2",
+                    "pos": {
+                        "x": 146.5511,
+                        "y": 90.3036
+                    },
+                    "uuid": "79b674f2-527d-46f5-bbaf-08325bfbc9fd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R6",
+                    "pos": {
+                        "x": 67.7111,
+                        "y": 116.9536
+                    },
+                    "uuid": "7c78fbb2-a28f-440c-bccc-67fa70589f52"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP600",
+                    "pos": {
+                        "x": 131.3111,
+                        "y": 89.0736
+                    },
+                    "uuid": "7ce2f22f-2cc0-41e7-b4a4-353809f28854"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint UNK_HOLE_1",
+                    "pos": {
+                        "x": 42.0011,
+                        "y": 77.5036
+                    },
+                    "uuid": "86296f9f-09ba-479b-9955-24897c35d005"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R4",
+                    "pos": {
+                        "x": 61.3611,
+                        "y": 116.9536
+                    },
+                    "uuid": "8713263c-6e70-4eac-986a-8e67f117579e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint J3",
+                    "pos": {
+                        "x": 141.3711,
+                        "y": 110.6036
+                    },
+                    "uuid": "8d5dbdb9-e8ad-4069-88e6-c087fca6aba0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP405",
+                    "pos": {
+                        "x": 73.7811,
+                        "y": 95.9536
+                    },
+                    "uuid": "8f51a8f9-0bdf-4045-a1b8-1f887eb690f2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint U$2",
+                    "pos": {
+                        "x": 173.1211,
+                        "y": 95.3636
+                    },
+                    "uuid": "91cd0326-3d99-4a95-80e2-b7604f9ccb9a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ600.1",
+                    "pos": {
+                        "x": 154.9261,
+                        "y": 98.0536
+                    },
+                    "uuid": "9661ae4f-e8e5-4415-8eb9-856624666496"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ302.1",
+                    "pos": {
+                        "x": 154.1511,
+                        "y": 111.1586
+                    },
+                    "uuid": "987856e9-2fee-450e-b280-3b01e8106834"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ402.5",
+                    "pos": {
+                        "x": 41.8761,
+                        "y": 112.4036
+                    },
+                    "uuid": "99c40af2-4ccf-439a-b78b-1d6c466bab19"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP417",
+                    "pos": {
+                        "x": 142.9211,
+                        "y": 122.5936
+                    },
+                    "uuid": "9c07dce3-bc52-4ac4-8ffe-7f2e2a140faf"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint U$6",
+                    "pos": {
+                        "x": 256.5811,
+                        "y": 87.3536
+                    },
+                    "uuid": "a1829400-5910-4a01-b07b-763254be8496"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP504",
+                    "pos": {
+                        "x": 115.0211,
+                        "y": 130.1236
+                    },
+                    "uuid": "a2b1c0fa-3385-447e-971d-dacc6c53fd81"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint U$1",
+                    "pos": {
+                        "x": 173.1211,
+                        "y": 81.3936
+                    },
+                    "uuid": "a40df25f-c5a1-4248-95ed-abed507fdb03"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint C1",
+                    "pos": {
+                        "x": 85.4911,
+                        "y": 76.3136
+                    },
+                    "uuid": "af378203-c567-4a19-90d4-b8bb8578733b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP412",
+                    "pos": {
+                        "x": 107.6911,
+                        "y": 116.4136
+                    },
+                    "uuid": "b607cd09-53c4-4fb5-b24f-0b94a8ca8419"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ600.2",
+                    "pos": {
+                        "x": 149.4261,
+                        "y": 98.0536
+                    },
+                    "uuid": "b9dc2370-1eb6-41a3-9978-6e3b39f22627"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint UNK_HOLE_2",
+                    "pos": {
+                        "x": 155.0011,
+                        "y": 77.5036
+                    },
+                    "uuid": "c01e05fd-6d52-41a6-86df-728d8b128430"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP200",
+                    "pos": {
+                        "x": 75.1311,
+                        "y": 111.0036
+                    },
+                    "uuid": "c1997500-7d57-49b9-a1a0-664efafc9b62"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP2",
+                    "pos": {
+                        "x": 156.6111,
+                        "y": 87.7436
+                    },
+                    "uuid": "c4c355b2-edc1-4d86-a5d4-4be1a5932b4e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP602",
+                    "pos": {
+                        "x": 53.6411,
+                        "y": 89.8536
+                    },
+                    "uuid": "c57ed0d0-9022-4ddb-ba9e-78c4f2d159cd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP414",
+                    "pos": {
+                        "x": 107.7411,
+                        "y": 118.6036
+                    },
+                    "uuid": "c5c635b4-c6b4-4fb1-aa50-5a7e371dbbe2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ601.3",
+                    "pos": {
+                        "x": 44.9011,
+                        "y": 88.5036
+                    },
+                    "uuid": "c98a1571-6cc8-4e3a-a4d8-38566fef104c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP404",
+                    "pos": {
+                        "x": 76.6011,
+                        "y": 97.4236
+                    },
+                    "uuid": "ccb1d0b5-be26-47c1-b797-0ecabb7263c8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ601.2",
+                    "pos": {
+                        "x": 44.9011,
+                        "y": 92.7036
+                    },
+                    "uuid": "ce79e77d-a392-41d6-99e8-ccb5310d2ead"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint M2",
+                    "pos": {
+                        "x": 128.4171,
+                        "y": 120.3826
+                    },
+                    "uuid": "d137edb3-1e04-4495-9488-96d0c1df89d8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP207",
+                    "pos": {
+                        "x": 72.5311,
+                        "y": 106.4536
+                    },
+                    "uuid": "d1bd13be-3547-4836-a87a-40ba31796fec"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP201",
+                    "pos": {
+                        "x": 64.7111,
+                        "y": 123.2136
+                    },
+                    "uuid": "d46bf91d-f653-43d5-a113-7dc3e8c5ef2d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ402.3",
+                    "pos": {
+                        "x": 41.8761,
+                        "y": 107.3236
+                    },
+                    "uuid": "d7a78314-d22c-4484-bdd2-271b8950b856"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ402.4",
+                    "pos": {
+                        "x": 41.8761,
+                        "y": 109.8636
+                    },
+                    "uuid": "da518c37-e94b-4d6f-b654-3549c6186f55"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R3",
+                    "pos": {
+                        "x": 189.6311,
+                        "y": 133.4636
+                    },
+                    "uuid": "dd905c5a-0f65-4875-9ac0-4ea13ab5250e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP418",
+                    "pos": {
+                        "x": 141.8211,
+                        "y": 124.7236
+                    },
+                    "uuid": "e1988b1e-0b87-4fcb-a462-a1700b1e3d50"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP500",
+                    "pos": {
+                        "x": 94.5711,
+                        "y": 125.8036
+                    },
+                    "uuid": "e229d6ab-5d97-4c1e-881d-c0d46fbaa25d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint UNK_HOLE_3",
+                    "pos": {
+                        "x": 155.0011,
+                        "y": 132.5036
+                    },
+                    "uuid": "e33f91bc-1dc4-4261-8af2-72c59972dc45"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint U$3",
+                    "pos": {
+                        "x": 173.1211,
+                        "y": 110.6036
+                    },
+                    "uuid": "e35a0e4b-61d1-4e0c-8e85-817e89f82723"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP206",
+                    "pos": {
+                        "x": 75.6611,
+                        "y": 133.1036
+                    },
+                    "uuid": "e72950fd-d484-4859-b8a9-6f58f1a1c237"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint UNK_HOLE_0",
+                    "pos": {
+                        "x": 42.0011,
+                        "y": 132.5036
+                    },
+                    "uuid": "ea18ecc1-2ac6-4c06-b348-c0e1d738e64f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R5",
+                    "pos": {
+                        "x": 55.0111,
+                        "y": 116.9536
+                    },
+                    "uuid": "eab9a5f6-1a30-49fd-8189-8b7673b18b7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ302.2",
+                    "pos": {
+                        "x": 154.1511,
+                        "y": 108.6186
+                    },
+                    "uuid": "eacc55b1-342a-4c63-968f-aa6403626e3a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ301.2",
+                    "pos": {
+                        "x": 42.4511,
+                        "y": 123.6536
+                    },
+                    "uuid": "ee589796-0227-41f1-aa27-611e4730c9b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TPJ302.3",
+                    "pos": {
+                        "x": 154.1511,
+                        "y": 106.0786
+                    },
+                    "uuid": "eebb5d02-757b-4ecd-8252-0b818e08562a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP408",
+                    "pos": {
+                        "x": 107.4811,
+                        "y": 111.3436
+                    },
+                    "uuid": "f1941388-14d6-4fb9-ad39-ffe3c0db0c2e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP204",
+                    "pos": {
+                        "x": 80.9211,
+                        "y": 123.7436
+                    },
+                    "uuid": "f44dd6f8-489f-4542-9f46-a653e07fe050"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP505",
+                    "pos": {
+                        "x": 128.1011,
+                        "y": 110.9036
+                    },
+                    "uuid": "f7977534-17d7-4af3-9406-df24ad80269e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint TP406",
+                    "pos": {
+                        "x": 72.8811,
+                        "y": 98.6436
+                    },
+                    "uuid": "fce5b608-b03e-42ac-92b0-df92b7e09b71"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint R1",
+                    "pos": {
+                        "x": 55.0111,
+                        "y": 96.6336
+                    },
+                    "uuid": "fd8e6c58-b818-44a1-ae54-a1e20dd0b1bd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP3",
+                    "pos": {
+                        "x": 152.8011,
+                        "y": 120.7636
+                    },
+                    "uuid": "13766123-ee24-47e0-9d3a-04831f378d64"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP5",
+                    "pos": {
+                        "x": 103.2711,
+                        "y": 99.1736
+                    },
+                    "uuid": "1ea41b18-cffb-4c5e-8a60-a94cb8089e99"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP2",
+                    "pos": {
+                        "x": 47.3911,
+                        "y": 81.3936
+                    },
+                    "uuid": "47bc1758-216e-4a20-b86b-9fb06fc936d0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP7",
+                    "pos": {
+                        "x": 253.2351,
+                        "y": 79.2696
+                    },
+                    "uuid": "49e51d3d-a7e4-4ddb-916f-6d0431e3942b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP4",
+                    "pos": {
+                        "x": 49.9311,
+                        "y": 129.6536
+                    },
+                    "uuid": "d959d3a1-2034-4d72-9248-881073290210"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP1",
+                    "pos": {
+                        "x": 148.7351,
+                        "y": 79.2696
+                    },
+                    "uuid": "e1f78fb2-7fe4-456e-9d16-1004063292e3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'cube_pcb1-import-fps'",
+            "items": [
+                {
+                    "description": "Footprint MP6",
+                    "pos": {
+                        "x": 253.1311,
+                        "y": 130.7376
+                    },
+                    "uuid": "e600eee6-4f9b-49c5-bee7-a4bd7b0b4a5d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.0800 mm; actual 0.0748 mm)",
+            "items": [
+                {
+                    "description": "Reference field of J1",
+                    "pos": {
+                        "x": 76.7611,
+                        "y": 129.7506
+                    },
+                    "uuid": "8205af3b-9498-4cf0-ba82-95ca2f77b57c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.0800 mm; actual 0.0598 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R8",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 106.2136
+                    },
+                    "uuid": "7c4434da-4041-4a1e-a07a-8449f7dce412"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7530 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R8",
+                    "pos": {
+                        "x": 100.7311,
+                        "y": 106.2136
+                    },
+                    "uuid": "7c4434da-4041-4a1e-a07a-8449f7dce412"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.0800 mm; actual 0.0640 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (SDA)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 116.5726
+                    },
+                    "uuid": "cd0ac895-015c-4210-ba56-0062c22a88af"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7360 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (SDA)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 116.5726
+                    },
+                    "uuid": "cd0ac895-015c-4210-ba56-0062c22a88af"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.0800 mm; actual 0.0640 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (SCL)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 119.1126
+                    },
+                    "uuid": "13936e06-bf7f-4d10-8b32-6e68d1b4c26c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7360 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (SCL)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 119.1126
+                    },
+                    "uuid": "13936e06-bf7f-4d10-8b32-6e68d1b4c26c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.0800 mm; actual 0.0640 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (GND)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 121.6526
+                    },
+                    "uuid": "21aa64e3-9866-4804-9ee3-e5a7b4be460b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7360 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (GND)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 121.6526
+                    },
+                    "uuid": "21aa64e3-9866-4804-9ee3-e5a7b4be460b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.0800 mm; actual 0.0640 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (VIN)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 124.1926
+                    },
+                    "uuid": "11fdc119-165f-44e6-a532-4e3166512bb3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7360 mm)",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (VIN)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 124.1926
+                    },
+                    "uuid": "11fdc119-165f-44e6-a532-4e3166512bb3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of TP403",
+                    "pos": {
+                        "x": 74.0861,
+                        "y": 90.6836
+                    },
+                    "uuid": "0d463fca-9f4e-447d-9cf5-24ac59bee9ed"
+                },
+                {
+                    "description": "Reference field of TP402",
+                    "pos": {
+                        "x": 77.3561,
+                        "y": 90.0536
+                    },
+                    "uuid": "8f13c6fc-ab92-4d4f-b2f8-a7fc97798f3c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of TP504",
+                    "pos": {
+                        "x": 113.5761,
+                        "y": 130.6636
+                    },
+                    "uuid": "25375dd5-2362-4ef4-91ae-a758b42cb14d"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 111.0111,
+                        "y": 136.3286
+                    },
+                    "uuid": "5bef6155-b880-4161-8dca-1eec836c7e14"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of TPJ600.2",
+                    "pos": {
+                        "x": 147.9811,
+                        "y": 98.5936
+                    },
+                    "uuid": "4ba820a8-72ab-4d57-95e6-74c3b4632d47"
+                },
+                {
+                    "description": "Reference field of TPJ600.1",
+                    "pos": {
+                        "x": 153.4811,
+                        "y": 98.5936
+                    },
+                    "uuid": "aff9aca5-30e8-4358-98b1-f0e53e18ad21"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of TPJ302.3",
+                    "pos": {
+                        "x": 152.7061,
+                        "y": 106.6186
+                    },
+                    "uuid": "19dae34c-b63a-40d9-b8e8-d2360af5bdf3"
+                },
+                {
+                    "description": "Reference field of J3",
+                    "pos": {
+                        "x": 146.4511,
+                        "y": 106.7936
+                    },
+                    "uuid": "1db04ab9-96c3-4d83-ae17-476a68125a2a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of TP402",
+                    "pos": {
+                        "x": 77.3561,
+                        "y": 90.0536
+                    },
+                    "uuid": "8f13c6fc-ab92-4d4f-b2f8-a7fc97798f3c"
+                },
+                {
+                    "description": "PTH pad 1 [MEAS_CAN1] of TP403",
+                    "pos": {
+                        "x": 75.5311,
+                        "y": 90.1436
+                    },
+                    "uuid": "2176f8e3-761b-45e0-9fa7-418be11df7cd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of TP400",
+                    "pos": {
+                        "x": 89.5961,
+                        "y": 105.0336
+                    },
+                    "uuid": "4c7a0059-2fcb-4d41-9ac3-ef6760c718c0"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of TP401",
+                    "pos": {
+                        "x": 85.1011,
+                        "y": 104.2236
+                    },
+                    "uuid": "61738677-f070-4734-b30f-e0b585dfed59"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (SDA)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 116.5726
+                    },
+                    "uuid": "cd0ac895-015c-4210-ba56-0062c22a88af"
+                },
+                {
+                    "description": "PTH pad 4 [N$2] of M2",
+                    "pos": {
+                        "x": 133.4971,
+                        "y": 116.5726
+                    },
+                    "uuid": "5890d126-145f-4ea4-83e8-3aec51cd6625"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (SCL)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 119.1126
+                    },
+                    "uuid": "13936e06-bf7f-4d10-8b32-6e68d1b4c26c"
+                },
+                {
+                    "description": "PTH pad 3 [N$3] of M2",
+                    "pos": {
+                        "x": 133.4971,
+                        "y": 119.1126
+                    },
+                    "uuid": "e00e9168-4b16-4058-8001-f16932d64360"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (GND)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 121.6526
+                    },
+                    "uuid": "21aa64e3-9866-4804-9ee3-e5a7b4be460b"
+                },
+                {
+                    "description": "PTH pad 2 [N$4] of M2",
+                    "pos": {
+                        "x": 133.4971,
+                        "y": 121.6526
+                    },
+                    "uuid": "1be40c5f-dd4c-4dec-9d08-e6c47ec2dfb9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of M2 (VIN)",
+                    "pos": {
+                        "x": 132.2271,
+                        "y": 124.1926
+                    },
+                    "uuid": "11fdc119-165f-44e6-a532-4e3166512bb3"
+                },
+                {
+                    "description": "PTH pad 1 [N$1] of M2",
+                    "pos": {
+                        "x": 133.4971,
+                        "y": 124.1926
+                    },
+                    "uuid": "74610e3c-993b-4180-afa2-a2013e9a01d3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of M1",
+                    "pos": {
+                        "x": 113.6111,
+                        "y": 89.0136
+                    },
+                    "uuid": "f69d0ce3-3377-4f4e-972d-a763513087ce"
+                },
+                {
+                    "description": "PTH pad 1 [MEAS_24V_ON] of TP502",
+                    "pos": {
+                        "x": 112.4911,
+                        "y": 87.6936
+                    },
+                    "uuid": "2fb7c73b-b79c-4b38-9e80-6a4a8a455386"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of TPJ600.1",
+                    "pos": {
+                        "x": 153.4811,
+                        "y": 98.5936
+                    },
+                    "uuid": "aff9aca5-30e8-4358-98b1-f0e53e18ad21"
+                },
+                {
+                    "description": "PTH pad 1 [+24V] of TPJ600.2",
+                    "pos": {
+                        "x": 149.4261,
+                        "y": 98.0536
+                    },
+                    "uuid": "24aafa53-bd13-45d3-b0e0-f60061bbeb92"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of TP203",
+                    "pos": {
+                        "x": 68.9561,
+                        "y": 124.4936
+                    },
+                    "uuid": "bdad7e77-027a-4a2e-a1ba-454cfd1a5026"
+                },
+                {
+                    "description": "PTH pad 1 [<no net>] of TP201",
+                    "pos": {
+                        "x": 64.7111,
+                        "y": 123.2136
+                    },
+                    "uuid": "451ce41c-fd35-434e-87be-a807eabe34ce"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

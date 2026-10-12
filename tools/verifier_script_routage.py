@@ -61,7 +61,12 @@ def check(folder):
                 actual_vias[(inverse.get(name,name),coords(x,y),float(size),drill)] += 1
                 continue
             if line.startswith('LAYER '):
-                layer = {1:'F.Cu',bottom:'B.Cu'}[int(line[6:-1])]
+                selected = line[6:-1]
+                if selected.startswith("'"):
+                    names = report['source_layer_names']
+                    layer = next(k for k, n in report['layer_mapping'].items() if names[str(n)] == selected[1:-1])
+                else:
+                    layer = {1:'F.Cu',bottom:'B.Cu'}[int(selected)]
             elif line.startswith('CHANGE DRILL '):
                 drill = float(line[13:-1])
             elif line.startswith('RIPUP '):

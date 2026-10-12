@@ -2,12 +2,31 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KRT → Fusion · Conversion du routage</title>
+  <title>Fusion ↔ KiCad · Règles et routage</title>
   <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
 </head>
 <body>
   <header><a class="brand" href="/" aria-label="Accueil KRT vers Fusion"><span class="brandmark">↗</span> KRT <span class="subtle">/</span> FUSION</a><span class="local"><i></i> Sur cet ordinateur</span></header>
   <main>
+    <section class="card" aria-labelledby="rules-title">
+      <p class="eyebrow">AVANT LE ROUTAGE DANS KRT</p>
+      <h1 id="rules-title">Les règles Fusion dans KiCad.</h1>
+      <p>Importez votre carte dans KiCad, puis déposez les fichiers ci-dessous. La passerelle prépare une copie du projet avec les classes et règles issues du BRD. Vous gardez le routage visuel dans KRT.</p>
+      <form id="rules-form">
+        <div class="file-grid">
+          <label class="field">BRD Fusion source<input id="rules-brd" type="file" accept=".brd" required></label>
+          <label class="field">Carte KiCad importée<input id="rules-pcb" type="file" accept=".kicad_pcb" required></label>
+          <label class="field">Projet KiCad correspondant<input id="rules-pro" type="file" accept=".kicad_pro" required></label>
+          <label class="field">Règles personnalisées existantes, si présentes<input id="rules-dru" type="file" accept=".kicad_dru"></label>
+        </div>
+        <label class="choice"><input id="rules-no-dru" type="checkbox"><span>Le projet ne contient pas de fichier .kicad_dru.</span></label>
+        <label class="field">Nom de la copie<input id="rules-name" value="carte_regles_fusion" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,63}" maxlength="64" required></label>
+        <p class="hint">2, 4 ou 6 couches · vias traversants uniquement · 8 Mio par fichier. Les clearances hétérogènes sont majorées et signalées. Les règles personnalisées existantes nécessitant une fusion sont refusées.</p>
+        <button class="primary" id="rules-submit" type="submit">Préparer la copie et le comparatif →</button>
+      </form>
+      <p id="rules-status" role="status"></p>
+      <div id="rules-results" hidden></div>
+    </section>
     <div class="intro"><div><p class="eyebrow">PASSERELLE DE ROUTAGE</p><h1>Votre routage KiCad.<br>De retour dans Fusion.</h1><p class="lead">Comparez vos deux PCB et préparez les pistes et vias à importer.<br>Votre schéma et l’implantation restent en place.</p></div><div class="flow" aria-hidden="true"><span>KiCad Routing Tools</span><b>→</b><span>Fusion Electronics</span><small>Pistes · Vias · Nets</small></div></div>
     <div class="warnings" role="note"><strong>Import des vias : diagnostic en cours</strong><p>L’essai cube_pcb1 a produit 0 via sur les 117 attendus. La génération et la relecture des fichiers fonctionnent, mais l’application dans Fusion n’est pas validée. Utilisez « Préparer le script seulement » pendant le diagnostic.</p></div>
     <form id="conversion">
@@ -17,7 +36,7 @@
             <div class="file-grid">
               <label class="file-zone" id="kicad-zone"><span class="file-icon">K</span><strong>PCB KiCad routé</strong><span>Fichier .kicad_pcb</span><input id="kicad" type="file" accept=".kicad_pcb" aria-label="PCB KiCad routé"><span class="file-name" id="kicad-name">Choisir un fichier ou le déposer ici</span></label>
               <label class="file-zone" id="brd-zone"><span class="file-icon">F</span><strong>PCB Fusion original</strong><span>Export EAGLE .brd</span><input id="brd" type="file" accept=".brd" aria-label="PCB Fusion original"><span class="file-name" id="brd-name">Choisir un fichier ou le déposer ici</span></label>
-            </div><p class="hint">KiCad 10 à nets nommés · BRD XML · 2 couches · pistes droites · sans zones cuivre · 8 Mio par fichier</p>
+            </div><p class="hint">KiCad 10 à nets nommés · BRD XML · 2/4/6 couches (4/6 : préparation seulement) · pistes droites · sans zones cuivre · 8 Mio par fichier</p>
           </section>
           <section class="card"><h2><span class="step">02</span> Vos options</h2>
             <label class="field">Nom du livrable<input id="project-name" name="project-name" value="cube_pcb1" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,63}" required spellcheck="false"><small>Lettres, chiffres, tirets ou underscores.</small></label>
@@ -26,7 +45,7 @@
             <label class="choice mask"><input id="preserve-mask" type="checkbox" checked><span><strong>Conserver les ouvertures forcées du masque des vias d’origine</strong><small>Pour les vias retrouvés au même emplacement et sur le même net.</small></span></label>
           </section>
         </div>
-        <aside class="card summary"><p class="eyebrow">AVANT L’IMPORT</p><h2>Une conversion contrôlée</h2><ol class="checks"><li><span>1</span><div><strong>Correspondance des cartes</strong><p>Composants, centres des pads et affectations aux nets.</p></div></li><li><span>2</span><div><strong>Repère et couches</strong><p>Coordonnées recalculées, couches adaptées par le lanceur Fusion.</p></div></li><li><span>3</span><div><strong>Relecture du script</strong><p>Pistes, vias et dimensions comparés au fichier KiCad.</p></div></li></ol><div class="aside-note">Le serveur prépare les fichiers localement. Il n’ouvre pas Fusion et n’applique aucun routage.</div><button id="submit" class="primary" type="submit">Vérifier et générer <span>→</span></button><p class="privacy">Les fichiers restent sur cet ordinateur.<br>Aucun service externe.</p></aside>
+        <aside class="card summary"><p class="eyebrow">AVANT L’IMPORT</p><h2>Une conversion contrôlée</h2><ol class="checks"><li><span>1</span><div><strong>Correspondance des cartes</strong><p>Composants, centres des pads et affectations aux nets.</p></div></li><li><span>2</span><div><strong>Repère et couches</strong><p>Coordonnées recalculées, couches internes contrôlées par nom ; validation Fusion encore requise.</p></div></li><li><span>3</span><div><strong>Relecture du script</strong><p>Pistes, vias et dimensions comparés au fichier KiCad.</p></div></li></ol><div class="aside-note">Le serveur prépare les fichiers localement. Il n’ouvre pas Fusion et n’applique aucun routage.</div><button id="submit" class="primary" type="submit">Vérifier et générer <span>→</span></button><p class="privacy">Les fichiers restent sur cet ordinateur.<br>Aucun service externe.</p></aside>
       </div>
     </form>
     <div id="activity" class="activity" role="status" hidden><span class="spinner"></span><span id="activity-text">Conversion et vérification en cours…</span></div>
@@ -36,3 +55,4 @@
   </main>
 </body>
 </html>
+

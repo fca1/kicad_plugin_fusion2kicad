@@ -1,0 +1,101 @@
+{
+  "before": [
+    {
+      "Name": "clearance",
+      "Count": 46
+    },
+    {
+      "Name": "holes_co_located",
+      "Count": 7
+    },
+    {
+      "Name": "items_not_allowed",
+      "Count": 2
+    },
+    {
+      "Name": "lib_footprint_issues",
+      "Count": 92
+    },
+    {
+      "Name": "silk_edge_clearance",
+      "Count": 9
+    },
+    {
+      "Name": "silk_over_copper",
+      "Count": 9
+    },
+    {
+      "Name": "silk_overlap",
+      "Count": 4
+    },
+    {
+      "Name": "solder_mask_bridge",
+      "Count": 14
+    },
+    {
+      "Name": "text_height",
+      "Count": 5
+    },
+    {
+      "Name": "text_thickness",
+      "Count": 6
+    },
+    {
+      "Name": "unresolved_variable",
+      "Count": 1
+    }
+  ],
+  "after": [
+    {
+      "Name": "clearance",
+      "Count": 14
+    },
+    {
+      "Name": "holes_co_located",
+      "Count": 7
+    },
+    {
+      "Name": "items_not_allowed",
+      "Count": 2
+    },
+    {
+      "Name": "lib_footprint_issues",
+      "Count": 92
+    },
+    {
+      "Name": "silk_edge_clearance",
+      "Count": 9
+    },
+    {
+      "Name": "silk_over_copper",
+      "Count": 9
+    },
+    {
+      "Name": "silk_overlap",
+      "Count": 4
+    },
+    {
+      "Name": "solder_mask_bridge",
+      "Count": 14
+    },
+    {
+      "Name": "text_height",
+      "Count": 5
+    },
+    {
+      "Name": "text_thickness",
+      "Count": 6
+    },
+    {
+      "Name": "track_width",
+      "Count": 22
+    },
+    {
+      "Name": "unresolved_variable",
+      "Count": 1
+    }
+  ],
+  "unconnected_before": 31,
+  "unconnected_after": 31,
+  "geometry_unchanged": true
+}

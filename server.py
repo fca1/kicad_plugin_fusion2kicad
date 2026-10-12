@@ -21,11 +21,62 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 MAX_FILE = 8 * 1024 * 1024
-MAX_BODY = 23 * 1024 * 1024
+MAX_BODY = 45 * 1024 * 1024
 
 
 class ConversionError(ValueError):
     pass
+
+
+def transfer_rules(payload, jobs_root):
+    from tools.regles_fusion_kicad import transfer
+    if not isinstance(payload, dict):
+        raise ConversionError('Requête invalide.')
+    name = payload.get('name', 'carte')
+    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', name):
+        raise ConversionError('Nom de livrable invalide.')
+    if not payload.get('dru') and payload.get('no_custom_rules') is not True:
+        raise ConversionError('Fournissez le .kicad_dru ou confirmez son absence.')
+    data = {}
+    for key, ext in [('brd','.brd'),('kicad','.kicad_pcb'),('project','.kicad_pro'),('dru','.kicad_dru')]:
+        upload = payload.get(key)
+        if key == 'dru' and not upload:
+            continue
+        if not isinstance(upload, dict) or not isinstance(upload.get('name'), str) or not upload['name'].lower().endswith(ext):
+            raise ConversionError(f'Sélectionnez un fichier {ext}.')
+        try:
+            raw = base64.b64decode(upload.get('data', ''), validate=True)
+        except (ValueError, TypeError, binascii.Error) as error:
+            raise ConversionError(f'Contenu {ext} invalide.') from error
+        if not raw or len(raw) > MAX_FILE:
+            raise ConversionError('Chaque fichier doit contenir entre 1 octet et 8 Mio.')
+        data[key] = (ext, raw)
+    job_id = uuid.uuid4().hex
+    directory = jobs_root/job_id
+    inputs, output = directory/'inputs', directory/'output'
+    inputs.mkdir(parents=True)
+    paths = {}
+    for key, (ext, raw) in data.items():
+        paths[key] = inputs/('source'+ext)
+        paths[key].write_bytes(raw)
+    try:
+        report = transfer(paths['brd'], paths['kicad'], paths['project'], output, name, paths.get('dru'))
+    except (ValueError, AssertionError, IndexError, KeyError, TypeError, AttributeError) as error:
+        raise ConversionError(str(error) or 'Fichiers incompatibles.') from error
+    except Exception as error:
+        # Les parseurs XML/JSON ne doivent pas transformer un fichier refusé en 500.
+        import xml.etree.ElementTree as ET
+        if isinstance(error, ET.ParseError):
+            raise ConversionError('BRD XML invalide.') from error
+        raise
+    files = [name+'.kicad_pcb', name+'.kicad_pro', name+'.kicad_dru', 'rapport_regles.json', 'README.md']
+    with zipfile.ZipFile(output/'livrables.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+        for filename in files:
+            archive.write(output/filename, filename)
+    files.append('livrables.zip')
+    (directory/'ready.json').write_text(json.dumps(files), encoding='utf-8')
+    return {'id':job_id, 'name':name, 'report':report,
+            'downloads':{f:f'/api/jobs/{job_id}/{f}' for f in files}}
 
 
 def run_tool(arguments):
@@ -39,7 +90,7 @@ def run_tool(arguments):
                 label = '\n'.join([line.partition(':')[2].strip(), *lines[index+1:]]).strip()
                 if label:
                     raise ConversionError(label)
-        raise ConversionError('Fichier incompatible ou incomplet. Vérifiez les deux sources : KiCad 10 à nets nommés, BRD XML EAGLE, deux couches, sans arcs ni zones.')
+        raise ConversionError('Fichier incompatible ou incomplet. Vérifiez les deux sources : KiCad 10 à nets nommés, BRD XML EAGLE, 2/4/6 couches, sans arcs ni zones. Le retour 4/6 couches nécessite le mode préparation.')
 
 
 def convert(payload, jobs_root):
@@ -195,7 +246,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed():
             return
-        if self.path != '/api/convert':
+        if self.path not in ('/api/convert', '/api/rules'):
             return self.json_response(404, {'error':'Ressource introuvable.'})
         if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
             return self.json_response(415, {'error':'Un contenu JSON est attendu.'})
@@ -211,7 +262,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_response(429, {'error':'Deux conversions sont déjà en cours. Réessayez dans un instant.'})
         try:
             payload = json.loads(self.rfile.read(length))
-            self.json_response(200, convert(payload, self.server.jobs_root))
+            operation = transfer_rules if self.path == '/api/rules' else convert
+            self.json_response(200, operation(payload, self.server.jobs_root))
         except (ConversionError, json.JSONDecodeError, UnicodeDecodeError) as error:
             self.json_response(422, {'error':str(error)})
         except subprocess.TimeoutExpired:

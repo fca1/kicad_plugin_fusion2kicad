@@ -51,6 +51,26 @@ class WebConversionTests(unittest.TestCase):
         value['options']={'name':'test_carte', **options}
         return value
 
+    def test_rules_http_and_zip(self):
+        payload = self.sample()
+        source = Path(__file__).resolve().parents[1]/'inputs/cube_pcb1/source.kicad_pro'
+        payload.update(name='regles', no_custom_rules=True,
+                       project={'name':source.name,'data':base64.b64encode(source.read_bytes()).decode()})
+        status, _, data = self.request('/api/rules',payload)
+        self.assertEqual(status,200,data)
+        result = json.loads(data)
+        self.assertEqual(result['report']['nets'],51)
+        status, _, data = self.request(result['downloads']['livrables.zip'])
+        self.assertEqual(status,200)
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            self.assertEqual(len(z.namelist()),5)
+            self.assertEqual(z.read('regles.kicad_pcb'),base64.b64decode(payload['kicad']['data']))
+            project = json.loads(z.read('regles.kicad_pro'))
+            self.assertEqual(len(project['net_settings']['netclass_patterns']),51)
+        payload['project']['data']=base64.b64encode(b'{}').decode()
+        status,_,_=self.request('/api/rules',payload)
+        self.assertEqual(status,422)
+
     def test_prepare_download_and_geometry(self):
         status, _, body = self.request('/api/convert',self.sample())
         self.assertEqual(status,200,body)

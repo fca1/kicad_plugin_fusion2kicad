@@ -1,0 +1,21 @@
+(version 1)
+# Généré depuis Fusion ; minima de classes et vias traversants.
+(rule "Fusion Default"
+  (condition "A.NetClass == 'Default'")
+  (constraint track_width (min 0.1524mm))
+  (constraint hole_size (min 0.3mm)))
+(rule "Fusion BIG_POWER"
+  (condition "A.NetClass == 'BIG_POWER'")
+  (constraint track_width (min 0.8mm))
+  (constraint hole_size (min 0.3mm)))
+(rule "Fusion POWER"
+  (condition "A.NetClass == 'POWER'")
+  (constraint track_width (min 0.5mm))
+  (constraint hole_size (min 0.3mm)))
+(rule "Fusion FSIGNAL"
+  (condition "A.NetClass == 'FSIGNAL'")
+  (constraint track_width (min 0.1524mm))
+  (constraint hole_size (min 0.3mm)))
+(rule "Fusion vias traversants uniquement"
+  (condition "A.Type == 'Via' && A.Via_Type != 'Through'")
+  (constraint disallow via))
