@@ -1,7 +1,7 @@
 """Jonctions explicites sans extension du cuivre : disques inscrits et axes.
 
-Une liaison est admise seulement si toute sa capsule est dans le disque
-garanti d'un pad/via. Les pistes sont découpées au point de raccordement.
+Une liaison est admise seulement si sa capsule est contenue dans le cuivre
+garanti des objets source. Les pistes sont découpées au raccordement.
 Les cas non prouvés restent inchangés ; ce module n'est pas un autorouteur.
 """
 import math
@@ -21,6 +21,14 @@ def projection(p, a, b):
 
 
 def normalize(wires, anchors):
+    anchors = list(anchors)
+    minima = {a['net']: a.get('min_width', .1524) for a in anchors}
+    # Une extrémité de piste possède elle aussi un disque cuivre garanti.
+    # Cela couvre les raccords décalés sans changer leur couche ou leur net.
+    anchors += [dict(net=w['net'], at=p, radius=w['width']/2,
+                     layers=[w['layer']], min_width=minima.get(w['net'],w['width']),
+                     source='track_endpoint', source_wire=w)
+                for w in wires for p in (w['start'],w['end'])]
     cuts = [{point(w['start']), point(w['end'])} for w in wires]
     links, seen = [], set()
     for a in anchors:
@@ -36,13 +44,14 @@ def normalize(wires, anchors):
             # La largeur est conservée : pas de petit fil sous le minimum DRC.
             width = w['width']
             container = None
-            if math.hypot(distance, width/2) > a['radius'] + EPS/2:
+            if not covered(distance, width, a['radius'], w['width']/2):
                 # Le centre du via peut être à l'intérieur d'une grosse piste.
                 # Une liaison respectant la classe tient alors dans la capsule
                 # de cette piste, même si elle ne tient pas dans le petit via.
                 width = a.get('min_width', w['width'])
-                if distance + width/2 > w['width']/2 - EPS: continue
-                container = w
+                if not covered(distance, width, a['radius'], w['width']/2):
+                    if distance + width/2 > w['width']/2 - EPS: continue
+                    container = w
             key = (a['net'], w['layer'], center, q)
             cuts[i].add(q)
             if key not in seen:
@@ -55,7 +64,9 @@ def normalize(wires, anchors):
     # Chaque demi-capsule doit tenir dans son disque ; c'est plus restrictif
     # qu'une simple intersection visuelle, donc aucun saut dans l'air possible.
     for i, a in enumerate(anchors):
+        if a.get('source') == 'track_endpoint': continue
         for b in anchors[:i]:
+            if b.get('source') == 'track_endpoint': continue
             if a['net'] != b['net']: continue
             distance = math.dist(a['at'],b['at'])
             if distance <= EPS: continue
@@ -99,3 +110,16 @@ def normalize(wires, anchors):
                 result.append(dict(w, start=list(a), end=list(b)))
     result.extend({k:v for k,v in link.items() if k not in ('anchor','second_anchor','container_wire','endpoint_wire')} for link in links)
     return result, links
+
+
+def covered(distance, width, radius_a, radius_b):
+    """Capsule entre les centres contenue dans l'union de deux disques.
+
+    À la demi-largeur h, les cordes des disques doivent se recouvrir.
+    C'est la section la plus restrictive du rectangle ; ses caps tiennent
+    dans les disques. Aucun cuivre n'est ajouté hors de cette union.
+    """
+    h = width/2
+    if h > min(radius_a, radius_b): return False
+    return (math.sqrt(max(0,radius_a**2-h**2)) +
+            math.sqrt(max(0,radius_b**2-h**2)) >= distance-EPS/2)

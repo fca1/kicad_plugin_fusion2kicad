@@ -58,7 +58,17 @@ def check(folder):
                 w = link['endpoint_wire']
                 assert w in report['segments'] and (w['net'],w['layer'])==(link['net'],link['layer'])
                 assert link['width'] <= w['width']
-                assert math.hypot(math.dist(link['start'],link['end']),link['width']/2) <= a['radius']+0.000002, 'Liaison hors cuivre'
+                try:
+                    from .jonctions_fusion import projection, covered
+                except ImportError:
+                    from jonctions_fusion import projection, covered
+                assert math.dist(link['start'],a['at']) <= 0.000002
+                assert math.dist(link['end'],projection(link['end'],w['start'],w['end'])) <= 0.000002
+                assert covered(math.dist(link['start'],link['end']),link['width'],a['radius'],w['width']/2), 'Liaison hors cuivre'
+                if a.get('source') == 'track_endpoint':
+                    assert a['source_wire'] in report['segments']
+                    assert a['at'] in (a['source_wire']['start'],a['source_wire']['end'])
+                    assert a['radius'] == a['source_wire']['width']/2
         expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
     results = []
