@@ -55,6 +55,97 @@ class RulesTests(unittest.TestCase):
             self.run_transfer(pcb_path=path)
         self.assertFalse((self.folder/'out').exists())
 
+    def modern_board(self, rules):
+        tree = ET.parse(self.brd)
+        design = tree.find('./drawing/board/designrules')
+        old = design.find('rules')
+        if old is not None:
+            design.remove(old)
+        root = ET.SubElement(design, 'rules')
+        ET.SubElement(root, 'rulecategory', type='Minimum Copper Width',
+                      manualdrc='yes', livedrc='yes')
+        for attrs in rules:
+            ET.SubElement(root, 'rule', attrs)
+        path = self.folder/'modern.brd'
+        tree.write(path, encoding='utf-8')
+        return path
+
+    def width_rule(self, priority='0', scope='', minimum='0.5mm', preferred='0.7mm', **extra):
+        return dict(type='Minimum Copper Width', name='width-'+priority, enabled='yes',
+                    priority=priority, onescope=scope, value=minimum,
+                    preferredvalue=preferred, check_polywidth='no', **extra)
+
+    def test_modern_first_match_not_strictest_and_preferred_not_minimum(self):
+        # Ordre XML inversé : priorité numérique, pas ordre du fichier ou maximum.
+        path = self.modern_board([
+            self.width_rule('1', 'classes=1', '0.8mm', '2mm'),
+            self.width_rule('2', '', '6mil', '6mil'),
+            self.width_rule('0', 'classes=1,2'),
+            dict(type='Copper Clearance', name='distance', enabled='yes', value='0.9mm'),
+        ])
+        before = path.read_bytes()
+        report = self.run_transfer(brd_path=path)
+        classes = {c['class']: c for c in report['classes']}
+        for name in ('BIG_POWER', 'POWER'):
+            self.assertEqual(classes[name]['after']['track_width'], .7)
+            self.assertEqual(classes[name]['track_width_minimum'], .5)
+        self.assertEqual(classes['Default']['after']['track_width'], .1524)
+        rules = report['modern_rules']['rules']
+        self.assertEqual(rules[0]['status'], 'shadowed')
+        self.assertEqual(rules[2]['applied_classes'], ['BIG_POWER', 'POWER'])
+        self.assertEqual(rules[3]['status'], 'untranslated')
+        self.assertIn('0.9mm', rules[3]['xml'])
+        self.assertFalse(report['modern_rules']['complete'])
+        self.assertIn('distance', '\n'.join(report['warnings']))
+        dru = (self.folder/'out/test.kicad_dru').read_text(encoding='utf-8')
+        self.assertIn('(constraint track_width (min 0.5mm) (opt 0.7mm))', dru)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual((self.folder/'out/test.kicad_pcb').read_bytes(), self.pcb.read_bytes())
+
+    def test_modern_exception_can_lower_global_minimum(self):
+        path = self.modern_board([self.width_rule('0', 'classes=1', '0.1mm', '0.12mm')])
+        report = self.run_transfer(brd_path=path)
+        self.assertEqual(report['board_rules_after']['min_track_width'], .1)
+        classes = {c['class']: c for c in report['classes']}
+        self.assertEqual(classes['POWER']['track_width_minimum'], .5)
+        self.assertEqual(classes['BIG_POWER']['after']['track_width'], .12)
+
+    def test_unsupported_or_ambiguous_modern_width_refused_before_output(self):
+        first = self.width_rule()
+        variants = [dict(first, onescope='signals=VCC'), dict(first, otherscope='is_via'),
+                    dict(first, onescope='classes=99'), dict(first, priority='-1'),
+                    dict(first, preferredvalue='0.1mm'), dict(first, value='nan'),
+                    dict(first, check_polywidth='yes'), dict(first, enabled='maybe')]
+        for variant in variants:
+            with self.subTest(variant=variant):
+                path = self.modern_board([variant])
+                with self.assertRaisesRegex(ValueError, 'moderne'):
+                    self.run_transfer(brd_path=path)
+                self.assertFalse((self.folder/'out').exists())
+        path = self.modern_board([first, self.width_rule(scope='classes=1')])
+        with self.assertRaisesRegex(ValueError, 'priorités égales'):
+            self.run_transfer(brd_path=path)
+
+    def test_disabled_modern_rules_and_unknown_content_reported(self):
+        path = self.modern_board([dict(self.width_rule(), enabled='no', onescope='unknown')])
+        tree = ET.parse(path)
+        root = tree.find('./drawing/board/designrules/rules')
+        ET.SubElement(root, 'future', value='preserve-me')
+        tree.write(path, encoding='utf-8')
+        report = self.run_transfer(brd_path=path)
+        self.assertEqual(report['modern_rules']['rules'][0]['status'], 'disabled')
+        self.assertIn('preserve-me', report['modern_rules']['other_nodes'][0])
+        self.assertFalse(report['modern_rules']['complete'])
+        self.assertEqual(next(c for c in report['classes'] if c['class']=='BIG_POWER')['after']['track_width'], .8)
+
+    def test_modern_category_disabled_refused(self):
+        path = self.modern_board([self.width_rule()])
+        tree = ET.parse(path)
+        tree.find('./drawing/board/designrules/rules/rulecategory').set('manualdrc', 'no')
+        tree.write(path, encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'activation DRC'):
+            self.run_transfer(brd_path=path)
+
     def test_custom_rules_and_nonempty_destination_refused(self):
         dru = self.folder/'source.kicad_dru'
         dru.write_text('(version 1)\n(rule "custom" (constraint clearance (min 1mm)))')

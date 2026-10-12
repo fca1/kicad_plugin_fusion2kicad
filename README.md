@@ -69,6 +69,40 @@ Tests : `python -m unittest discover -s tests -v`.
 
 ## Transfert des règles Fusion vers KiCad — 12 octobre 2026
 
+### Règles modernes et priorités
+
+Le transfert inventorie désormais toutes les entrées `designrules/rules` du
+BRD fourni, avec leurs attributs et leur statut. Il traduit les règles actives
+`Minimum Copper Width` globales ou limitées à des classes entières (`classes=...`),
+sans contrôle de largeur des polygones. La priorité numérique la plus basse
+l'emporte : première règle applicable, et non maximum des valeurs.
+
+Le minimum est écrit dans le DRC KiCad ; la valeur préférée devient la largeur
+de routage de la classe et la valeur `opt`. Les règles masquées ou désactivées
+restent visibles dans le rapport. Un scope de largeur non pris en charge, des
+priorités égales qui se recouvrent ou des valeurs incohérentes arrêtent le
+transfert avant de produire le projet. Les autres catégories modernes sont
+signalées comme non traduites : leur présence ne constitue pas un transfert
+exhaustif des règles Fusion. Les paramètres historiques continuent à alimenter
+ces autres dimensions selon les limites déjà documentées.
+
+Sur les règles modernes relevées lors de l'audit, la priorité 0 visant les
+classes 1 et 2 impose 0,5 mm minimum / 0,7 mm préféré à POWER et BIG_POWER.
+La règle BIG_POWER de priorité 1 (0,8 / 2 mm) est masquée. L'ancien export
+d'exemple, sans ce sous-arbre moderne, conserve ses valeurs historiques
+BIG_POWER 0,8 mm / POWER 0,5 mm. Utiliser un BRD courant contenant les règles ;
+le plugin ne peut pas retrouver les données perdues lors d'un export.
+
+Le retour pistes/vias, la gestion d'empilement et l'acquisition depuis Fusion
+ne sont pas étendus par cette évolution. Validation du transfert sur copies :
+26 tests réussis, lecture KiCad 10.0.7 et KRT 0.23.0 (51 × 4 valeurs), DRC
+KiCad avec seuil moderne de 0,5 mm confirmé. Le DRC de l'échantillon conserve
+185 violations et 31 éléments non connectés : aucune validation de fabrication.
+
+Références : [priorités et scopes Autodesk](https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-CUSTOM-RULES-CPT.htm),
+[valeurs préférées Fusion](https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-DESIGN-RULES.htm),
+[contraintes KiCad 10](https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#custom_design_rules).
+
 La première section de l'interface reçoit le BRD, le PCB importé et son projet
 `.kicad_pro`. Fournir aussi le `.kicad_dru` existant, ou confirmer son absence.
 Les règles personnalisées non vides sont refusées pour éviter une fusion ambiguë.

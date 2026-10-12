@@ -55,6 +55,10 @@ def run(pcbnew, board, brd, destination, rules):
                    'Ouvrir le projet généré pour router avec ces règles dans KRT.\n'
                    'Les règles non traduites et les majorations sont dans le rapport.\n')
         message += '\n'.join(f"{c['class']} : piste {c['after']['track_width']:g} mm ; clearance {c['after']['clearance']:g} mm" for c in report['classes'])+'\n\n'
+        if report['modern_rules']['rules']:
+            message += 'Minima DRC des pistes : '+', '.join(
+                f"{c['class']} {c['track_width_minimum']:g} mm" for c in report['classes'])+'\n'
+            message += 'Transfert moderne partiel : consulter le rapport et les avertissements.\n' if not report['modern_rules']['complete'] else 'Règles modernes présentes traitées ; autres limites dans le rapport.\n'
         message += '\n'.join(report.get('warnings', []))
     else:
         # En préparation : le clic dans KiCad ne déclenche aucune action Fusion.

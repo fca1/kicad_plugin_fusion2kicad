@@ -91,6 +91,84 @@ def contact_mapping(board, pcb):
     return result
 
 
+def modern_widths(board, class_names):
+    """Résoudre les largeurs seulement lorsque chaque scope est une classe entière.
+
+    Fusion choisit la première règle correspondante, priorité numérique croissante.
+    Ne pas prendre le maximum des règles : cela changerait la sémantique Fusion.
+    Les autres catégories sont inventoriées, jamais déclarées traduites par défaut.
+    """
+    root = board.find('./designrules/rules')
+    inventory = {'rules': [], 'categories': [], 'other_nodes': [], 'complete': True}
+    if root is None:
+        return {}, inventory
+    inventory['categories'] = [dict(c.attrib) for c in root.findall('rulecategory')]
+    inventory['other_nodes'] = [ET.tostring(c, encoding='unicode') for c in root
+                                if c.tag not in ('rule', 'rulecategory')]
+    candidates = []
+    for index, rule in enumerate(root.findall('rule')):
+        attrs = dict(rule.attrib)
+        entry = {'index': index, 'source': attrs, 'xml': ET.tostring(rule, encoding='unicode'),
+                 'status': 'untranslated', 'reason': 'Catégorie non traduite.',
+                 'applied_classes': []}
+        inventory['rules'].append(entry)
+        if rule.get('enabled') == 'no':
+            entry.update(status='disabled', reason='Règle désactivée dans Fusion.')
+            continue
+        if rule.get('type') != 'Minimum Copper Width':
+            continue
+        label = rule.get('name', str(index))
+        def reject(reason):
+            raise ValueError(f'Règle moderne de largeur non traduisible ({label}) : {reason}. '
+                             'Aucun projet de routage généré.')
+        allowed = {'type', 'name', 'builtin_ruleid', 'enabled', 'priority', 'onescope',
+                   'value', 'preferredvalue', 'check_polywidth'}
+        if set(attrs) - allowed or len(rule):
+            reject('attribut ou contenu inconnu')
+        if rule.get('enabled') != 'yes' or rule.get('check_polywidth') != 'no':
+            reject('activation ou contrôle des polygones non pris en charge')
+        categories = [c for c in inventory['categories'] if c.get('type') == rule.get('type')]
+        if len(categories) > 1 or any(c.get('manualdrc') != 'yes' or c.get('livedrc') != 'yes'
+                                      for c in categories):
+            reject('activation DRC de la catégorie ambiguë ou désactivée')
+        priority = rule.get('priority', '')
+        if not re.fullmatch(r'\d+', priority):
+            reject('priorité absente ou invalide')
+        scope = rule.get('onescope', '')
+        if not scope:
+            targets = set(class_names)
+        elif re.fullmatch(r'classes=\d+(?:,\d+)*', scope):
+            targets = set(scope[8:].split(','))
+            if not targets <= class_names.keys():
+                reject('classe inconnue')
+        else:
+            reject('seuls le scope global et classes=... sont pris en charge')
+        try:
+            minimum, preferred = mm(rule.get('value')), mm(rule.get('preferredvalue'))
+        except ValueError:
+            reject('minimum ou valeur préférée invalide')
+        if minimum <= 0 or preferred < minimum:
+            reject('valeur préférée inférieure au minimum ou minimum nul')
+        candidates.append((int(priority), targets, minimum, preferred, entry))
+    # Une égalité de priorité sur des scopes recouvrants n'a pas de départage prouvé.
+    for i, (priority, targets, *_rest) in enumerate(candidates):
+        if any(priority == p and targets & t for p, t, *_ in candidates[i+1:]):
+            raise ValueError('Règles modernes de largeur : priorités égales sur des classes communes.')
+    resolved = {}
+    for priority, targets, minimum, preferred, entry in sorted(candidates, key=lambda c: c[0]):
+        applied = sorted(targets - resolved.keys(), key=int)
+        for cid in applied:
+            resolved[cid] = {'minimum': minimum, 'preferred': preferred,
+                             'rule_index': entry['index'], 'priority': priority}
+        entry.update(status='translated' if applied else 'shadowed',
+                     reason='Largeur des pistes : minimum DRC et préférence de routage.' if applied
+                            else 'Masquée par une règle de priorité supérieure.',
+                     applied_classes=[class_names[cid] for cid in applied])
+    inventory['complete'] = not inventory['other_nodes'] and not any(
+        r['status'] == 'untranslated' for r in inventory['rules'])
+    return resolved, inventory
+
+
 def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', name):
         raise ValueError('Nom de livrable invalide.')
@@ -142,6 +220,15 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     class_names = {c.get('number'): 'Default' if c.get('number') == '0' else c.get('name') for c in classes}
     if '0' not in class_names or len(set(class_names.values())) != len(classes):
         raise ValueError('Noms de classes ambigus ou classe zéro absente.')
+    modern, modern_report = modern_widths(board, class_names)
+    if modern_report['rules']:
+        warnings.append('Règles modernes : priorités croissantes, première règle applicable. '
+                        'Les catégories non traduites restent à vérifier dans Fusion.')
+    for entry in modern_report['rules']:
+        if entry['status'] in ('untranslated', 'shadowed'):
+            warnings.append(f"Règle moderne {entry['source'].get('name', entry['index'])} : {entry['reason']}")
+    if modern_report['other_nodes']:
+        warnings.append('Contenu moderne inconnu conservé dans le rapport, non traduit.')
     old_classes = {c['name']: c for c in project['net_settings'].get('classes', [])}
     template = old_classes.get('Default')
     if not template: raise ValueError('Classe Default manquante dans le projet KiCad.')
@@ -163,6 +250,9 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
         if not cname or any(c in cname for c in "'\"\\\r\n"):
             raise ValueError('Nom de classe incompatible avec les règles personnalisées.')
         cw, cd = max(width, mm(cls.get('width', '0'))), max(drill, mm(cls.get('drill', '0')))
+        # Les anciennes classes ne doivent pas réimposer un maximum à la règle gagnante.
+        width_minimum = modern[id_]['minimum'] if id_ in modern else cw
+        cw = modern[id_]['preferred'] if id_ in modern else cw
         ring = max(max(lo, min(hi, ratio*cd)) for ratio, lo, hi in rings)
         diameter = round(cd+2*ring, 9)
         clearance = max([base_clearance, *pair_values[id_]])
@@ -171,11 +261,14 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
         generated.append(item)
         values = {k:item[k] for k in ('track_width','clearance','via_diameter','via_drill')}
         rows.append({'class':cname,'source':dict(cls.attrib),'before':old_classes.get(cname), 'after':values,
-                     'width_policy':'minimum Fusion utilisé comme largeur de routage', 'annular_width':ring})
+                     'width_policy': 'préférence de la règle moderne prioritaire' if id_ in modern
+                                     else 'minimum historique Fusion utilisé comme largeur de routage',
+                     'track_width_minimum': width_minimum, 'modern_width_rule': modern.get(id_),
+                     'annular_width':ring})
         # La classe choisit une largeur ; seule une règle DRC impose son minimum.
         condition = json.dumps(f"A.NetClass == '{cname}'", ensure_ascii=False)
         dru.extend([f'(rule "Fusion {cname}"', f'  (condition {condition})',
-                    f'  (constraint track_width (min {cw}mm))',
+                    f'  (constraint track_width (min {width_minimum}mm) (opt {cw}mm))',
                     f'  (constraint hole_size (min {cd}mm)))'])
     dru.extend(['(rule "Fusion vias traversants uniquement"', '  (condition "A.Type == \'Via\' && A.Via_Type != \'Through\'")', '  (constraint disallow via))'])
     assignments = []
@@ -191,13 +284,15 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     ns = project['net_settings']
     ns.update(classes=generated, netclass_assignments={}, netclass_patterns=assignments)
     rules = project.setdefault('board', {}).setdefault('design_settings', {}).setdefault('rules', {})
-    selected_rules = {'min_track_width':width, 'min_through_hole_diameter':drill,
+    # Le minimum global KiCad ne peut annuler une exception Fusion plus permissive.
+    # Chaque classe reçoit ensuite son minimum propre dans le fichier .kicad_dru.
+    selected_rules = {'min_track_width':min(r['track_width_minimum'] for r in rows), 'min_through_hole_diameter':drill,
                       'min_clearance':base_clearance, 'min_copper_edge_clearance':dim('mdCopperDimension'),
                       'min_hole_to_hole':dim('mdDrill'),
                       'min_via_annular_width':min(x[1] for x in rings),
                       'min_via_diameter':min(c['via_diameter'] for c in generated)}
     rules.update(selected_rules)
-    warnings.extend(['Largeur de routage choisie = minimum effectif Fusion de chaque classe ; aucune préférence de largeur supérieure n’est déduite.',
+    warnings.extend(['Largeur de routage = préférence moderne lorsqu’elle est traduite ; sinon minimum historique. Le minimum DRC est indiqué séparément.',
                      'Anneaux calculés pour les perçages de classe. Le cuivre existant est inchangé ; des vias redimensionnés nécessitent un nouveau contrôle.',
                      'Dans KRT : utiliser les valeurs des classes, désactiver Clearance ceiling et choisir Escalation off ; vérifier le résumé des dimensions.',
                      'Les règles non transférées sont inventoriées dans le rapport. Validation DRC et essai de routage requis.'])
@@ -207,6 +302,7 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     report = {'classes':rows, 'nets':len(mapping), 'layers':layers, 'net_mapping':mapping,
               'assignments':assignments, 'board_rules_before':before.get('board',{}).get('design_settings',{}).get('rules',{}),
               'board_rules_after':selected_rules, 'warnings':warnings, 'untranslated_rules':unhandled,
+              'modern_rules':modern_report,
               'clearance_source':clearances, 'inherited_kicad_parameters':inherited,
               'geometry_unchanged':True, 'drc_executed':False,
               'sources':{str(Path(p).resolve()):hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (brd_path,pcb_path,pro_path)}}
@@ -215,14 +311,14 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     (output/(name+'.kicad_pro')).write_text(json.dumps(project, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     (output/(name+'.kicad_dru')).write_text('\n'.join(dru)+'\n', encoding='utf-8')
     (output/'rapport_regles.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    table = '\n'.join(f"| {r['class']} | {r['after']['track_width']} | {r['after']['clearance']} | {r['after']['via_diameter']} / {r['after']['via_drill']} |" for r in rows)
+    table = '\n'.join(f"| {r['class']} | {r['track_width_minimum']} / {r['after']['track_width']} | {r['after']['clearance']} | {r['after']['via_diameter']} / {r['after']['via_drill']} |" for r in rows)
     (output/'README.md').write_text(f'''# Transfert des règles Fusion → KiCad
 
 Ouvrir {name}.kicad_pro depuis ce dossier extrait. Garder les trois fichiers KiCad ensemble.
 La carte est copiée octet pour octet ; les règles du projet sont remplacées par les valeurs Fusion documentées.
 Les bibliothèques externes et modèles 3D ne sont pas inclus ; les empreintes sont embarquées dans le PCB.
 
-| Classe | Largeur mm | Clearance mm | Via / perçage mm |
+| Classe | Largeur min / routage mm | Clearance mm | Via / perçage mm |
 | --- | ---: | ---: | ---: |
 {table}
 
