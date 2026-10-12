@@ -1,0 +1,11 @@
+{
+  "expected_segments": 606,
+  "actual_segments": 599,
+  "tolerance_mm": 2e-06,
+  "coverage_missing": [],
+  "coverage_extra": [],
+  "copper_coverage_matches": true,
+  "elements_unchanged": true,
+  "contacts_unchanged": true,
+  "plain_unchanged": true
+}

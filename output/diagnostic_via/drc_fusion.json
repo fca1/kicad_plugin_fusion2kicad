@@ -1,0 +1,1573 @@
+{
+  "checked": true,
+  "errors": [
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 2 POWER",
+      "layer": 1,
+      "signature": "3,1,f19c71995655d650",
+      "x": 15036800,
+      "y": 18946368
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,4ad5cad0d28f528a",
+      "x": 15036800,
+      "y": 19255232
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,35f7c9f635f635cb",
+      "x": 21436624,
+      "y": 8154176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7f3f7d3d7d3d7f3f",
+      "x": 42543648,
+      "y": 9601152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,87d487e884137814",
+      "x": 50396624,
+      "y": 3258176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,c539c539c73bc73b",
+      "x": 39263648,
+      "y": 9313152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f33bf33bf139f139",
+      "x": 39327648,
+      "y": 9377152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,6d696d696f6b6f6b",
+      "x": 15494400,
+      "y": 3315200
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b14ab1b44db6b3b6",
+      "x": 14231824,
+      "y": 1755776
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b3bf4dbfb1bdb143",
+      "x": 14231824,
+      "y": 933376
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,14f216f016f014f2",
+      "x": 43484800,
+      "y": 17475200
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,4c814e7d307dcc7f",
+      "x": 15646400,
+      "y": 19354016
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,bc26bc58405abe5a",
+      "x": 39287200,
+      "y": 14809600
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,6b4b6b4b69496949",
+      "x": 13391648,
+      "y": 19185152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,23c023be2182df82",
+      "x": 35491824,
+      "y": 12136576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,c042c240fd80ff82",
+      "x": 13311824,
+      "y": 19099776
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,84da84eccccabc0d",
+      "x": 49855648,
+      "y": 17761152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,b0153bb82fda8d23",
+      "x": 31775648,
+      "y": 12225152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,b0f6a8d0a831b017",
+      "x": 14255648,
+      "y": 19265152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,39a595839b8537a3",
+      "x": 37839648,
+      "y": 10977152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,399481b286813ea7",
+      "x": 8895648,
+      "y": 19649152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,2b631f451e372a11",
+      "x": 1663648,
+      "y": 13857152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,6c2d7913de95e006",
+      "x": 15135648,
+      "y": 19361152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,047bc45dc45a047c",
+      "x": 47023648,
+      "y": 17889152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,8c357f58b7ef35d3",
+      "x": 48831648,
+      "y": 16193152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,c530ad16ad17c531",
+      "x": 4671648,
+      "y": 18145152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,e6e735469ed8df4e",
+      "x": 3167648,
+      "y": 15489152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,e8b590939c88e4ae",
+      "x": 49983648,
+      "y": 17489152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,e150f976fbabe38d",
+      "x": 46527648,
+      "y": 15041152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,5d68e73c5252670a",
+      "x": 43471648,
+      "y": 11793152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,0f236b0568d40cf2",
+      "x": 16223648,
+      "y": 13473152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,e0042174005a06b9",
+      "x": 4847648,
+      "y": 19473152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,77bef3988d200906",
+      "x": 44287648,
+      "y": 13281152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,8cba16aeecd75358",
+      "x": 44111648,
+      "y": 17681152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,09154b748f111c23",
+      "x": 1791648,
+      "y": 13601152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,29ae9d889319273f",
+      "x": 15743648,
+      "y": 19457152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,e379a3ae270885af",
+      "x": 13039648,
+      "y": 19377152
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "layer": 1,
+      "signature": "3,1,2f12e505cd748f71",
+      "x": 44831648,
+      "y": 14497152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,296b2b692b69296b",
+      "x": 46732624,
+      "y": 17474176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ddc0ddbedf822182",
+      "x": 37251824,
+      "y": 12136576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,919893a46da491a6",
+      "x": 47139024,
+      "y": 17474176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,20a622a422a420a6",
+      "x": 49574224,
+      "y": 17474176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b3664f64b164cc98",
+      "x": 52025424,
+      "y": 17474176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,01c301c303c103c1",
+      "x": 21823648,
+      "y": 13697152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fc8dfe8fff4ffd4d",
+      "x": 12895824,
+      "y": 14878976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,86937a917aaf7f50",
+      "x": 48767824,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,a38ba189a149a34b",
+      "x": 67063824,
+      "y": 10136576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f55ff55ff75df75d",
+      "x": 37759648,
+      "y": 12161152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,0acb0a350809f609",
+      "x": 66241424,
+      "y": 10627776
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,aa80aa80a882a843",
+      "x": 11924624,
+      "y": 14602176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,2d512f502f502d51",
+      "x": 47961424,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e1c19dc161c1613d",
+      "x": 37015824,
+      "y": 9572576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,166c179215aeebae",
+      "x": 43075024,
+      "y": 12998976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e12ee1eee3ec63ec",
+      "x": 37015824,
+      "y": 10394976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,2d6e2d6e2f6c2cb3",
+      "x": 43897424,
+      "y": 12998976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e159e3a59da561a7",
+      "x": 37015824,
+      "y": 8766176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7d6e7f6c7eac7cae",
+      "x": 52831824,
+      "y": 12998976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,666c619263ae9dae",
+      "x": 55267024,
+      "y": 12998976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,786f866f859385ad",
+      "x": 54460624,
+      "y": 12998976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fe41fc43fc43fe41",
+      "x": 6299200,
+      "y": 5104000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e9cc15cce9cce9f0",
+      "x": 10921424,
+      "y": 5288576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,4f614fa14da34da3",
+      "x": 5137424,
+      "y": 4952576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,73b273b271b071b0",
+      "x": 39663648,
+      "y": 7313152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7abc7abc78be78be",
+      "x": 18287648,
+      "y": 6897152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e639e43be43be639",
+      "x": 4959648,
+      "y": 4801152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,be93429142af4150",
+      "x": 44703824,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,918f938d938d918f",
+      "x": 9713424,
+      "y": 5096576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,3182318233803340",
+      "x": 1271824,
+      "y": 3944576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,39d33bd03bd039d3",
+      "x": 34583824,
+      "y": 14624576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,8e64726672587fa5",
+      "x": 32511824,
+      "y": 17792192
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,a3d3a1d0a1d0a3d3",
+      "x": 36343824,
+      "y": 14624576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ebd515d517e91610",
+      "x": 43075024,
+      "y": 3258176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,62ca9cca9eb69e88",
+      "x": 1083824,
+      "y": 8358976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,2cd72f172d122d15",
+      "x": 43897424,
+      "y": 3258176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,9f879fb99dca63c5",
+      "x": 1083824,
+      "y": 10810176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fe41fc43fc43fe41",
+      "x": 6299200,
+      "y": 7088000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,c29fc09dc09dc29f",
+      "x": 8331200,
+      "y": 7088000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,993599359b379b37",
+      "x": 30847648,
+      "y": 12609152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f707f707f505f505",
+      "x": 16991648,
+      "y": 7201152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7eb97eb97cbb7cbb",
+      "x": 39695648,
+      "y": 7601152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fa3df83ff83ffa3d",
+      "x": 18207648,
+      "y": 8321152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,301a301a321832d8",
+      "x": 1271824,
+      "y": 5704576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,8a968a9688948b54",
+      "x": 11385424,
+      "y": 7080576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,2f512d502d502f51",
+      "x": 43897424,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,39d33bd03bd039d3",
+      "x": 34583824,
+      "y": 15968576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,a092a293a293a092",
+      "x": 45510224,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,a6e7a4e5a4e5a6e7",
+      "x": 3812544,
+      "y": 12555776
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f501f501f703f703",
+      "x": 43231648,
+      "y": 4513152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fdb7ffb5ffb5fdb7",
+      "x": 40639648,
+      "y": 4593152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7fb97fb97dbb7dbb",
+      "x": 47663648,
+      "y": 3761152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,73bb73bb71b971b9",
+      "x": 22255648,
+      "y": 7505152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fe99029b02a57f58",
+      "x": 2047824,
+      "y": 12512576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,2cd72d172f122f15",
+      "x": 47961424,
+      "y": 3258176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,713e733c733c713e",
+      "x": 18511648,
+      "y": 7553152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e53be53be739e739",
+      "x": 18559648,
+      "y": 7521152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,9ae4e6e618e61a1a",
+      "x": 15494400,
+      "y": 18847584
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,78b078b07ab27ab2",
+      "x": 16239648,
+      "y": 18417152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,793e7b3c7b3c793e",
+      "x": 34511648,
+      "y": 16545152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,40d542d743174115",
+      "x": 44703824,
+      "y": 3258176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ff44c2b8c2863e84",
+      "x": 13311824,
+      "y": 16674176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,1c891c891e8b1e4b",
+      "x": 16087824,
+      "y": 18590976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,1546174414841686",
+      "x": 47139024,
+      "y": 8032576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7dba7dba7fb87fb8",
+      "x": 31535648,
+      "y": 6833152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,9e709e309c319c32",
+      "x": 1083824,
+      "y": 9181376
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,9c3162319e339e4c",
+      "x": 1083824,
+      "y": 9987776
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,95ae965168519450",
+      "x": 46332624,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,5a356435660967f7",
+      "x": 11743824,
+      "y": 12034096
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f525f525f727f727",
+      "x": 31103648,
+      "y": 12481152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7cb87cb87eba7eba",
+      "x": 39663648,
+      "y": 7857152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,1886e486e37ae346",
+      "x": 11292624,
+      "y": 12808576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,a092a293a293a092",
+      "x": 49574224,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,00a702a502a500a7",
+      "x": 39007648,
+      "y": 8433152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,6539673b673b6539",
+      "x": 39055648,
+      "y": 8385152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b65b765b74597599",
+      "x": 11599824,
+      "y": 11275856
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f735f735f537f537",
+      "x": 39679648,
+      "y": 11585152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f537f537f735f735",
+      "x": 36095648,
+      "y": 11585152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f735f735f537f537",
+      "x": 34687648,
+      "y": 11201152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,551b571956d954db",
+      "x": 11004624,
+      "y": 11914176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,87ae865178518450",
+      "x": 50396624,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fd3aff38ff38fd3a",
+      "x": 17823648,
+      "y": 8289152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fa21f823f823fa21",
+      "x": 17855648,
+      "y": 8321152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e529e529e72be72b",
+      "x": 43487648,
+      "y": 4641152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,edd513d511e91210",
+      "x": 47139024,
+      "y": 3258176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7082728073407142",
+      "x": 12191824,
+      "y": 12349376
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f639f43bf43bf639",
+      "x": 42751648,
+      "y": 9409152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,1b92e79319931bac",
+      "x": 51203024,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ebe415e4e9e6e918",
+      "x": 23678224,
+      "y": 15458176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fd37fd37ff35ff35",
+      "x": 46783648,
+      "y": 2881152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,5bfa5bfa59f85a3b",
+      "x": 24483024,
+      "y": 1885376
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,3351315031503351",
+      "x": 52025424,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,78bb78bb7ab97ab9",
+      "x": 44655648,
+      "y": 16305152
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,fcbffebdff7dfd7f",
+      "x": 8799824,
+      "y": 15141376
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,82937e917eaf7d50",
+      "x": 52831824,
+      "y": 8128576
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f597f257f052f055",
+      "x": 48719824,
+      "y": 3210176
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ea07e805e805ea07",
+      "x": 15036800,
+      "y": 1344000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,55ea57e857e855ea",
+      "x": 15443200,
+      "y": 937600
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,55ea57e857e855ea",
+      "x": 15443200,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,1bf119f319f31bf1",
+      "x": 16256000,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,640a66086608640a",
+      "x": 17068800,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,57e355e155e157e3",
+      "x": 17881600,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,85ca87c887c885ca",
+      "x": 18694400,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,53f251f051f053f2",
+      "x": 19507200,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,65ed67ef67ef65ed",
+      "x": 20320000,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,178a15881588178a",
+      "x": 21132800,
+      "y": 1750400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,64e366e166e164e3",
+      "x": 55676800,
+      "y": 8940800
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,0b94099609960b94",
+      "x": 56083200,
+      "y": 8534400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,184e1a4c1b4c194e",
+      "x": 18280000,
+      "y": 2956800
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,e8aeeaaeeaaee8ae",
+      "x": 57505600,
+      "y": 8291200
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,18ae1ab21ab218ae",
+      "x": 57505600,
+      "y": 13168000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,10ad12af12af10ad",
+      "x": 57505600,
+      "y": 17638400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b1e0b3e2b3e2b1e0",
+      "x": 56083200,
+      "y": 10972800
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ba36b834b834ba36",
+      "x": 40233600,
+      "y": 15566400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b334b136b136b334",
+      "x": 56083200,
+      "y": 15240000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,b497b695b695b497",
+      "x": 40233600,
+      "y": 10892800
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,cd4fcdb131b0cfb3",
+      "x": 23097600,
+      "y": 2801600
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,59d55b295ad7a6d5",
+      "x": 19092800,
+      "y": 6672000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,2a2c28d0d6d02ad2",
+      "x": 22380800,
+      "y": 10076800
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,055205520750f851",
+      "x": 26760000,
+      "y": 9502400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,7beb79e979e97beb",
+      "x": 66649600,
+      "y": 9753600
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,33b231b031b033b2",
+      "x": 62788800,
+      "y": 13542400
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,38803a813a813880",
+      "x": 10769600,
+      "y": 1688000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,9121932393239121",
+      "x": 34452800,
+      "y": 8243200
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,bec2bcc0b300b102",
+      "x": 5745680,
+      "y": 7112000
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,5143568354815481",
+      "x": 51668880,
+      "y": 4876800
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ea83ea83e881e841",
+      "x": 44150480,
+      "y": 4633600
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,ae3bac39acf9aefb",
+      "x": 67063824,
+      "y": 11006976
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "layer": 19,
+      "signature": "21,19,f63e083e0a020afb",
+      "x": 66241424,
+      "y": 9757376
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,a707d90a6cca8ccf",
+      "x": 24656000,
+      "y": 4110976
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,dfe0a94d20dbe29d",
+      "x": 23495114,
+      "y": 15640885
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,241a3786bc6c6245",
+      "x": 24302666,
+      "y": 1697866
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,ab0ba317311fb104",
+      "x": 24486400,
+      "y": 1621376
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,e0016f7e2f520c66",
+      "x": 34755278,
+      "y": 16147278
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,79e311539be6d1fb",
+      "x": 36153624,
+      "y": 14806375
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,f311fa1f773cde53",
+      "x": 37076266,
+      "y": 11964266
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "layer": 1,
+      "signature": "5,1,4325f0d7e9946873",
+      "x": 35672871,
+      "y": 11967128
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,5b2e52031c3b1516",
+      "x": 35274880,
+      "y": 18154880
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,5b2e52031c3b1516",
+      "x": 35274880,
+      "y": 18154880
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,1a121a5650005044",
+      "x": 35274880,
+      "y": 18154880
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,0e32003a6e02600a",
+      "x": 2844800,
+      "y": 17475200
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,0e32003a6e02600a",
+      "x": 2844800,
+      "y": 17475200
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,4a295e86c4d0d07f",
+      "x": 2844800,
+      "y": 17475200
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,184606581a60047e",
+      "x": 36576000,
+      "y": 4876800
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,184606581a60047e",
+      "x": 36576000,
+      "y": 4876800
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,091f1cf90eaf1b49",
+      "x": 36576000,
+      "y": 4876800
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,dbc1d234fc0cf5f9",
+      "x": 3657600,
+      "y": 2032000
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,dbc1d234fc0cf5f9",
+      "x": 3657600,
+      "y": 2032000
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,b20bb23f1869185d",
+      "x": 3657600,
+      "y": 2032000
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,29ce31871bbf03f6",
+      "x": 20726400,
+      "y": 11785600
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,29ce31871bbf03f6",
+      "x": 20726400,
+      "y": 11785600
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,23f23c0e6e5871a4",
+      "x": 20726400,
+      "y": 11785600
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,c261f7ac39940c59",
+      "x": 68681600,
+      "y": 1685120
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,c261f7ac39940c59",
+      "x": 68681600,
+      "y": 1685120
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,315604925cfe693a",
+      "x": 68681600,
+      "y": 1685120
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 1,
+      "signature": "4,1,c736ce2a04120d0e",
+      "x": 68714880,
+      "y": 18154880
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "layer": 16,
+      "signature": "4,16,c736ce2a04120d0e",
+      "x": 68714880,
+      "y": 18154880
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "layer": 20,
+      "signature": "2,20,32d6365a7e367aba",
+      "x": 68714880,
+      "y": 18154880
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+Carte : C:/Users/frant/AppData/Local/Temp/Neutron/ElectronFileOutput/29932/brd-1a8b4257-3645-473d-b295-144f6c11b188/diagnostic_via.brd
+Vias : 117
+Constantes Top=1 Bottom=16
+Couche 1 : Top
+Couche 2 : Route2
+Couche 3 : Route3
+Couche 4 : Route4
+Couche 5 : Route5
+Couche 6 : Route6
+Couche 7 : Route7
+Couche 8 : Route8
+Couche 9 : Route9
+Couche 10 : Route10
+Couche 11 : Route11
+Couche 12 : Route12
+Couche 13 : Route13
+Couche 14 : Route14
+Couche 15 : Route15
+Couche 16 : Bottom
+Couche 17 : Pads
+Couche 18 : Vias
+Couche 19 : Unrouted
+Couche 20 : Dimension
+Couche 21 : tPlace
+Couche 22 : bPlace
+Couche 23 : tOrigins
+Couche 24 : bOrigins
+Couche 25 : tNames
+Couche 26 : bNames
+Couche 27 : tValues
+Couche 28 : bValues
+Couche 29 : tStop
+Couche 30 : bStop
+Couche 31 : tCream
+Couche 32 : bCream
+Couche 33 : tFinish
+Couche 34 : bFinish
+Couche 35 : tGlue
+Couche 36 : bGlue
+Couche 37 : tTest
+Couche 38 : bTest
+Couche 39 : tKeepout
+Couche 40 : bKeepout
+Couche 41 : RestrictCopper
+Couche 42 : bRestrict
+Couche 43 : vRestrict
+Couche 44 : Drills
+Couche 45 : Holes
+Couche 46 : Milling
+Couche 47 : Measures
+Couche 48 : Document
+Couche 49 : Reference
+Couche 50 : dxf
+Couche 51 : tDocu
+Couche 52 : bDocu
+Couche 53 : tGND_GNDA
+Couche 54 : bGND_GNDA
+Couche 56 : wert
+Couche 57 : tCAD
+Couche 58 : bCAD
+Couche 59 : tCarbon
+Couche 60 : bCarbon
+Couche 100 : Muster
+Couche 101 : Patch_Top
+Couche 102 : Vscore
+Couche 103 : tMap
+Couche 104 : Name
+Couche 105 : tPlate
+Couche 106 : bPlate
+Couche 107 : Crop
+Couche 108 : fp8
+Couche 109 : fp9
+Couche 110 : GHOST
+Couche 111 : 111G
+Couche 112 : tSilk
+Couche 113 : IDFDebug
+Couche 114 : Badge_Outline
+Couche 115 : ReferenceISLANDS
+Couche 116 : Patch_BOT
+Couche 117 : PM_Ref
+Couche 118 : 118G
+Couche 119 : PF_Ref
+Couche 120 : WFL_Ref
+Couche 121 : _tsilk
+Couche 122 : _bsilk
+Couche 123 : tTestmark
+Couche 124 : bTestmark
+Couche 125 : _tNames
+Couche 126 : _bNames
+Couche 127 : _tValues
+Couche 128 : _bValues
+Couche 129 : Mask
+Couche 130 : SMDSTROOK
+Couche 131 : tAdjust
+Couche 132 : bAdjust
+Couche 133 : bottom_silk
+Couche 134 : silk_top
+Couche 135 : silk_bottom
+Couche 136 : silktop
+Couche 137 : silkbottom
+Couche 138 : EEE
+Couche 139 : _tKeepout
+Couche 140 : mbKeepout
+Couche 141 : ASSEMBLY_TOP
+Couche 142 : mbRestrict
+Couche 143 : PLACE_BOUND_TOP
+Couche 144 : Drill_legend
+Couche 145 : DrillLegend_01-16
+Couche 146 : DrillLegend_01-20
+Couche 147 : PIN_NUMBER
+Couche 148 : DrillLegend_01-20
+Couche 149 : DrillLegend_02-15
+Couche 150 : Notes
+Couche 151 : HeatSink
+Couche 152 : _bDocu
+Couche 153 : FabDoc1
+Couche 154 : FabDoc2
+Couche 155 : FabDoc3
+Couche 156 : gesam-Maﬂ
+Couche 157 : FaceMchng
+Couche 158 : FaceMMeas
+Couche 159 : Geh-Bear2
+Couche 160 : Topologie
+Couche 161 : tomplace2
+Couche 166 : AntennaArea
+Couche 168 : 4mmHeightArea
+Couche 191 : mNets
+Couche 192 : mBusses
+Couche 193 : mPins
+Couche 194 : mSymbols
+Couche 195 : mNames
+Couche 196 : mValues
+Couche 199 : Contour
+Couche 200 : 200bmp
+Couche 201 : 201bmp
+Couche 202 : 202bmp
+Couche 203 : 203bmp
+Couche 204 : 204bmp
+Couche 205 : 205bmp
+Couche 206 : 206bmp
+Couche 207 : 207bmp
+Couche 208 : 208bmp
+Couche 209 : 209bmp
+Couche 210 : 210bmp
+Couche 211 : 211bmp
+Couche 212 : 212bmp
+Couche 213 : 213bmp
+Couche 214 : 214bmp
+Couche 215 : 215bmp
+Couche 216 : 216bmp
+Couche 217 : 217bmp
+Couche 218 : 218bmp
+Couche 219 : 219bmp
+Couche 220 : 220bmp
+Couche 221 : 221bmp
+Couche 222 : 222bmp
+Couche 223 : 223bmp
+Couche 224 : 224bmp
+Couche 225 : 225bmp
+Couche 226 : 226bmp
+Couche 227 : 227bmp
+Couche 228 : 228bmp
+Couche 229 : 229bmp
+Couche 230 : 230bmp
+Couche 231 : Eagle3D_PG1
+Couche 232 : Eagle3D_PG2
+Couche 233 : Eagle3D_PG3
+Couche 248 : Housing
+Couche 249 : Edge
+Couche 250 : Descript
+Couche 251 : SMDround
+Couche 252 : BR-BS
+Couche 253 : Extra
+Couche 254 : cooling
+Couche 255 : routoute
+VIA !CMD_RESET : 146.198900 14.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 121.898900 21.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 123.898900 21.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 134.898900 15.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 96.098900 37.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 95.198900 40.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 102.498900 23.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 135.798900 14.603600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA !CMD_RESET : 101.398900 25.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CHARGE+ : 31.750000 49.530000 diametre=0.550000 percage=0.350000 couches=1-16
+VIA CTCT_CHARGE1 : 44.898900 57.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CHARGE1 : 52.698900 57.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CHARGE1 : 109.898900 40.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CHARGE1 : 107.798900 51.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CHARGE1 : 116.398900 33.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CHARGE1 : 50.798900 57.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CHARGE1 : 107.798900 53.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 57.898900 23.603600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 135.198900 14.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 126.998900 14.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 148.898900 11.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 69.598900 23.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 75.398900 17.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA CTCT_CTN_OK2 : 56.998900 24.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 64.998900 26.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 130.098900 29.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 119.698900 29.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 103.698900 31.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 132.898900 30.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 99.898900 31.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 64.098900 27.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA DRIVE_IRQ : 122.798900 29.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_5V : 146.098900 7.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_5V : 146.098900 8.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_12V_FILT : 97.898900 37.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_12V_FILT : 123.898900 24.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_12V_FILT : 97.298900 39.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_12V_FILT : 121.898900 26.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_24V_ON : 131.798900 27.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_24V_ON : 107.698900 35.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_24V_ON : 119.698900 31.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_24V_ON : 133.498900 29.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_BUSE_CMD : 141.198900 27.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_BUSE_CMD : 114.198900 46.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_BUSE_CMD : 128.898900 33.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_BUSE_CMD : 124.898900 37.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 165.598900 32.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 148.698900 31.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 166.798900 32.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 70.898900 47.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 117.898900 37.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 125.898900 38.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 98.998900 43.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 131.298900 32.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN1 : 71.798900 46.603600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 165.598900 31.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 119.498900 33.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 67.198900 43.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 151.298900 30.603600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 68.098900 42.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 128.698900 30.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 131.498900 31.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 166.798900 31.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_CAN2 : 105.198900 37.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_FAN+ : 120.998900 26.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_FAN+ : 129.898900 33.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 98.298900 40.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 54.698900 24.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 108.498900 35.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 124.098900 36.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 55.698900 26.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 96.098900 40.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 127.298900 33.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_GND_FILT : 112.698900 36.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 56.498900 17.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 98.598900 21.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 123.298900 17.303600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 126.098900 20.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 142.798900 23.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 51.298900 12.603600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 99.798900 20.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 77.698900 20.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED1 : 75.598900 20.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED2 : 57.098900 11.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED2 : 132.698900 11.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED2 : 52.798900 12.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED2 : 130.998900 7.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_LED2 : 144.798900 23.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 123.998900 23.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 56.798900 26.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 53.198900 22.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 96.998900 37.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 96.498900 39.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 137.198900 23.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 121.898900 23.703600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT+ : 14.698900 22.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 53.198900 21.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 78.098900 23.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 31.498900 15.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 14.498900 14.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 71.798900 23.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 121.898900 22.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 139.698900 23.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 15.398900 15.003600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 57.098900 21.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 123.898900 22.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_MOT- : 32.698900 17.103600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_VPOWER : 100.598900 49.603600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_VPOWER : 144.298900 46.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_VPOWER : 139.598900 50.903600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA MEAS_VPOWER : 114.798900 47.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA PBUTTON_1 : 132.798900 8.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA PBUTTON_2 : 131.798900 9.403600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA PWM_FAN+ : 120.498900 43.503600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA PWM_FAN+ : 133.498900 50.203600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA PWM_FAN- : 118.298900 32.803600 diametre=0.600000 percage=0.300000 couches=1-16
+VIA PWM_FAN- : 137.198900 37.103600 diametre=0.600000 percage=0.300000 couches=1-16

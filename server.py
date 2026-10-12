@@ -139,8 +139,9 @@ def convert(payload, jobs_root):
     warnings = report['via_fabrication_flags_not_transferred']
     notice = f'''# {name} — retour du routage dans Fusion
 
-PROBLÈME CONNU : l'essai cube_pcb1 dans Fusion a produit 0 via sur 117 attendus.
-Cause exacte en cours de diagnostic. Ce livrable ne constitue pas un import validé.
+VALIDATION PARTIELLE : le nouvel essai cube_pcb1 crée 117/117 vias et conserve le tracé.
+Le DRC Fusion conserve des connexions non reconnues par recouvrement de cuivre.
+Ce livrable ne constitue pas un retour validé électriquement ; diagnostic en cours.
 
 Ouvrir le PCB 2D correspondant au BRD fourni et lancer {report['ulp_filename']}
 avec Automatiser → Exécuter ULP. Le dossier du lanceur doit être accessible en écriture.
