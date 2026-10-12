@@ -162,9 +162,11 @@ def main(argv=None):
     try:
         from .regles_fusion_kicad import copper_mapping, mm
         from .jonctions_fusion import normalize
+        from .polygon_replacement import inventory, guard
     except ImportError:
         from regles_fusion_kicad import copper_mapping, mm
         from jonctions_fusion import normalize
+        from polygon_replacement import inventory, guard
     layer_map = copper_mapping(b, k)
     layer_names = {int(l.get('number')): l.get('name') for l in document.findall('./drawing/layers/layer')}
     assert all(n in layer_names for n in layer_map.values()), 'Couche de l’empilement absente de la table BRD'
@@ -334,11 +336,15 @@ def main(argv=None):
         # L'import remplace le routage des nets concernés, pour éviter doublons et
         # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
         involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias} | {z['net'] for z in zones})
-        assert not any(s.findall('polygon') for s in signals.values()), 'Polygones : remplacement non prévu'
+        replacements = inventory(b, zones, layer_names)
+        report['replaced_polygons'] = replacements
         lines = [f'# PCB {args.name} : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
                  '# Remplace le routage des nets cites. Aucun composant, pad ou net logique modifie.',
                  '# Sources et controles : voir rapport_conversion.json et README.md.',
                  'GRID MM;', 'DISPLAY @TOP@ @BOTTOM@ @PADS@ @VIAS@;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;']
+        if replacements:
+            # Le groupe ne contient que les polygones validés par l'ULP.
+            lines.append('DELETE (>0 0);')
         for name in involved:
             lines.append('RIPUP ' + quoted(name) + ';')
         for klayer, layer in layer_map.items():
@@ -401,7 +407,7 @@ def main(argv=None):
             'if (bottomFound != 1) issue="Couche Bottom absente ou ambigue.";',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
-            '  B.signals(S) { S.polyPours(P) { issue="Polygone deja present : remplacement non pris en charge. Utiliser une cible sans polygone."; } }',
+            *(['  B.signals(S) { S.polyPours(P) { issue="Polygone deja present : source sans polygone."; } }'] if not replacements else []),
             '  B.elements(E) {',
             '    int found = -1;',
             f'    for (int i=0; i<{len(elements)}; i++) if (E.name==refs[i]) found=i;',
@@ -424,6 +430,14 @@ def main(argv=None):
             'if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }',
             '// Generation du SCR. La compatibilite CLI des constantes reste a valider dans Fusion.',
             'output(scriptPath, "wt") {'])
+        if replacements:
+            validation = guard(replacements)
+            idx = ulp.index('if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }')
+            ulp[idx:idx] = validation + [
+                'if (argc>1 && argv[1]=="--validate") { output(filesetext(argv[0], ".validation.txt"), "wt") { printf("%s", issue); } exit(0); }']
+            # Le SCR public relance les contrôles. Le corps privé dépend du groupe
+            # fraîchement établi et ne doit jamais être lancé seul.
+            ulp[-1:-1] = ['string launcherPath=scriptPath;', 'scriptPath=filesetext(argv[0], ".body.scr");']
         if inner_layers:
             # Insérer les contrôles AVANT la création du SCR, sans action PCB.
             guard = ['int layerFound = 0;']
@@ -441,6 +455,15 @@ def main(argv=None):
             else:
                 ulp.append('  printf("%s", '+q(line+'\n')+');')
         ulp.extend(['}', 'if (fileerror()) { dlgMessageBox("Erreur lors de la creation du script."); exit(1); }'])
+        if replacements:
+            ulp.extend([
+                'output(launcherPath, "wt") {',
+                '''    printf("RUN '%s' --apply;\\n", argv[0]);''', '}',
+                'if (fileerror()) { dlgMessageBox("Erreur lanceur."); exit(1); }',
+                'if (argc>1 && argv[1]=="--apply") {',
+                '  board(B) { clrgroup(B); B.signals(S) { S.polyPours(P) { P.wires(W) setgroup(W); } } }',
+                '''  exit("SCRIPT '" + scriptPath + "';");''', '}',
+                'scriptPath=launcherPath;'])
         if args.confirm_apply and not inner_layers:
             # Le clic KiCad prépare seulement le livrable ; la décision d'appliquer
             # appartient au dialogue Fusion, après contrôle de la carte cible.

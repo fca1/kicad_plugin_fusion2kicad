@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from tools.kicad_routage_vers_fusion import copper_zones, main, parse, nodes
 from tools.verifier_script_routage import check
+from tools.polygon_replacement import inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 try:
@@ -21,6 +23,41 @@ ZONE = '''(zone (net "GND") (layer "B.Cu")
 
 
 class ZoneTests(unittest.TestCase):
+    def test_replacement_inventory_rejects_unmatched_and_complex_sources(self):
+        xml = '<board><signals><signal name="GND"><polygon layer="16" width="0.1"><vertex x="0" y="0"/><vertex x="5" y="0"/><vertex x="5" y="5"/><vertex x="0" y="5"/></polygon></signal></signals></board>'
+        zone = [dict(net='GND', layer=16)]
+        self.assertEqual(len(inventory(ET.fromstring(xml), zone, {16:'Bottom'})), 1)
+        for variant, destinations in [(xml, []), (xml.replace('name="GND"', 'name="OTHER"'), zone),
+                                      (xml.replace('x="5" y="5"', 'x="4" y="5"'), zone),
+                                      (xml.replace('x="0" y="0"', 'x="0" y="0" curve="90"'), zone)]:
+            with self.subTest(xml=variant), self.assertRaises(AssertionError):
+                inventory(ET.fromstring(variant), destinations, {16:'Bottom'})
+
+    def test_replacement_delivery_guard_and_deletion_corruption(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root=Path(tmp)
+            pcb=root/'zone.kicad_pcb'
+            original=(ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8')
+            pcb.write_text(original.rstrip()[:-1]+ZONE+')',encoding='utf-8')
+            tree=ET.parse(ROOT/'inputs/cube_pcb1/original.brd')
+            signal=next(s for s in tree.findall('.//signals/signal') if s.get('name')=='GND')
+            polygon=ET.SubElement(signal,'polygon',layer='16',width='0.1')
+            for x,y in [(0,0),(10,0),(10,10),(0,10)]:
+                ET.SubElement(polygon,'vertex',x=str(x),y=str(y))
+            brd=root/'source.brd';tree.write(brd)
+            for flags in ([], ['--prepare-only', '--quiet-prepare']):
+                out=root/('quiet' if flags else 'normal')
+                main([str(pcb),str(brd),'--output',str(out)]+flags)
+                check(out)
+                report=json.loads((out/'rapport_conversion.json').read_text())
+                ulp=out/report['ulp_filename']; code=ulp.read_text()
+                for old,new in [('DELETE (>0 0);',''),('clrgroup(B);',''),
+                                ('polygonCount!=1','polygonCount!=2'),('RUN \'%s\' --apply','RUN \'%s\'')]:
+                    ulp.write_text(code.replace(old,new))
+                    with self.subTest(old=old,flags=flags), self.assertRaises(AssertionError):
+                        check(out)
+                ulp.write_text(code)
+
     def extract(self, root):
         return copper_zones(root, {'F.Cu':1,'B.Cu':16}, {'GND':'GND'},
                             lambda p: [float(p[0])-38.5011,136.0036-float(p[1])])

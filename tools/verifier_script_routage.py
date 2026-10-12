@@ -8,6 +8,7 @@ import collections
 import json
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 
 try:
     from .kicad_routage_vers_fusion import parse, nodes, field, net
@@ -19,6 +20,18 @@ def check(folder):
     report = json.loads((folder/'rapport_conversion.json').read_text(encoding='utf-8'))
     source = parse(Path(report['source_kicad']).read_text(encoding='utf-8-sig'))
     code = (folder/report.get('ulp_filename','cube_pcb1_pistes_vias.ulp')).read_text(encoding='ascii')
+    try:
+        from .polygon_replacement import inventory, guard
+    except ImportError:
+        from polygon_replacement import inventory, guard
+    replacements = inventory(ET.parse(report['source_brd']).find('./drawing/board'), report['zones'],
+                             {int(k):v for k,v in report['source_layer_names'].items()})
+    assert report.get('replaced_polygons', []) == replacements, 'Inventaire des polygones à remplacer altéré'
+    if replacements:
+        assert '\n'.join(guard(replacements)) in code, 'Protection des polygones cible altérée'
+        assert 'board(B) { clrgroup(B); B.signals(S) { S.polyPours(P) { P.wires(W) setgroup(W); } } }' in code, 'Sélection des polygones altérée'
+        assert 'if (argc>1 && argv[1]=="--apply") {' in code
+        assert '''printf("RUN '%s' --apply;\\n", argv[0]);''' in code, 'Revalidation à application absente'
     dx = float(report['transform']['x_fusion'].split(' - ')[1])
     sy = float(report['transform']['y_fusion'].split(' - ')[0])
     mapping = report['net_name_mapping']
@@ -100,8 +113,13 @@ def check(folder):
         actual_zones, polygon_settings = collections.Counter(), {}
         layer, drill = None, None
         ripped = []
+        deletions = 0
         for line in commands:
             if line.startswith('#'):
+                continue
+            if line == 'DELETE (>0 0);':
+                assert replacements and not ripped and not actual_wires and not actual_vias and not actual_zones
+                deletions += 1
                 continue
             match = re.fullmatch(r"LINE '([^']+)' ([\d.]+) \(([-\d.]+) ([-\d.]+)\) \(([-\d.]+) ([-\d.]+)\);", line)
             if match:
@@ -148,6 +166,7 @@ def check(folder):
             assert 'SET POLYGON_RATSNEST ON;' in commands and commands[-1] == 'RATSNEST;'
             assert code.index('S.polyPours(P)') < code.index('output(scriptPath'), 'Protection contre les doublons absente'
         assert ripped == report['replaced_nets']
+        assert deletions == int(bool(replacements)), 'Suppression des anciens polygones absente ou dupliquée'
         results.append({'bottom_layer_simulated':bottom,'segments_exact':sum(actual_wires.values()),'vias_exact':sum(actual_vias.values()),'zone_contours_exact':sum(actual_zones.values()),'nets_replaced':len(ripped)})
     result = {'checks_passed':True, 'checks':results, 'fusion_executed':False, 'drc_executed':False}
     (folder/'verification_script.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')

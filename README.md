@@ -60,8 +60,13 @@ sur une même couche, la priorité KiCad est normalisée au rang Fusion 1.
 Plusieurs zones sur une même couche restent refusées. Les autres options sont refusées
 explicitement. Le contour, le net, la couche et les paramètres sont transmis ;
 Fusion recalcule le remplissage selon ses règles, sans recopier le cuivre en cache
-de KiCad. Contrôler ensuite le DRC et la connectivité. Une cible contenant déjà
-un polygone est refusée avant modification, y compris à la seconde application.
+de KiCad. Contrôler ensuite le DRC et la connectivité. Les polygones source
+rectangulaires sans arc peuvent être remplacés si chaque net/couche possède une
+zone de destination. L'ULP vérifie les contours, largeurs, nets, couches et nombres
+sur la cible avant de grouper exclusivement ces polygones pour suppression.
+Le SCR public relance l'ULP et ses contrôles au moment de l'application ; le
+fichier `.body.scr` est interne et ne doit jamais être lancé directement.
+Tout polygone absent, supplémentaire ou de contour différent est refusé.
 Essai réel sur la copie `diagnostic_zone` : ULP compilé et exécuté, contour et
 paramètres GND concordants, 164/164 vias, couverture des pistes conservée, aucun
 chevelu GND. Le DRC conserve 47 erreurs (dont 3 chevelus CHARGE-) et 39 warnings :
@@ -72,8 +77,9 @@ avant modification. Voir `docs/HISTORY/2026-10-12_zone_gnd_validation.md`.
 KiCad 10 : contour, net GND, Bottom, isolation et connexions directes conservés,
 mais largeur minimale de remplissage 0,1 → 0,05 mm. La zone arrive non remplie,
 avec priorité 6. La passerelle de règles ne corrige pas ces paramètres. Le retour
-refuse encore les BRD/cibles contenant déjà un polygone : l'aller-retour complet
-avec remplacement des zones existantes n'est pas implémenté.
+accepte désormais le remplacement contrôlé des rectangles source. Les autres
+formes source restent refusées ; les paramètres de remplissage KiCad sont
+transmis et Fusion recalcule son cuivre.
 
 Validation réelle cube_pcb1 : 117/117 vias, chevelus Fusion **143 → 31**, tous
 les 31 restants sur GND comme dans KiCad. Couverture des pistes contrôlée dans les

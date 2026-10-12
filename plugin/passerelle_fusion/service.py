@@ -74,7 +74,8 @@ def run(pcbnew, board, brd, destination, rules):
             message += ('\nChaque zone conserve son contour, son net, son isolation et ses connexions directes. '
                         'Une seule zone par couche est acceptée ; sa priorité est normalisée sans concurrence sur cette couche. '
                         'Fusion recalcule le cuivre avec ses règles : vérifier le remplissage et le DRC. '
-                        'La cible doit être sans polygone ; une seconde application est refusée pour éviter les doublons.')
+                        'Les rectangles source sont remplacés après contrôle du net, de la couche et du contour ; '
+                        'tout polygone cible inattendu est refusé. Ne pas lancer le fichier .body.scr directement.')
         (output/'README.txt').write_text(message, encoding='utf-8')
     (job/'capture.json').write_text(json.dumps({'carte_ouverte':str(source),
         'kicad':pcbnew.GetBuildVersion(),'snapshot_inclut_modifications_non_enregistrees':True,
