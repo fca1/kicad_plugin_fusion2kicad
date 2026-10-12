@@ -20,7 +20,7 @@ enregistrées. Aucun serveur ni téléversement du fichier KiCad n'est nécessai
    BIG_POWER = 0,8 mm et POWER = 0,5 mm pour l'exemple cube_pcb1.
 4. Après routage, lancer la passerelle sur cette carte, sélectionner **Préparer
    le retour** et lancer l'ULP produit dans une copie du PCB Fusion. Cette option
-   propose « Appliquer les pistes et vias » après les contrôles de la carte cible, puis lancer le DRC Fusion. Le retour 4/6 couches reste en préparation seule.
+   crée le SCR sans appliquer le routage. Utiliser ensuite « Copier la commande SCRIPT » dans le plugin, coller la commande dans Fusion et lancer le DRC. Le retour 4/6 couches reste en préparation seule.
 
 Chaque opération crée un dossier neuf `fusion_<identifiant>` avec sources,
 résultats et rapport. Le projet initial n'est pas enregistré ou écrasé.

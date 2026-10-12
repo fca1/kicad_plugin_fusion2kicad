@@ -152,3 +152,25 @@ Suivi distinct : le logo proposé a été accepté et la publication publique Gi
 
 
 Déploiement terminé : commit 4ae9cdfd1727612d28b1847d1795b7fec96d49bb, paquet output/plugin_confirmation_4ae9cdf ; 10 fichiers installés dans le plugin KiCad et comparés par SHA256. Rechargement de l’interface non effectué. Nouveau livrable généré à partir des instantanés du dernier essai utilisateur : C:/Users/frant/Downloads/cube_pcb1/cube_pcb1_output/fusion_76a347603098/resultat_confirmation/carte_fusion_pistes_vias.ulp. Relecture géométrique réussie ; ancien résultat conservé. Aucun lancement dans Fusion, aucune carte modifiée.
+
+## 12 octobre 2026 — Clarification de l’erreur KRT rappelée
+
+L’utilisateur parlait de la variable `_per_net_via` utilisée avant initialisation
+dans `py_router/route.py`, et non des vias absents après import Fusion. Référence
+retrouvée : chat « Diagnostic bug KiCad », id 6acb97bd-0cf0-83eb-860d-99c8286dbdf5,
+message assistant du 11 octobre consulté via read_thread. Le message historique
+proposait l’initialisation `_per_net, _per_layer, _per_net_via = {}, {}, {}` avant
+la lecture conditionnelle du projet, ou le renseignement explicite de Via Size
+et Via Drill comme contournement. Il s’agit du rappel d’un diagnostic antérieur ;
+aucune nouvelle vérification du code KRT ni correction effectuée dans ce tour.
+
+
+## 12 octobre 2026 — Commande à copier et diagnostic des couches Fusion V2
+
+Demande utilisateur : revenir à SCRIPT manuel avec ligne affichée et bouton presse-papiers. Réalisé : champ dédié après préparation du retour, bouton « Copier la commande SCRIPT », mode --prepare-only. L’ULP doit être lancé d’abord pour produire le SCR. Le clic copie uniquement sur demande, les échecs et nouvelles préparations effacent l’ancienne commande.
+
+Cause du nouvel échec établie AVANT correction : carte active cube_pcb1, UI c16 Route16 distinct de cb Bottom ; diagnostic lecture seule exécuté après commit a6c2078 : constante LAYER_BOTTOM=16 mais UL_LAYER Bottom=304. Le fichier de la carte exposé par B.name contient designrules V2_ExtendedLayers, layerSetup=(1*64), couche Bottom 304 et viadef « Thru 1:64 ». Le générateur utilisait la constante 16 pour les pistes et pour VIA, conduisant à Route16 et à une étendue refusée. Tests de syntaxe sans coordonnées, committés avant exécution : ct-cb, 1-48 et 1-304 refusés ; LAYER cb puis VIA 1-64 acceptés. Aucun via placé et aucune carte sauvegardée pendant ces essais.
+
+Correction : détection de Bottom dans les couches de la cible à l’exécution ULP. Variante historique 16 conservée. Variante 304 : commandes de couches ct/cb/cp/cv, VIA 1-64. Refus d’une couche Bottom absente, ambiguë ou de numérotation inconnue avant génération du SCR. Les tests relisent les deux variantes ; 21 tests réussis avec Python KiCad 10. Les pistes déjà importées par l’ancien script sur Route16 nécessitent de réappliquer le retour complet corrigé (les nets concernés sont reroutés par le script), puis DRC. Ne pas considérer la carte actuellement ouverte comme réparée.
+
+Références consultées : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-CLI-L.htm et ECD-CLI-V.htm. Les essais locaux priment sur les anciennes indications de numérotation. Validation complète par placement et DRC encore à faire ; le retour 4/6 reste préparation seulement.

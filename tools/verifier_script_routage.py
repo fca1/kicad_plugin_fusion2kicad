@@ -72,8 +72,12 @@ def check(folder):
         expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
     results = []
-    for bottom in (16, 64, 304):
-        constants = {'top':1,'bottom':bottom,'padsLayer':17,'viasLayer':18}
+    modern_code = 'int viaBottom' in code
+    for bottom in ((16,304) if modern_code else (16,64,304)):
+        modern = modern_code and bottom == 304
+        constants = {'top':'ct' if modern else 1,'bottom':'cb' if modern else bottom,
+                     'padsLayer':'cp' if modern else 17,'viasLayer':'cv' if modern else 18,
+                     'viaBottom':64 if modern else bottom}
         commands = []
         for line in code.splitlines():
             if not line.startswith('  printf('):
@@ -99,7 +103,7 @@ def check(folder):
             match = re.fullmatch(r"VIA '([^']+)' ([\d.]+) ROUND (\d+)-(\d+)(?: STOP)? \(([-\d.]+) ([-\d.]+)\);", line)
             if match:
                 name,size,top,end,x,y = match.groups()
-                assert int(top)==1 and int(end)==bottom
+                assert int(top)==1 and int(end)==constants['viaBottom']
                 actual_vias[(inverse.get(name,name),coords(x,y),float(size),drill)] += 1
                 continue
             if line.startswith('LAYER '):
@@ -108,13 +112,14 @@ def check(folder):
                     names = report['source_layer_names']
                     layer = next(k for k, n in report['layer_mapping'].items() if names[str(n)] == selected[1:-1])
                 else:
-                    layer = {1:'F.Cu',bottom:'B.Cu'}[int(selected)]
+                    layer = {str(constants['top']):'F.Cu',str(constants['bottom']):'B.Cu'}[selected]
             elif line.startswith('CHANGE DRILL '):
                 drill = float(line[13:-1])
             elif line.startswith('RIPUP '):
                 ripped.append(re.fullmatch(r"RIPUP '([^']+)';",line)[1])
             else:
-                assert line in ('GRID MM;',f'DISPLAY 1 {bottom} 17 18;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;', 'CHANGE STOP OFF;', 'RATSNEST;'), line
+                display='DISPLAY '+ ' '.join(str(constants[k]) for k in ('top','bottom','padsLayer','viasLayer'))+';'
+                assert line in ('GRID MM;',display, 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;', 'CHANGE STOP OFF;', 'RATSNEST;'), line
         assert actual_wires == expected_wires, 'Segments différents après relecture du livrable'
         assert actual_vias == expected_vias, 'Vias différents après relecture du livrable'
         assert ripped == report['replaced_nets']

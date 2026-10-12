@@ -287,7 +287,7 @@ def main(argv=None):
             # Ne pas laisser le drapeau STOP du via précédent se propager.
             lines.append('CHANGE STOP OFF;')
             lines.append(f"CHANGE DRILL {fmt(v['drill'])};")
-            lines.append(f"VIA {quoted(v['net'])} {fmt(v['diameter'])} ROUND @TOP@-@BOTTOM@{' STOP' if stop else ''} {point(v['at'])};")
+            lines.append(f"VIA {quoted(v['net'])} {fmt(v['diameter'])} ROUND 1-@VIA_BOTTOM@{' STOP' if stop else ''} {point(v['at'])};")
         lines.append('RATSNEST;')
         args.output.mkdir(parents=True, exist_ok=True)
         # Les numéros EAGLE exportés ne sont pas ceux de toutes les versions Fusion.
@@ -298,8 +298,8 @@ def main(argv=None):
                'string refs[], packages[], padkeys[], padnets[];',
                'real ex[], ey[], angles[], px[], py[];', 'int mirrors[];',
                'string issue = "";', 'int ec = 0, pc = 0;',
-               'int top = LAYER_TOP, bottom = LAYER_BOTTOM;',
-               'int padsLayer = LAYER_PADS, viasLayer = LAYER_VIAS;',
+               'string top = "1", bottom = "16", padsLayer = "17", viasLayer = "18";',
+               'int viaBottom = 16, bottomFound = 0;',
                'string scriptPath = filesetext(argv[0], ".scr");']
         q = lambda value: json.dumps(value, ensure_ascii=True)
         for i, (ref, e) in enumerate(elements.items()):
@@ -310,6 +310,16 @@ def main(argv=None):
             ulp.append(f'padkeys[{i}]={q(pad["component"]+"/"+pad["pad"])}; padnets[{i}]={q(pad["net"])}; px[{i}]={fmt(pad["xy_fusion"][0])}; py[{i}]={fmt(pad["xy_fusion"][1])};')
         ulp.extend([
             'if (!board) { dlgMessageBox("Ouvrir le PCB cible (BRD), pas le schema."); exit(1); }',
+            '// Fusion V2 : Bottom=304 dans UL_LAYER, cb en CLI, 64 dans VIA.',
+            '// LAYER_BOTTOM reste 16 : ne pas utiliser cette constante pour la cible.',
+            'board(B) { B.layers(L) {',
+            '  if (L.name == "Bottom") {',
+            '    bottomFound++;',
+            '    if (L.number == 304) { top="ct"; bottom="cb"; padsLayer="cp"; viasLayer="cv"; viaBottom=64; }',
+            '    else if (L.number != 16) issue="Numerotation Bottom non prise en charge.";',
+            '  }',
+            '} }',
+            'if (bottomFound != 1) issue="Couche Bottom absente ou ambigue.";',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
             '  B.elements(E) {',
@@ -343,10 +353,10 @@ def main(argv=None):
                               f'if (layerFound != 1) {{ dlgMessageBox("Couche interne absente ou ambigue : " + {lname}); exit(1); }}'])
             ulp[-1:-1] = guard
         for line in lines:
-            variables = re.findall(r'@(TOP|BOTTOM|PADS|VIAS)@', line)
+            variables = re.findall(r'@(TOP|BOTTOM|PADS|VIAS|VIA_BOTTOM)@', line)
             if variables:
-                template = re.sub(r'@(TOP|BOTTOM|PADS|VIAS)@', '%d', line.replace('%', '%%'))+'\n'
-                names = {'TOP':'top','BOTTOM':'bottom','PADS':'padsLayer','VIAS':'viasLayer'}
+                template = re.sub(r'@(TOP|BOTTOM|PADS|VIAS|VIA_BOTTOM)@', lambda m: '%d' if m[1]=='VIA_BOTTOM' else '%s', line.replace('%', '%%'))+'\n'
+                names = {'TOP':'top','BOTTOM':'bottom','PADS':'padsLayer','VIAS':'viasLayer','VIA_BOTTOM':'viaBottom'}
                 ulp.append('  printf('+q(template)+', '+', '.join(names[v] for v in variables)+');')
             else:
                 ulp.append('  printf("%s", '+q(line+'\n')+');')

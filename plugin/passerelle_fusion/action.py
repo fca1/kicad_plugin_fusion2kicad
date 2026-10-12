@@ -3,12 +3,12 @@ from pathlib import Path
 import traceback
 import pcbnew
 import wx
-from .service import run
+from .service import run, script_command
 
 
 class BridgeDialog(wx.Dialog):
     def __init__(self, parent):
-        super().__init__(parent, title='Passerelle Fusion ↔ KiCad', size=(760,620),
+        super().__init__(parent, title='Passerelle Fusion ↔ KiCad', size=(850,720),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.target = None
         panel = wx.Panel(self)
@@ -30,6 +30,12 @@ class BridgeDialog(wx.Dialog):
         layout.Add(hint,0,wx.ALL,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
+        layout.Add(wx.StaticText(panel,label='Commande Fusion — à utiliser après avoir exécuté l’ULP'),0,wx.LEFT,10)
+        self.command = wx.TextCtrl(panel,style=wx.TE_READONLY)
+        layout.Add(self.command,0,wx.EXPAND|wx.ALL,10)
+        self.copy = wx.Button(panel,label='Copier la commande SCRIPT');self.copy.Disable()
+        layout.Add(self.copy,0,wx.LEFT|wx.BOTTOM,10)
+        self.copy.Bind(wx.EVT_BUTTON,self.copy_command)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.go=wx.Button(panel,label='Préparer')
         self.open=wx.Button(panel,label='Ouvrir le résultat');self.open.Disable()
@@ -45,16 +51,33 @@ class BridgeDialog(wx.Dialog):
 
     def prepare(self,event):
         self.go.Disable();self.open.Disable();self.target=None
+        self.command.Clear();self.copy.Disable()
         try:
             with wx.BusyCursor():
                 self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==0)
             self.result.SetValue(message+'\n\n'+str(self.target));self.open.Enable()
+            if self.mode.GetSelection()==1:
+                self.command.SetValue(script_command(self.target));self.copy.Enable()
         except Exception as error:
             self.result.SetValue(str(error))
             # Le diagnostic technique reste disponible dans la console KiCad.
             print(traceback.format_exc())
         finally:
             self.go.Enable()
+
+    def copy_command(self,event):
+        # Ne remplacer le presse-papiers qu'à la demande explicite du bouton.
+        if not self.command.GetValue(): return
+        if not wx.TheClipboard.Open():
+            wx.MessageBox('Presse-papiers occupé. Réessayer.', 'Copie impossible', parent=self)
+            return
+        try:
+            copied=wx.TheClipboard.SetData(wx.TextDataObject(self.command.GetValue()))
+            if copied: wx.TheClipboard.Flush()
+        finally:
+            wx.TheClipboard.Close()
+        if not copied:
+            wx.MessageBox('La commande n’a pas pu être copiée.', 'Copie impossible', parent=self)
 
 
 class PasserelleFusion(pcbnew.ActionPlugin):

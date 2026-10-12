@@ -89,7 +89,7 @@ class WebConversionTests(unittest.TestCase):
             ulp=z.read('test_carte_pistes_vias.ulp').decode()
             self.assertTrue(ulp.rstrip().endswith('exit(0);'))
             self.assertNotIn('exit("SCRIPT',ulp)
-            self.assertIn(' ROUND %d-%d STOP ',ulp)
+            self.assertIn(' ROUND 1-%d STOP ',ulp)
         status,_,_=self.request('/api/jobs/'+result['id']+'/original.brd')
         self.assertEqual(status,404)
 
@@ -99,7 +99,7 @@ class WebConversionTests(unittest.TestCase):
         result=json.loads(body)
         _,_,ulp=self.request(result['downloads']['test_carte_pistes_vias.ulp'])
         self.assertIn(b'exit("SCRIPT',ulp)
-        self.assertNotIn(b' ROUND %d-%d STOP ',ulp)
+        self.assertNotIn(b' ROUND 1-%d STOP ',ulp)
         self.assertFalse(result['report']['options']['prepare_only'])
         self.assertFalse(result['report']['options']['preserve_via_mask'])
 
