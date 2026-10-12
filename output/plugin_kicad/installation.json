@@ -1,8 +1,10 @@
 {
-  "commit": "e986fd77984cd59b77bd994b36f7b7bf910570ba",
+  "commit": "36d3d9200119353b8c9ccfceab073b01c8a76eba",
   "destination": "C:\\Users\\frant\\Documents\\KiCad\\10.0\\3rdparty\\plugins\\passerelle_fusion",
   "sha256": {
-    "action.py": "863ccf80d796d4761e240d40ed905c597a5b070da71e24bdff6fc1f98fc1d05b",
+    "action.py": "6a1d45bb3cd8f06984052c3a18869088d4feeaab44c6bc53d004a594f3824050",
+    "icon.png": "208ae3a212cee89e5e61b2fb31c6ea18da48c8bd999fb9733a395b403e9f258d",
+    "icon.svg": "c0c03f466048d8dcc5ab00d4655945fb75d9af8a535855832cca2de56992a5fe",
     "service.py": "466780567e7a40f503f35010a342bc4f9e63cb2fd82e066bac5e521a1fd8dffe",
     "__init__.py": "06770d81fedad506c85835ec466d86c45dd0a3faafe754e7fea1d6d7fc2733bb",
     "core\\jonctions_fusion.py": "e59a6c90b14b35931026d1203ce396d68b77ed8c6e25434fa952da4394c62426",
