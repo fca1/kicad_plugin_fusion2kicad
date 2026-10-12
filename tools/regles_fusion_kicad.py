@@ -60,6 +60,8 @@ def contact_mapping(board, pcb):
     source = {}
     for signal in board.findall('./signals/signal'):
         contacts = frozenset((c.get('element'), c.get('pad')) for c in signal.findall('contactref'))
+        if not contacts and not len(signal):
+            continue  # déclaration vide, aucun cuivre ni contact à apparier
         if not contacts or contacts in source:
             raise ValueError(f'Net sans contacts ou ambigu : {signal.get("name")}')
         source[contacts] = signal.get('name')
@@ -92,7 +94,7 @@ def contact_mapping(board, pcb):
 
 
 def modern_widths(board, class_names):
-    """Résoudre les largeurs seulement lorsque chaque scope est une classe entière.
+    """Résoudre les largeurs globales, par classe ou par nom exact de signal.
 
     Fusion choisit la première règle correspondante, priorité numérique croissante.
     Ne pas prendre le maximum des règles : cela changerait la sémantique Fusion.
@@ -106,6 +108,10 @@ def modern_widths(board, class_names):
     inventory['other_nodes'] = [ET.tostring(c, encoding='unicode') for c in root
                                 if c.tag not in ('rule', 'rulecategory')]
     candidates = []
+    net_classes = {s.get('name'):s.get('class', '0') for s in board.findall('./signals/signal')}
+    # Des cibles net séparées permettent de comparer les priorités d'une règle
+    # signal et d'une règle classe sans donner arbitrairement raison au signal.
+    net_targets = {'@net:'+n:c for n,c in net_classes.items()}
     for index, rule in enumerate(root.findall('rule')):
         attrs = dict(rule.attrib)
         entry = {'index': index, 'source': attrs, 'xml': ET.tostring(rule, encoding='unicode'),
@@ -136,13 +142,16 @@ def modern_widths(board, class_names):
             reject('priorité absente ou invalide')
         scope = rule.get('onescope', '')
         if not scope:
-            targets = set(class_names)
+            targets = set(class_names) | set(net_targets)
         elif re.fullmatch(r'classes=\d+(?:,\d+)*', scope):
             targets = set(scope[8:].split(','))
             if not targets <= class_names.keys():
                 reject('classe inconnue')
+            targets |= {n for n,c in net_targets.items() if c in targets}
+        elif scope.startswith('signal=') and scope[7:] in net_classes:
+            targets = {'@net:'+scope[7:]}
         else:
-            reject('seuls le scope global et classes=... sont pris en charge')
+            reject('seuls les scopes global, classes=... et signal=<nom exact existant> sont pris en charge')
         try:
             minimum, preferred = mm(rule.get('value')), mm(rule.get('preferredvalue'))
         except ValueError:
@@ -156,14 +165,15 @@ def modern_widths(board, class_names):
             raise ValueError('Règles modernes de largeur : priorités égales sur des classes communes.')
     resolved = {}
     for priority, targets, minimum, preferred, entry in sorted(candidates, key=lambda c: c[0]):
-        applied = sorted(targets - resolved.keys(), key=int)
+        applied = sorted(targets - resolved.keys())
         for cid in applied:
             resolved[cid] = {'minimum': minimum, 'preferred': preferred,
                              'rule_index': entry['index'], 'priority': priority}
         entry.update(status='translated' if applied else 'shadowed',
                      reason='Largeur des pistes : minimum DRC et préférence de routage.' if applied
                             else 'Masquée par une règle de priorité supérieure.',
-                     applied_classes=[class_names[cid] for cid in applied])
+                     applied_classes=[class_names[cid] for cid in applied if cid in class_names],
+                     applied_nets=[cid[5:] for cid in applied if cid.startswith('@net:')])
     inventory['complete'] = not inventory['other_nodes'] and not any(
         r['status'] == 'untranslated' for r in inventory['rules'])
     return resolved, inventory
@@ -206,6 +216,9 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     clearances = {key: dim(key) for key in keys}
     base_clearance = max(clearances.values())
     warnings = []
+    empty_signals = [s.get('name') for s in board.findall('./signals/signal') if not len(s)]
+    if empty_signals:
+        warnings.append('Déclarations de nets vides, sans contact ni cuivre : '+', '.join(empty_signals)+'. Conservées dans la source ; non matérialisées dans le PCB KiCad.')
     if len(set(clearances.values())) > 1:
         warnings.append('Clearances par type d’objet différentes : majoration conservatrice à leur maximum '+str(base_clearance)+' mm ; certaines distances seront plus grandes que dans Fusion.')
     rings = []
@@ -224,6 +237,8 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     if modern_report['rules']:
         warnings.append('Règles modernes : priorités croissantes, première règle applicable. '
                         'Les catégories non traduites restent à vérifier dans Fusion.')
+    else:
+        warnings.append('Aucune règle moderne présente dans la source : minimum/préférence distincts indisponibles ; largeurs historiques utilisées.')
     for entry in modern_report['rules']:
         if entry['status'] in ('untranslated', 'shadowed'):
             warnings.append(f"Règle moderne {entry['source'].get('name', entry['index'])} : {entry['reason']}")
@@ -273,6 +288,8 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     dru.extend(['(rule "Fusion vias traversants uniquement"', '  (condition "A.Type == \'Via\' && A.Via_Type != \'Through\'")', '  (constraint disallow via))'])
     assignments = []
     for signal in board.findall('./signals/signal'):
+        if signal.get('name') not in mapping:
+            continue
         cid = signal.get('class', '0')
         if cid not in class_names: raise ValueError('Affectation à une classe Fusion inconnue.')
         kn = mapping[signal.get('name')]
@@ -281,12 +298,33 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
         if any(c in kn for c in '*?[]'):
             raise ValueError(f'Nom de net contenant des jokers : {kn}')
         assignments.append({'pattern':kn, 'netclass':class_names[cid]})
+    net_widths = {}
+    for signal in board.findall('./signals/signal'):
+        if signal.get('name') not in mapping:
+            continue
+        effective = modern.get('@net:'+signal.get('name'))
+        if effective is None:
+            continue
+        kn = mapping[signal.get('name')]
+        net_widths[kn] = {'minimum':effective['minimum'], 'preferred':effective['preferred']}
+        base = modern.get(signal.get('class', '0'))
+        if base and all(base[k] == effective[k] for k in ('minimum','preferred')):
+            continue
+        if any(c in kn for c in "'\"\\\r\n"):
+            raise ValueError('Nom de net incompatible avec une règle exacte de largeur.')
+        net_widths[kn] = {'minimum':effective['minimum'], 'preferred':effective['preferred']}
+        # KiCad applique la dernière règle correspondante. La résolution Fusion
+        # a déjà eu lieu : cette règle finale matérialise le résultat par net.
+        condition = json.dumps(f"A.NetName == '{kn}'", ensure_ascii=False)
+        dru.extend([f'(rule {json.dumps("Fusion net "+kn, ensure_ascii=False)}',
+                    f'  (condition {condition})',
+                    f"  (constraint track_width (min {effective['minimum']}mm) (opt {effective['preferred']}mm)))"])
     ns = project['net_settings']
     ns.update(classes=generated, netclass_assignments={}, netclass_patterns=assignments)
     rules = project.setdefault('board', {}).setdefault('design_settings', {}).setdefault('rules', {})
     # Le minimum global KiCad ne peut annuler une exception Fusion plus permissive.
     # Chaque classe reçoit ensuite son minimum propre dans le fichier .kicad_dru.
-    selected_rules = {'min_track_width':min(r['track_width_minimum'] for r in rows), 'min_through_hole_diameter':drill,
+    selected_rules = {'min_track_width':min([r['track_width_minimum'] for r in rows]+[v['minimum'] for v in net_widths.values()]), 'min_through_hole_diameter':drill,
                       'min_clearance':base_clearance, 'min_copper_edge_clearance':dim('mdCopperDimension'),
                       'min_hole_to_hole':dim('mdDrill'),
                       'min_via_annular_width':min(x[1] for x in rings),
@@ -302,7 +340,7 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     report = {'classes':rows, 'nets':len(mapping), 'layers':layers, 'net_mapping':mapping,
               'assignments':assignments, 'board_rules_before':before.get('board',{}).get('design_settings',{}).get('rules',{}),
               'board_rules_after':selected_rules, 'warnings':warnings, 'untranslated_rules':unhandled,
-              'modern_rules':modern_report,
+              'modern_rules':modern_report, 'net_widths':net_widths, 'empty_signals':empty_signals,
               'clearance_source':clearances, 'inherited_kicad_parameters':inherited,
               'geometry_unchanged':True, 'drc_executed':False,
               'sources':{str(Path(p).resolve()):hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (brd_path,pcb_path,pro_path)}}

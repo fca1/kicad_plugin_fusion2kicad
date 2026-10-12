@@ -1,0 +1,81 @@
+"""Contrat du traducteur séparé ; aucun fichier privé nécessaire."""
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+import xml.etree.ElementTree as ET
+
+from tools.fusion_source import prepare_source, read_source, translate
+
+
+def board(setup='(1*64)'):
+    return ET.fromstring(f'''<eagle><drawing><layers>
+    <layer number="1" name="Top"/><layer number="304" name="Bottom"/>
+    </layers><board><designrules><param name="layerSetup" value="{setup}"/>
+    <rules><rule type="Minimum Copper Width" value="0.2mm" preferredvalue="0.4mm"/></rules>
+    </designrules><signals><signal name="GND"><via extent="1-64"/>
+    </signal></signals></board></drawing></eagle>''')
+
+
+class SourceTests(unittest.TestCase):
+    def test_archive_preserves_input_and_modern_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp); source=folder/'source.fbrd'
+            raw=ET.tostring(board())
+            with zipfile.ZipFile(source,'w') as z:
+                z.writestr('../../outside.brd',raw)
+            before=source.read_bytes()
+            target,report=prepare_source(source,folder/'output')
+            self.assertEqual(source.read_bytes(),before)
+            self.assertEqual((folder/'output/source_interne.brd').read_bytes(),raw)
+            self.assertEqual(report['modern_rules'],1)
+            root=ET.parse(target)
+            self.assertEqual(root.find('.//via').get('extent'),'1-16')
+            self.assertEqual(root.find('.//rule').get('preferredvalue'),'0.4mm')
+            self.assertFalse((folder/'outside.brd').exists())
+            with self.assertRaises(FileExistsError):prepare_source(source,folder/'output')
+
+    def test_legacy_bytes_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);src=p/'source.brd';data=ET.tostring(board('(1*16)'))
+            src.write_bytes(data)
+            target,report=prepare_source(src,p/'out')
+            self.assertFalse(report['translated'])
+            self.assertEqual(target.read_bytes(),data)
+
+    def test_ambiguous_archive_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'two.fbrd'
+            with zipfile.ZipFile(p,'w') as z:
+                for n in ('one.brd','two.brd'):z.writestr(n,ET.tostring(board()))
+            with self.assertRaisesRegex(ValueError,'un seul'):read_source(p)
+
+    def test_unknown_stack_blind_via_and_override_rejected(self):
+        with self.assertRaisesRegex(ValueError,'Empilement'):translate(board('(1*3*64)'))
+        root=board();root.find('.//via').set('extent','1-2')
+        with self.assertRaisesRegex(ValueError,'non traversant'):translate(root)
+        root=board();elements=ET.SubElement(root.find('.//board'),'elements')
+        element=ET.SubElement(elements,'element',name='R1')
+        ET.SubElement(element,'pad',name='1',diameter='2')
+        with self.assertRaisesRegex(ValueError,'Surcharge'):translate(root)
+
+    def test_four_layers_and_no_mutation(self):
+        root=board('(1+2*63+64)');before=ET.tostring(root)
+        converted,report=translate(root)
+        self.assertEqual(ET.tostring(root),before)
+        self.assertEqual(report['layer_mapping'],{1:1,2:2,303:15,304:16})
+        self.assertEqual(converted.find('.//param').get('value'),'(1+2*15+16)')
+
+    def test_polygon_external_boundary_becomes_centerline(self):
+        try:import pcbnew
+        except ImportError:self.skipTest('Python KiCad requis')
+        root=board();signal=root.find('.//signal')
+        p=ET.SubElement(signal,'polygonpour',layer='304',width='0.2')
+        outline=ET.SubElement(p,'polygonoutlineobjects')
+        for x,y in ((0,0),(10,0),(10,10),(0,10)):
+            ET.SubElement(outline,'vertex',x=str(x),y=str(y))
+        result,_=translate(root);poly=result.find('.//polygon')
+        coords=[(float(v.get('x')),float(v.get('y'))) for v in poly]
+        self.assertEqual(set(coords),{(.1,.1),(.1,9.9),(9.9,.1),(9.9,9.9)})
+        self.assertEqual(poly.get('layer'),'16')
+

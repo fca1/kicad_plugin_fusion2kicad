@@ -110,6 +110,27 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(classes['POWER']['track_width_minimum'], .5)
         self.assertEqual(classes['BIG_POWER']['after']['track_width'], .12)
 
+    def test_signal_priority_and_separate_minimum_preference(self):
+        path = self.modern_board([self.width_rule('0', 'signal=GND', '.3mm', '.45mm'),
+                                 self.width_rule('1', '', '.2mm', '.25mm')])
+        report = self.run_transfer(brd_path=path)
+        self.assertEqual(report['net_widths']['GND']['minimum'], .3)
+        self.assertEqual(report['net_widths']['GND']['preferred'], .45)
+        dru = (self.folder/'out/test.kicad_dru').read_text(encoding='utf-8')
+        self.assertIn("A.NetName == 'GND'", dru)
+        self.assertIn('(min 0.3mm) (opt 0.45mm)', dru)
+
+    def test_empty_signal_ignored_but_unconnected_copper_rejected(self):
+        tree = ET.parse(self.brd)
+        signal = ET.SubElement(tree.find('.//signals'), 'signal', name='EMPTY')
+        path = self.folder/'empty.brd'; tree.write(path)
+        report = self.run_transfer(brd_path=path)
+        self.assertIn('EMPTY', report['empty_signals'])
+        ET.SubElement(signal, 'wire', layer='1')
+        tree.write(path)
+        with self.assertRaisesRegex(ValueError,'sans contacts'):
+            self.run_transfer(brd_path=path, output=self.folder/'other')
+
     def test_unsupported_or_ambiguous_modern_width_refused_before_output(self):
         first = self.width_rule()
         variants = [dict(first, onescope='signals=VCC'), dict(first, otherscope='is_via'),

@@ -259,3 +259,30 @@ La recette native du compagnon a réussi sur une copie dédiée (ULP, SCRIPT,
 exports avant/après, DRC terminé). Elle relève 86 erreurs, dont 8 Air Wire :
 ce résultat valide l’enchaînement, pas la conformité. Le parcours utilisateur
 refuse cette carte avant écriture. Voir docs/HISTORY/2026-10-12_automatisation.md.
+
+
+## Import de fichiers BRD et FBRD
+
+Le sélecteur du plugin accepte les deux formats. Un seul fichier suffit : les
+règles modernes sont lues lorsqu'elles y figurent. Un export EAGLE qui les a
+supprimées ne permet pas de retrouver le minimum et la préférence distincts.
+Le parcours automatique depuis Fusion utilise toujours cet export EAGLE.
+
+`tools/fusion_source.py` constitue le module traducteur séparé. Il produit un
+BRD normalisé pour l'importeur, conserve le fichier original et le XML embarqué,
+et écrit `rapport_source.json`. Le module `regles_fusion_kicad.py` interprète
+ensuite les règles : largeurs modernes globales, par classe ou signal exact,
+avec minimum et préférence distincts. Les catégories non traduites sont
+inventoriées dans `rapport_regles.json` et signalées dans le dialogue.
+
+Périmètre FBRD validé : quatre exemples en 2/4 couches, vias traversants,
+numérotation ancienne ou étendue, arcs de pistes. Les cas non reconnus sont
+refusés. Les caches de cuivre sont omis : recalculer et contrôler les zones.
+Les graphismes complexes peuvent différer de l'export Autodesk ; le masque
+local à décalage explicite et l'empilement physique détaillé ne sont pas
+transférés. Ces limites sont affichées ; l'import n'est pas une validation de
+fabrication. Voir `docs/HISTORY/2026-10-12_largeurs_min_preferred.md`.
+
+Validation : `D:/kicad/bin/python.exe -B -m unittest discover -s tests -q`.
+Le traducteur peut également être exécuté avec ce Python :
+`python tools/fusion_source.py carte.fbrd dossier_neuf`.

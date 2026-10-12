@@ -22,13 +22,13 @@ class BridgeDialog(wx.Dialog):
         self.board = pcbnew.GetBoard()
         name = self.board.GetFileName() if self.board else ''
         layout.Add(wx.StaticText(panel,label='Carte ouverte : '+(name or '(aucune)')),0,wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='BRD Fusion source (vide : lire le PCB actif dans Fusion pour le parcours automatique)'),0,wx.LEFT|wx.TOP,10)
-        self.brd = wx.FilePickerCtrl(panel,message='Choisir le BRD XML Fusion',wildcard='Carte Fusion (*.brd)|*.brd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
+        layout.Add(wx.StaticText(panel,label='Carte Fusion .brd / .fbrd (vide : lire le PCB actif dans Fusion pour le parcours automatique)'),0,wx.LEFT|wx.TOP,10)
+        self.brd = wx.FilePickerCtrl(panel,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
             'Préparer la carte et ouvrir le dialogue KRT',
             'Appliquer la carte ouverte dans Fusion',
-            'Créer un projet KiCad depuis le BRD Fusion',
+            'Créer un projet KiCad depuis le BRD / FBRD Fusion',
             'Importer les règles Fusion dans une copie du projet',
             'Préparer le retour des pistes et vias vers Fusion'],majorDimension=1,style=wx.RA_SPECIFY_COLS)
         layout.Add(self.mode,0,wx.EXPAND|wx.ALL,10)

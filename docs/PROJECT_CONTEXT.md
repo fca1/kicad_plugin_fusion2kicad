@@ -215,3 +215,257 @@ Réalisation : inventaire de chaque règle moderne et des catégories/contenus i
 Validation : 26 tests réussis sous Python KiCad ; cas de recouvrement, ordre XML inversé, priorité égale, valeur invalide, scope inconnu, catégorie désactivée, minimum global abaissé pour une exception. Copie de validation combinant la géométrie de l’ancien export et les 28 règles modernes de l’audit (ne pas présenter cette copie comme un nouvel export complet) : 2 traduites, 1 masquée, 2 désactivées, 23 non traduites. POWER et BIG_POWER : minimum 0,5 mm, préférence 0,7 mm ; la règle BIG_POWER 0,8/2 mm priorité 1 est masquée par priorité 0 sur classes 1,2. KiCad 10.0.7 et lecteur du KRT installé com_github_fca1_kicadkrtgloss/KRT 0.23.0 : 51 × 4 valeurs concordantes. DRC réel sur cette copie confirme Fusion BIG_POWER min width 0.5000 mm ; 185 violations/31 non-connectés, aucune validation fabrication. Aucun routage lancé.
 Preuves locales : script_krt_fusion/.local/modern_rules_audit/resultat (rapport, projet, DRC et vérification de lecture). README explicite le périmètre. L’ancien export sans règles modernes conserve ses résultats historiques. Retour ULP/SCR, couches V2 et connexion Python Fusion non modifiés. Commit préalable puis installation prévus ; rechargement KiCad à effectuer après installation.
 Sources : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-CUSTOM-RULES-CPT.htm ; ECD-DESIGN-RULES.htm ; https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html .
+
+Déploiement terminé : commit ded1a3538442b074a555ed38d4ae2bbff62de9c3, paquet .local/plugin_modern_ded1a35 ; 10 fichiers installés et comparés SHA256. Sauvegarde de l’ancien plugin : .local/backup_plugin_before_ded1a35. Aucun rechargement de la fenêtre KiCad ; Refresh Plugins ou redémarrage requis. Aucune carte modifiée par le déploiement.
+
+
+## 12 octobre 2026 — Refus de conversion : zone GND KiCad
+
+Signalement utilisateur « Arcs/zones KiCad : conversion non prévue ». Diagnostic sans modification : dernier instantané trouvé, Downloads/cube_pcb1/cube_pcb1/fusion_0da66486c67d/sources/carte.kicad_pcb (12/10, 14:16:27), contient 572 segments, 164 vias, zéro arc et une zone cuivre GND sur B.Cu, non keepout. Contour rectangulaire à 4 sommets, un filled_polygon de 19 617 points. BRD associé : aucun polygon. Instantané précédent fusion_2f4823d69305 : zéro arc/zone, 536 segments.
+Cause confirmée : garde explicite tools/kicad_routage_vers_fusion.py:94, également présente dans le plugin installé, qui refuse tout arc OU zone. Refus reproduit en appelant le convertisseur sans --output ; aucune sortie ni application Fusion. Cette garde préexistait au changement des règles modernes. Le dernier essai ne contient que les sources, sans livrable de retour.
+La zone n’est pas un simple graphisme : l’ignorer pourrait supprimer des connexions GND assurées par le cuivre rempli. Origine exacte de la création de la zone non établie. Aucun code/PCB modifié. Extension de la prise en charge des zones à proposer avec conservation des paramètres et validation des connexions ; nécessite l’accord préalable propre au projet, le précédent « go » concernait les règles modernes.
+
+## 12 octobre 2026 — Extension zones autorisée, validation Fusion en attente
+
+Le « go » après le diagnostic du refus autorise cette extension. Code ajouté dans script_krt_fusion : zone cuivre pleine unique, contour droit simple sans trou, connexion directe, îlots supprimés toujours ou jamais. Options complexes refusées explicitement ; arcs de pistes toujours refusés. Polygone électrique POLYGON avec net/couche, largeur, isolation, THERMALS OFF, ORPHANS selon KiCad et RATSNEST. La cible est contrôlée par S.polypours avant toute commande : un polygone existant entraîne un refus, notamment lors d'une seconde application. Aucune suppression arbitraire de polygone cible.
+
+Attention à la sémantique des îlots : KiCad ISLAND_REMOVAL_MODE_ALWAYS=0 et NEVER=1, confirmé par pcbnew installé et la documentation ; la zone réelle utilise 0, donc ORPHANS OFF. Le remplissage sera recalculé selon les règles Fusion ; le cuivre en cache KiCad n'est pas recopié et l'identité géométrique du remplissage n'est pas promise.
+
+31 tests passent sous Python KiCad, dont les refus d'options non prises en charge, intersections, trous, altérations de net/isolation/thermiques/îlots dans le livrable et validation sémantique par pcbnew. Cas réel fusion_0da66486c67d : 88 composants et 288 pads concordants, 572 segments source, 164 vias, 1 zone GND Bottom, 778 lignes après normalisation des jonctions. Relecture des commandes pour Bottom=16 et Bottom=304 réussie. Livrable candidat : output/diagnostic_zone dans le dépôt script_krt_fusion.
+
+Essai Fusion non réalisé : le dialogue Open ne peut être activé par l'outil computer-use (deux échecs). Copie intacte préparée : C:/Users/frant/Documents/ChatGPT/script_krt_fusion/.local/zone_validation/diagnostic_zone.brd. Ouverture manuelle demandée à l'utilisateur pendant la poursuite des tests. Ne pas assimiler les tests hors Fusion à une compilation ULP, à un remplissage ou à un DRC. Extension non installée à ce stade ; plugin installé toujours ded1a35. Aucun PCB original modifié ou sauvegardé. Reste : ouvrir la copie, appliquer le livrable committé, vérifier paramètres du polygone, remplissage, connectivité et DRC, puis installer le paquet issu du commit validé.
+
+Sources : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-CLI-P.htm ; https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-CLI-C.htm ; https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-ULP-POLYPOUR.htm ; https://dev-docs.kicad.org/en/file-formats/sexpr-intro/index.html .
+
+Candidat committé : 639fd76778f2fd8b5e6ecad23c3f68e01515b93a ; paquet assemblé .local/plugin_zones_639fd76, non installé. Le livrable ULP de test est inclus dans ce commit.
+
+12 octobre 2026 — L'utilisateur ne retrouve pas zone_validation. Existence du fichier sous .local vérifiée ; copie identique SHA256 placée dans output/diagnostic_zone/diagnostic_zone.brd, chemin accessible sans .local. Aucun script exécuté ni PCB modifié. Ouverture dans Fusion toujours attendue.
+
+## 12 octobre 2026 — Validation Fusion des zones et vérification du sens inverse
+
+Après ouverture manuelle confirmée de diagnostic_zone.brd, la copie active a été identifiée par MCP. Le candidat 639fd76 échouait à la compilation, ligne 401, sans modification : la boucle ULP exige polyPours (casse confirmée par les exemples Autodesk installés), contrairement à polypours affiché dans la documentation Web. Correction committée 4a5c4cb avant nouvel essai, puis exécution réussie du livrable de ce commit.
+
+Paramètres natifs lus : zone GND Bottom, largeur 0,1 mm, isolation 0,2 mm, thermals=0, orphans=0, rank=1, hatched=0. Les quatre sommets natifs sont exactement (0,2 ; 61,8), (219,8 ; 61,8), (219,8 ; 0,2), (0,2 ; 0,2). Le BRD EAGLE exporté décale ses sommets de 0,05 mm vers l'intérieur ; son import KiCad rétablit les limites natives. Ne pas comparer naïvement centres des bords EAGLE et contour Fusion moderne.
+
+Export de contrôle effectué par API Python native, outil de diagnostic committé b821199. Aucun enregistrement du document Fusion ; original intact. 164/164 vias concordants (nets, positions, diamètres, perçages, étendue 1-16 de cette copie). 572 segments source, 778 après normalisation, 768 après fusion des segments par Fusion ; couverture bidirectionnelle par net/couche/largeur identique, tolérance 0,000002 mm. Attributs des 88 composants et références de contacts inchangés. Protection anti-doublon testée en relançant l'ULP : refus avant modification.
+
+DRC explicitement exécuté dans Fusion, checked=1 : 47 erreurs (7 Drill Clearance, 6 Copper Width, 10 Copper Clearance, 21 Board Outline Clearance, 3 Air Wire), 39 Wire Stub. Aucun chevelu GND. Les trois Air Wire sont CHARGE-, à des raccords Top/Bottom décalés de 0,1 ou 0,1414 mm ; absence de perte géométrique démontrée mais connectivité non entièrement conservée. DRC KiCad de l'instantané source : 183 violations, zéro non-connecté. Ne pas attribuer les trois CHARGE- à la zone GND ni prétendre valider le PCB complet. Une amélioration distincte des jonctions autour des vias reste à diagnostiquer/corriger, non réalisée ici.
+
+À la demande utilisateur, test réel Fusion → KiCad : kicad-cli pcb import --format eagle sur retour_fusion.brd, copie .local/zone_validation/retour_importe.kicad_pcb. Une zone GND B.Cu, contour, isolation 0,2, connexions directes et suppression des îlots conservés. Largeur minimale importée 0,05 mm contre 0,1 dans Fusion ; priorité 6, zone non remplie. Le champ texte layer et le LayerSet de la zone doivent être utilisés : GetLayerName() hérité a retourné F.Cu alors que le fichier contient B.Cu. L'import est donc partiel. Le plugin de règles ne corrige pas les paramètres de zones ; le retour refuse les polygones préexistants dans le BRD/la cible. Aller-retour complet non réalisé ; une extension pour reprise des paramètres et remplacement contrôlé des zones existantes reste à autoriser.
+
+31 tests réussis après la correction de casse. Preuves : output/diagnostic_zone/verification_retour.json, verification_sens_inverse.json, live_*.json, drc_fusion.json, retour_fusion.brd. L'extension actuelle permet la création d'une zone simple sur une cible sans polygone, sans certification de fabrication ni généralisation aux zones multiples, thermiques, trous ou arcs. Installation du paquet issu du commit à terminer ; aucun rechargement KiCad automatique.
+
+Installation effectuée depuis b2ddcb4 (code de correction 4a5c4cb), paquet .local/plugin_zones_b2ddcb4 : 10 fichiers comparés SHA256 avec la destination KiCad. Sauvegarde .local/backup_plugin_before_b2ddcb4 ; manifeste .local/deploiement_zones.json. Rechargement/redémarrage KiCad encore nécessaire. Copie Fusion diagnostic_zone laissée modifiée, non sauvegardée ; carte originale intacte.
+
+## 12 octobre 2026 — Diagnostic du refus sur kicad_puissance
+
+Demande : tester la dernière version du plugin ; capture du message « Certains nets Fusion ne sont pas retrouvés dans KiCad. » en mode import des règles.
+Cause confirmée : Downloads/work_catspower/kicad_puissance/kicad_puissance.kicad_pcb est vide (79 octets, aucune empreinte). Les deux instantanés fusion_ff9de6c2aa42 et fusion_d9a1d4dd7221 contiennent également zéro empreinte et zéro net connecté ; le BRD cube_pcb1_unrouted.brd contient 88 composants et 51 signaux. Lecture indépendante pcbnew confirme zéro empreinte/piste, seul le net nul existe. contact_mapping reproduit exactement le refus : aucun des 51 signaux ne trouve de contacts KiCad. Le mode import des règles attend une géométrie déjà importée, il ne convertit pas le BRD en carte KiCad.
+Les 10 fichiers installés correspondent par SHA256 au manifeste du déploiement b2ddcb4. La version effectivement chargée en mémoire dans KiCad n'a pas été inspectée. Aucun défaut de correspondance sur une carte peuplée n'est démontré par cet essai.
+Suite : importer d'abord la carte EAGLE BRD dans KiCad, enregistrer la carte et son projet associé, puis relancer l'import des règles avec le même BRD. Aucun code ni fichier CAO modifié, aucun déploiement. Le message pourrait être amélioré pour expliquer explicitement le cas d'une carte vide ; changement non réalisé ni autorisé à ce stade.
+
+
+## 12 octobre 2026 — Import direct BRD autorisé
+
+Accord utilisateur « go » pour ajouter le parcours, tester puis installer après commit.
+Nouveau mode « Créer un projet KiCad depuis le BRD Fusion », choisi par défaut
+pour une carte vide. Import EAGLE par kicad-cli 10 séparé, création native du
+projet par SETTINGS_MANAGER indépendant, puis transfert existant des règles.
+Rapport d'import et journal conservés ; erreurs et expiration bloquantes.
+Aucune dépendance à une carte ouverte enregistrée, aucun schéma converti.
+Les deux anciens modes sont conservés. Le refus sur carte vide indique le nouveau mode.
+
+Validation : 34 tests réussis sous Python KiCad, dont import réel sans carte
+ouverte, chemins accentués/espaces, répétition en dossiers distincts, préservation
+source, échec/timeout/CLI absent et régression des deux anciens modes.
+Sur Downloads/work_catspower/cube_pcb1_unrouted.brd : 88 composants et 288 pads
+concordants, quatre trous libres importés en empreintes (92 empreintes au total),
+51 nets et quatre classes. Erreur maximale des positions de pads 2,87e-14 mm.
+BRD inchangé par SHA256. Preuves : .local/import_direct_validation/verification.json
+et .local/import_direct_tests.log. Ni routage ni DRC ni retour Fusion exécuté.
+Le BRD testé contient les largeurs historiques : BIG_POWER 0,8 mm, POWER 0,5 mm ;
+ne pas lui attribuer les règles modernes d'un autre export.
+
+Question unités/origines/axes : coordonnées de fichier en mm indépendantes des
+unités d'affichage et des origines auxiliaires KiCad. Retour : translation globale
+et inversion Y d'import, contrôle des composants/pads ; rotation ou miroir global
+réel non pris en charge. Cible Fusion contrôlée contre le BRD, non déplacée.
+
+Signalement concomitant des pistes trop fines : fenêtre active identifiée
+*kicad_puissance — PCB Editor (routage non sauvegardé). Projet enregistré
+kicad_puissance.kicad_pro : toutes les classes à 0,2 mm. Copie générée
+fusion_b6a7a31d3dd8/resultat/carte_fusion.kicad_pro : BIG_POWER 0,8 mm,
+POWER 0,5 mm, Default/FSIGNAL 0,1524 mm et 51 affectations. L'historique
+.history/kicad_puissance.kicad_pcb contient des segments tous à 0,2 mm.
+Lecture MCP de Fusion actif cube_pcb1 : classes BIG_POWER 0,8 mm, POWER 0,5 mm.
+Cause étayée : routage dans le projet initial, sans les règles de la copie générée.
+Limite : la table des classes en mémoire n'a pas pu être lue dans le dialogue
+Board Setup (contrôle UI du modal refusé par l'outil). Dialogue fermé sans valider.
+Ne pas affirmer un audit exhaustif des paramètres KRT en mémoire.
+Texte de résultat clarifié : ouvrir le nouveau projet et sa carte avant KRT.
+Aucun réglage ou routage utilisateur modifié, aucune correction KRT engagée.
+
+Installation terminée depuis le commit fae99e5f56b95baea35849a297b2d2df4b6a2274.
+Paquet assemblé depuis git archive de ce commit : .local/plugin_import_fae99e5.
+11 fichiers installés et vérifiés SHA256 ; sauvegarde .local/backup_plugin_before_fae99e5,
+manifeste .local/deploiement_import_direct.json. Essai du paquet installé dans un
+processus Python KiCad indépendant réussi sur le BRD utilisateur. L'éditeur ouvert
+n'a pas été rechargé/redémarré et conserve son routage non enregistré ; redémarrage
+après sauvegarde requis pour charger avec certitude tous les modules du plugin.
+Projet déjà prêt pour reprendre avec les règles : Downloads/work_catspower/kicad_puissance/
+fusion_b6a7a31d3dd8/resultat/carte_fusion.kicad_pro. Aucun lancement du routeur.
+
+
+## 12 octobre 2026 — Automatisation installée et recette sur copie
+
+Accord « go » : préparation/routage KiCad et retour Fusion automatisés. Code
+committé abd708f98161a7dd7875f253bc501dca639324f8 avant installation. 16 fichiers
+installés et vérifiés SHA256, compagnon compris. Paquet, sauvegarde du plugin et
+manifeste : script_krt_fusion/.local/automation_abd708f/.
+
+43 tests réussis ; dialogue natif instancié avec cinq modes. Fusion : compagnon
+chargé avec APIDebug.loadScript du gestionnaire natif (le chargement importlib
+par le script temporaire MCP ne permettait pas de recevoir les événements).
+Deux exports successifs identiques ; mauvaise identité de cible refusée. Export
+actif → import KiCad → règles → ouverture dans un nouvel éditeur réussi sur
+51 nets et 4 classes. Les éditeurs utilisateur n'ont été ni fermés ni sauvegardés.
+
+Premier routage depuis l'ancien BRD : 635 segments, 124 vias, zéro non-connecté,
+37 erreurs DRC. Six vias trop petits (.5/.3 contre .6/.4 mm), largeurs de pistes
+conformes. Le contrôle géométrique a ensuite détecté R8 décalé de 1,1866 mm entre
+l'ancien BRD et la cible actuelle. Second routage depuis l'export actuel :
+633 segments, 124 vias, zéro non-connecté, 34 erreurs DRC ; dimensions de vias
+encore non conformes. Cause interne KRT non diagnostiquée, aucun patch KRT ici.
+
+Recette du compagnon seul sur une nouvelle copie locale Fusion non enregistrée
+« Untitled », créée par Electron.importSchAndBrd à partir d'exports SCH/BRD.
+Livrable committé 3ad55dd avant RUN. Test natif volontairement indépendant du
+contrôle DRC bloquant du parcours utilisateur : ULP compilé/exécuté, SCR appliqué,
+marqueur de fin reçu, exports avant/après présents, DRC checked=true, 86 erreurs
+(8 Air Wire, 52 Copper Clearance, 14 Board Outline Clearance, 7 Drill Clearance,
+3 Drill Size, 2 Copper Width). Ce test démontre l'enchaînement, pas la conformité.
+
+Après retour : composants, bibliothèques, classes, plain et contacts identiques
+par comparaison XML, 865 fils et 124 vias. Les fils supplémentaires résultent
+du traitement des raccords du convertisseur. Les 8 Air Wire restent une limite
+à analyser ; aucune correction des raccords ou des dimensions KRT dans cette tâche.
+Le parcours utilisateur normal a été testé sur cette carte et refuse le retour
+avant écriture pour dimensions insuffisantes. Aucun contournement ajouté au plugin.
+
+La carte originale cube_pcb1 a été relue isModified=false, ainsi que son schéma
+et document Electronics. La copie de test est laissée non enregistrée ; ne pas
+la confondre avec l'original. L'activation finale de l'original par MCP a été
+refusée (« command dialog is open ») ; aucune fermeture forcée. Le compagnon
+reste installé ; au prochain lancement il est configuré Run on Startup.
+
+Preuves : script_krt_fusion/output/diagnostic_automatisation/retour/,
+.local/automation_abd708f/native/exports.json, copy_routing/ et guard_validation/.
+Recharger/redémarrer KiCad après sauvegarde des travaux pour charger la nouvelle
+interface dans les éditeurs déjà ouverts. La nouvelle carte a été ouverte par
+un processus indépendant. Ne pas présenter les cartes de recette comme bonnes
+pour fabrication ni le parcours complet comme ayant passé un DRC sans erreur.
+
+## 12 octobre 2026 — Choix du routage par le dialogue KRT
+
+Correction utilisateur : l'étape 1 doit laisser choisir le routage dans la boîte
+KRT. Cause confirmée dans workflow.py : appel direct de py_router/route.py avec
+options fixées, checkbox automatique cochée par défaut ; le dialogue natif est
+court-circuité. KRT dispose de KiCadRoutingToolsPlugin.Run(), qui lit la carte
+courante avec pcbnew.GetBoard() puis affiche dlg.ShowModal(). L'intégration doit
+lancer ce dialogue dans l'éditeur de la copie préparée, avec ses règles, sans
+lancer le routage avant le choix utilisateur. Les contrôles avant retour Fusion
+restent nécessaires. Changement proposé, non implémenté ni déployé à ce stade.
+
+## 12 octobre 2026 — Dialogue KRT installé après accord
+
+Accord utilisateur « go ». Code installé depuis le commit
+9153e8c4b99e90971dbd09062b8e47594c07a4a3 : 15 fichiers du plugin vérifiés SHA256,
+sauvegarde et manifeste sous .local/dialogue_krt_9153e8c/. Compagnon Fusion inchangé.
+L'étape 1 prépare les règles, ouvre la copie dans un nouvel éditeur puis ouvre
+KiCadRoutingToolsPlugin.Run() ; aucun lancement CLI depuis cette étape.
+Le choix des nets, du routage et des paramètres, puis le bouton Route, restent
+à l'utilisateur. L'ancienne case de routage automatique est supprimée.
+La demande d'ouverture est consommée une fois et n'agit que sur le PCB ciblé.
+
+46 tests réussis. Recette depuis le paquet installé : import de l'export Fusion
+conservé .local/automation_abd708f/native/first.brd ; l'ancien chemin Downloads
+cube_pcb1_unrouted.brd n'existe plus au moment de cet essai. Projet de test :
+.local/dialogue_krt_9153e8c/recette/fusion_2fdc60eb1172/resultat/carte_fusion.kicad_pro.
+Dialogue KRT observé avec onglets Route, Advanced options, Differential, Fanout,
+Planes et bouton Route. État initial Ready, 0 nets sélectionnés, progression 0.
+SHA256 du PCB inchangé après ouverture. Aucun clic Route effectué par l'agent.
+Échap n'a pas fermé KRT ; dernier état observé ensuite : 47 nets sélectionnés,
+toujours Ready. Le dialogue est laissé ouvert. Ne pas attribuer ces sélections
+à une automatisation de la passerelle. Les contrôles avant retour restent actifs.
+Les autres éditeurs utilisateur n'ont pas été fermés ni sauvegardés. Recharger
+les plugins ou redémarrer KiCad après sauvegarde pour les éditeurs déjà ouverts.
+
+## 12 octobre 2026 — Cause établie de la perte minimum/préférence
+
+Demande utilisateur : « etablie le pourquoi ». Le job automatisation_96933e1ef45e/request.json contient operation=prepare et un BRD explicite Downloads/work_catspower/cube_pcb1.brd. workflow.py prepare_and_route ne consulte donc pas le compagnon (export_source uniquement sans BRD fourni). Original et copie sources/original.brd ont SHA256 ee5d2461c84c20a19ab9326554fab4fa6bf10ce710fd56b12ac3e99103b32dde.
+
+Preuve courante : MCP Board.name désigne C:/Users/frant/AppData/Local/Temp/Neutron/ElectronFileOutput/32144/brd-716e33f4-c5c4-4470-bb20-ae81c41fbbbe/cube_pcb1.brd. Ce BRD interne contient 28 règles modernes dont Copper Width power (classes 1,2, priorité 0, min 0,5 / préféré 0,7 mm) et Copper width big big_power (classe 1, priorité 1, min 0,8 / préféré 2 mm). Export neuf du même document via le compagnon installé, opération export : identité nia4vSFvQRuOPXphDqdD9Q, nom cube_pcb1, zéro règle moderne ; SHA256 exactement égal au BRD utilisateur. Le compagnon appelle ElectronicsExportManager.createEagleBrdExportOptions ; bindings installés documentent une sortie EAGLE 9.6.2 (en-tête effectif 9.7.0). L'export EAGLE omet donc le sous-arbre moderne avant la traduction KiCad. Ce n'est pas une hypothèse d'ancien fichier : reproduction sur le document courant.
+
+Le plugin retombe ensuite sur les classes historiques : POWER min/opt 0,5/0,5 et BIG_POWER 0,8/0,8. Appel direct en lecture du résolveur modern_widths installé sur le BRD interne : POWER et BIG_POWER effectifs 0,5/0,7 ; Default/FSIGNAL 0,1524/0,1524. BIG_POWER 0,8/2 est masquée par la règle priorité 0 couvrant les deux classes (première correspondance, priorité numérique croissante). Référence Autodesk : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-DESIGN-RULES-PRIORITIES-CPT.htm .
+
+Cause confirmée pour Fusion installé et ces fichiers : export EAGLE dégradant les règles, repli historique de la passerelle qui laisse continuer le flux. Pas une incapacité de KiCad/KRT à représenter min/opt. Proposition documentaire : récupérer séparément les règles modernes courantes, vérifier leur identité/fraîcheur et les associer à la géométrie EAGLE, ou utiliser un export Fusion complet validé ; bloquer/expliciter un transfert incomplet. Ne pas recopier un ancien BRD temporaire sans contrôle. Aucune correction de code autorisée ou réalisée dans cette tâche, aucun déploiement ni routage. Document Fusion toujours isModified=false après export ; les quatre documents ouverts sont non modifiés. Navigation UI seulement, lecture des valeurs établie par XML courant plutôt que par dialogue graphique.
+
+Preuves conservées dans C:/Users/frant/Documents/ChatGPT/autodesk/output/diagnostic_largeurs_20261012/ : source_interne_fusion.brd, export_api_eagle.brd, comparaison.json (hashes, règles et résolution). L'export prouve l'omission ; la raison interne Autodesk (choix de compatibilité ou défaut) n'est pas établie.
+
+## 12 octobre 2026 — Règles modernes présentes dans un FBRD réel
+
+Question : « Et est ce que dans le fbrd, il y a ces regles ? ». Lecture sans extraction ni modification de C:/Users/frant/Downloads/pcb0_prog_bertin (~recovered).fbrd : archive ZIP contenant PCB Document Asset[Active]/electron.BlobParts/ExtFile.9a0de266-b22e-4450-b9dc-6f347d54d5de.brd. XML embarqué : 28 règles modernes ; Minimum Copper Width inclut value et preferredvalue, scopes, priorités. Exemple Copper Width power classes=2 priorité 0 value=0.3mm preferredvalue=0.3mm. Preuve directe que le FBRD conserve ces règles dans ce fichier réel. Ce fichier concerne pcb0_prog_bertin, pas cube_pcb1 ; aucun FBRD cube_pcb1 trouvé dans les emplacements parcourus. Un seul FBRD pourrait fournir géométrie et règles à la passerelle ; import KiCad du BRD interne ou conversion géométrique reste à valider avant de changer le plan. Aucun code ni CAO modifié. Documentation Autodesk des formats : https://help.autodesk.com/view/fusion360/ENU/?guid=TPD-SUPPORTED-FILE-FORMATS .
+
+## 12 octobre 2026 — FBRD cube_pcb1 fourni et vérifié
+
+Fichier utilisateur C:/Users/frant/Downloads/work_catspower/cube_pcb1.fbrd, SHA256 a02e46ea9599397622c3f3e93321682a1bb997e4ef0eebd8753f963a5a7847b5. Archive ZIP lue sans modification : un BRD embarqué PCB Document Asset[Active]/electron.BlobParts/ExtFile.45653e52-879a-467d-83ae-9f464320b7ab.brd, 88 composants, 51 signaux, 29 règles modernes. Bloc designrules/rules identique à celui de la copie source_interne_fusion.brd du diagnostic précédent. Correction du décompte annoncé précédemment pour cube_pcb1 : 29, non 28. Largeurs conservées : POWER classes=1,2 priorité 0 min 0,5/preferred 0,7 ; BIG_POWER classe=1 priorité 1 min 0,8/preferred 2 ; globale priorité 2 6mil/6mil. Résolveur installé exécuté en lecture : effectif POWER et BIG_POWER 0,5/0,7, Default/FSIGNAL 0,1524/0,1524 mm. Le FBRD fourni contient donc bien géométrie et règles, source unique envisageable. Import géométrique KiCad à valider ; aucun changement de code, aucune installation ni modification du circuit.
+
+## 12 octobre 2026 — Essai réel d'import du BRD embarqué FBRD
+
+Demande « verifie » : extraction du seul BRD de cube_pcb1.fbrd dans output/verification_fbrd_20261012/cube_pcb1_interne.brd puis appel du create_from_brd installé, processus Python KiCad indépendant. KiCad CLI 10.0.7 refuse l'import EAGLE avant production de carte : « XML parser failed - The required attribute color is missing at line 47. @ eagle.drawing.layers ». Preuve : output/verification_fbrd_20261012/fusion_42af32c2793a/sources/import.log du dépôt Autodesk. Les layers internes utilisent blackcolor/whitecolor/coloredcolor plutôt que color. Autre incompatibilité de format à prendre en compte, non testée au-delà du premier refus : Bottom=304 et layerSetup=(1*64). Il ne suffit donc pas d'extraire le BRD interne et de le donner tel quel à KiCad. Géométrie/connexions dans KiCad non validées car aucun PCB n'a été créé ; transfert des règles non atteint. Les règles restent lisibles dans le FBRD comme démontré au tour précédent.
+
+Conclusion corrigée : un seul FBRD contient les données, mais une conversion géométrique supplémentaire est nécessaire ; prise en charge directe par le plugin non acquise. Parcours démontré disponible : géométrie exportée EAGLE et règles issues du FBRD/interne, avec contrôles d'identité. Aucun correctif de format improvisé ni modification de code/tests/scripts/configuration. Le fichier FBRD utilisateur reste identique SHA256 a02e46ea9599397622c3f3e93321682a1bb997e4ef0eebd8753f963a5a7847b5 ; éditeurs et routages non touchés. Copies et journal d'échec conservés. Aucun déploiement.
+
+## 12 octobre 2026 — Périmètre proposé pour un traducteur FBRD vers BRD
+
+Utilisateur : « et tu peux faire le translator pour récupérer .brd ? ». Diagnostic complémentaire sans code modifié : comparaison XML du BRD interne fourni et de l'export EAGLE du même PCB. Écarts au-delà de color : couches utilisées 304 contre 16, layerSetup étendu, polygonpour/polygonshape contre polygon, solderPaste contre cream sur SMD, layerstackup/layerdef/material/viadef et règles modernes propres à Fusion. Aucun via dans ces deux cartes ; leur conversion ne pourra pas être déclarée validée sur ce cas seul. 88 composants dans chaque source.
+
+Proposition à approuver avant code : traducteur local FBRD vers BRD EAGLE pour le périmètre démontré de cube_pcb1, extraction contrôlée, traduction des couches/couleurs/empilement et attributs de pads/polygones, conservation des règles modernes pour la passerelle, refus explicite des éléments non pris en charge. Validation par import KiCad réel et comparaison géométrie/connectivité avec l'export EAGLE natif, puis lecture KRT des règles min/opt. Aucun déploiement à ce stade ; périmètre général toutes cartes/toutes couches non promis. Accord explicite sur ces modifications attendu selon AGENTS.md.
+
+## 12 octobre 2026 — Paire actblue fournie comme exemple complémentaire
+
+Fichiers C:/Users/frant/Downloads/work_catspower/actblue_pcb1.fbrd et actblue_pcb1.brd lus sans modification. Inventaire et hashes : autodesk/output/diagnostic_actblue_20261012/inventaire.json. 127 composants, 66 signaux, 985 segments de signaux, 51 vias traversants, 83 composants miroir. 4 couches : layerSetup Fusion (1+2*63+64) contre EAGLE (1+2*15+16) ; cuivre physique représenté Top=1/Route2=2/Route63=303/Bottom=304 contre 1/2/15/16. Étendue vias 1-64 vers 1-16. Contacts par net identiques. Attributs éléments identiques sauf package3d_urn (103) et override_package3d_urn (1), positions/rotations conservées.
+
+Cinq polygonshape couche 39 et un polygonpour couche 2 deviennent six polygon EAGLE. 176 wires courbes au total dans le contenu du board, mais zéro arc dans les pistes de signaux : ne pas revendiquer une couverture des arcs de routage. Les 478 tags pad internes comprennent 189 définitions de pads de packages (identiques en nombre dans EAGLE) et 289 données par instance element/pad absentes de l'export ; ce ne sont pas 289 contacts perdus démontrés.
+
+30 règles modernes dans FBRD, zéro dans EAGLE. Nouveau cas important : Copper Width GND scope signal=GND priorité 0 min/préféré 0,5/0,5 ; power classe1 priorité1 1,5/1,5 ; midpower classe2 priorité2 1/1 ; global 6mil. Exécution du résolveur installé modern_widths en lecture : refus explicite de signal=GND car seuls global/classes supportés. Cette paire élargit donc la couverture nécessaire tant pour le traducteur géométrique que pour la traduction des règles. Aucun code/test/script/configuration modifié, aucun import/routage/déploiement réalisé dans cette tâche. L'envoi est un exemple à analyser, pas un accord explicite sur un nouveau développement.
+
+## 12 octobre 2026 — Paire AU2025 MultiMeasure, nouvel exemple analysé
+
+Sources utilisateur AU2025_MultiMeasure_MainPCB.fbrd/.brd sous Downloads/work_catspower. Inventaire/hashes : autodesk/output/diagnostic_multimeasure_20261012/inventaire.json. 82 composants (59 miroir), 61 nets, deux couches, 788 segments dont 8 arcs de routage, 100 vias traversants (1-64 vers 1-16). Connexions par net identiques ; attributs composants identiques sauf package3d_urn pour 71. Après correspondance couche 304->16, tous les attributs des pistes/arcs par net concordent. Vias : mêmes positions, nets, dimensions ; différences d'attributs limitées à extent et solderMask=auto (Fusion) remplacé par alwaysstop=yes (EAGLE), sur les 100 vias.
+
+Polygones : 14 polygonshape et 2 polygonpour dans le XML interne ne signifient pas 16 objets de premier niveau. Onze polygonshape de packages deviennent 11 polygon EAGLE ; les autres polygonshape sont imbriqués. Deux zones signaux GND Top et +3.3V Bottom deviennent 2 polygon de 62 vertex chacune. Données de remplissage internes : 58 et 93 polygonholesegments (151 total) sous polygonfilldetails ; ce sont des contours de vides de remplissage, pas 151 découpes utilisateur démontrées. Le logo ADSK comporte notamment des contours EAGLE de plusieurs milliers de vertex (jusqu'à 9505), cas complexe utile.
+
+29 règles modernes internes contre zéro en EAGLE. Résolveur de largeur installé accepte ce fichier : USB 0,8/0,8 mm, power 0,254/0,254 mm, default 0,1524/0,1524 mm. Nouveaux cas pour le traducteur : arcs réels de pistes, masque des vias, remplissages à vides et formes graphiques complexes. Toujours aucun via borgne/enterré dans les exemples analysés. Aucun code ou configuration modifié, aucun import KiCad ni routage lancé pour cet exemple. Fichiers source lus seulement.
+
+## 12 octobre 2026 — Dernière paire Tubescreamer et synthèse du corpus
+
+Sources : Downloads/work_catspower/Tubescreamer D Electronics Design.fbrd et Tubescreamer_D_Electronics_Design.brd, lues sans modification. Inventaire/hashes dans autodesk/output/diagnostic_tubescreamer_20261012/inventaire.json. 62 composants (42 miroir), 39 nets, 314 segments sans arc de routage, 13 vias traversants, deux couches. Cas nouveau majeur : BRD interne FBRD déjà numéroté 1/16, layerSetup=(1*16), vias 1-16 ; ne pas supposer tous les FBRD en couches étendues 1/304 ou vias 1-64. Les polygones restent au format moderne : deux polygonpour GND Bottom et +9V Top ; données de remplissage avec 142 polygonholesegments. 27 règles modernes contre zéro dans EAGLE. Résolveur existant accepte Power min/opt 0,3048 et default 0,2032 mm. Contacts par net et attributs de pistes identiques ; éléments identiques sauf package3d_urn pour 62.
+
+Corpus disponible : cube_pcb1 (2 couches, min différent du préféré et priorité recouvrante), actblue (4 couches, 51 vias, règle signal=GND actuellement refusée), MultiMeasure (2 couches, 100 vias, 8 arcs routage, graphismes complexes et masque vias), Tubescreamer (2 couches, 13 vias, numérotation historique avec XML moderne). Ce corpus étaye un périmètre initial 2/4 couches, vias traversants et variantes observées ; ne prouve pas la couverture des vias borgnes/enterrés, flex-rigide ou autres structures non observées. Aucun traducteur implémenté, import KiCad/routage/déploiement non réalisés dans cette analyse. Accord de développement toujours non reçu.
+
+## 12 octobre 2026 — Traducteur BRD/FBRD séparé, développement autorisé
+
+Accord utilisateur : « separe bien le module traducteur du reste du code. On accepte les .brd et les .fbrd qui selon le fichier permettra de renseigner ou non les regles modernes. go ».
+
+Implémentation : `tools/fusion_source.py`, empaqueté dans `core`, distinct du service, de l'importeur KiCad et du transfert de règles. Extraction en mémoire du seul BRD embarqué ; conservation source/raw XML, hashes et rapport_source.json. BRD EAGLE inchangé ; FBRD normalisé. Empilements démontrés 2/4 couches, numérotation historique/étendue, vias traversants, polygones et attributs masque/pâte. Refus des empilements, surcharges et objets non couverts. Aucun routage ni écriture dans Fusion effectués pour cette validation.
+
+Règles : conservation du XML moderne ; traduction des largeurs globales, par classe et par signal exact, priorité croissante première correspondance, min DRC distinct du preferred/opt. Absence de règles modernes explicitement signalée ; pas de reconstruction depuis les largeurs historiques. Les autres catégories modernes restent inventoriées non traduites. L'export automatique du compagnon reste un export EAGLE et ne récupère pas les règles absentes.
+
+Diagnostics supplémentaires établis : KiCad ajoute 0 aux références alphabétiques G/L/O/I du Tubescreamer ; restauration uniquement après preuve du nom et de la position. MultiMeasure a trois déclarations de nets sans aucun contact ni cuivre ; elles sont signalées et omises du PCB, contrairement aux nets sans contacts contenant du cuivre, toujours refusés. Les polygones Fusion expriment leur bord extérieur : décalage intérieur d'une demi-largeur pour EAGLE. Le masque off doit devenir stop=no.
+
+Validation : 54 tests réussis sous Python KiCad 10.0.7. Import réel des quatre FBRD et des quatre BRD correspondants, sources intactes. Lecture KRT réelle des min/opt sur 51+66+58+39=214 nets : concordante. Comparaison des objets KiCad après retrait des UUID : segments/arcs/vias et pads identiques aux imports EAGLE de référence. Zones identiques sauf arrondi 1 nm sur MultiMeasure. Corpus et projets privés sous `.local/fbrd_integration_v3` et `v4`, non versionnés.
+
+Limites prouvées : quatre pads Tubescreamer ont solderMaskOffset=0,05 mm, perdu également par l'export EAGLE ; perte explicitement signalée. La conversion du logo ADSK MultiMeasure n'est pas strictement équivalente (borne de certains contours différente jusqu'à 0,13033 mm, aire jusqu'à 0,08844 mm²) ; avertissement sur les graphismes complexes. Le contrôle des zones concerne les contours, pas les remplissages recalculés. L'empilement physique détaillé, les couleurs modernes et caches ne sont pas transférés. Ce corpus ne valide pas les vias borgnes/enterrés, le flex-rigide, tous les scopes modernes ni une carte prête à fabriquer.
+
+Installation prévue après commit depuis son archive Git ; le complément Fusion n'est pas modifié.

@@ -1,6 +1,9 @@
 """Import EAGLE isolé : ne jamais remplacer la carte ouverte dans l'éditeur."""
 from pathlib import Path
 import json
+import re
+
+from .core.kicad_routage_vers_fusion import parse, nodes, field
 import shutil
 import subprocess
 import sys
@@ -47,6 +50,33 @@ def import_board(pcbnew, brd, inputs):
     report = json.loads(report_path.read_text(encoding='utf-8-sig'))
     if report.get('errors'):
         raise ValueError(f'L’importeur signale des erreurs. Consulter {report_path}')
+
+    # EAGLE accepte "G", KiCad l'annote "G0". Rétablir le nom source seulement
+    # si l'origine et la position prouvent cette transformation particulière.
+    elements = {e.get('name'):e for e in root.findall('./elements/element')}
+    content = snapshot.read_text(encoding='utf-8')
+    parsed = parse(content)
+    footprints = {next((p[2] for p in nodes(fp, 'property') if p[1] == 'Reference'), ''):fp
+                  for fp in nodes(parsed, 'footprint')}
+    renames = []
+    for name, element in elements.items():
+        if name in footprints:
+            continue
+        candidate = footprints.get(name+'0') if name+'0' not in elements else None
+        if candidate is None:
+            raise ValueError('Référence source non retrouvée après import : '+name)
+        pos = field(candidate, 'at')
+        if abs(float(pos[0])-float(element.get('x')))>1e-5 or abs(float(pos[1])+float(element.get('y')))>1e-5:
+            raise ValueError('Position incohérente pour la référence réannotée : '+name)
+        renames.append({'imported':name+'0', 'source':name})
+        pattern = r'(\(property\s+"Reference"\s+)' + re.escape(json.dumps(name+'0', ensure_ascii=False))
+        content, count = re.subn(pattern, lambda m:m[1]+json.dumps(name,ensure_ascii=False), content)
+        if count != 1:
+            raise ValueError('Référence réannotée ambiguë : '+name)
+    if renames:
+        snapshot.write_text(content, encoding='utf-8')
+        report['reference_restorations'] = renames
+        report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 
     # Un gestionnaire indépendant fournit les valeurs natives de KiCad sans
     # hériter du projet actuellement ouvert ni changer le projet actif.

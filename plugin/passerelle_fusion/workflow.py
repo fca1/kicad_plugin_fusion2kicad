@@ -47,7 +47,10 @@ def find_krt():
 
 def expected_dimensions(report):
     classes = {row['class']:row['after'] for row in report['classes']}
-    return {row['pattern']:classes[row['netclass']] for row in report['assignments']}
+    result = {row['pattern']:dict(classes[row['netclass']]) for row in report['assignments']}
+    for name, values in report.get('net_widths', {}).items():
+        result[name]['track_width'] = values['preferred']
+    return result
 
 
 def verify_krt_project(pcb, report, krt):
@@ -56,9 +59,23 @@ def verify_krt_project(pcb, report, krt):
         from list_nets import read_design_rules, resolve_net_class
         rules = read_design_rules(str(pcb))
         expected = expected_dimensions(report)
+        resolved = None
+        if report.get('net_widths'):
+            from design_rules import DesignRules
+            from kicad_parser import parse_kicad_pcb
+            data = parse_kicad_pcb(str(pcb))
+            resolved = DesignRules.from_project(data, str(pcb))
+            net_ids = {n.name:nid for nid,n in data.nets.items()}
         errors = []
         for name, dimensions in expected.items():
             actual = rules['classes'].get(resolve_net_class(name, rules), {})
+            actual = dict(actual)
+            if resolved is not None and name in report['net_widths']:
+                nid = net_ids[name]
+                actual['track_width'] = resolved.draw_size('track_width', nid)
+                constraint = resolved.resolve('track_width', resolved.item_for_net(nid,'track'))
+                if constraint.min is None or abs(constraint.min-report['net_widths'][name]['minimum'])>1e-6:
+                    errors.append(f'{name}: minimum de largeur incohérent dans KRT')
             for key, value in dimensions.items():
                 if not isinstance(actual.get(key), (int, float)) or abs(actual[key]-value)>1e-6:
                     errors.append(f'{name}: {key} attendu {value}, lu par KRT {actual.get(key)}')
@@ -83,6 +100,8 @@ def audit_dimensions(pcb, report):
             counts['vias' if kind=='via' else 'segments'] += 1
             for key, rule in keys:
                 value = float(field(obj, key)[0]); required = expected[name][rule]
+                if rule == 'track_width' and name in report.get('net_widths', {}):
+                    required = report['net_widths'][name]['minimum']
                 if value+1e-6 < required:
                     errors.append({'net':name, 'objet':kind, 'dimension':rule,
                                    'mesuree_mm':value, 'requise_mm':required})
@@ -117,7 +136,8 @@ def prepare_for_krt(pcbnew, job, brd=''):
     result['open_krt'] = True
     result['message'] = ('Carte et règles préparées. Le dialogue KRT va s’ouvrir dans le nouvel éditeur.\n'
                          'Choisir le routage et ses paramètres, puis le démarrer dans KRT.\n'
-                         'Aucun routage n’a été lancé par la passerelle.\nProjet : '+result['target'])
+                         'Aucun routage n’a été lancé par la passerelle.\nProjet : '+result['target']
+                         +'\n\n'+result['message'])
     return result
 
 
@@ -128,7 +148,9 @@ def prepare_and_route(pcbnew, job, brd='', route=False):
     project, message = create_from_brd(pcbnew, brd, job)
     board = project.with_suffix('.kicad_pcb')
     report = json.loads((project.parent/'rapport_regles.json').read_text(encoding='utf-8'))
-    metadata = {'brd':str(brd.resolve()), 'source_fusion':source}
+    metadata = {'brd':str((project.parent.parent/'sources/original.brd').resolve()),
+                'source_input':str(brd.resolve()), 'source_fusion':source}
+    brd = Path(metadata['brd'])
     write_json(project.with_suffix('.fusion.json'), metadata)
     if not route:
         return dict(ok=True, target=str(project), message=message, open_board=True)
