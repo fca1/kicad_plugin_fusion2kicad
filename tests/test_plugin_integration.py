@@ -56,7 +56,7 @@ class PluginIntegrationTests(unittest.TestCase):
                         self.assertFalse(report['options']['confirm_apply'])
                         ulp=(target/report['ulp_filename']).read_text(encoding='ascii')
                         self.assertNotIn('exit("SCRIPT',ulp)
-                        self.assertEqual(service.script_command(target),"SCRIPT '"+(target/'carte_fusion_pistes_vias.scr').as_posix()+"';")
+                        self.assertEqual(service.script_command(target),"SCRIPT '"+str((target/'carte_fusion_pistes_vias.scr').resolve())+"';")
                         self.assertIn("l''essai",service.script_command(target/"l'essai"))
                         verification=json.loads((target/'verification_script.json').read_text())
                         self.assertEqual([c['bottom_layer_simulated'] for c in verification['checks']],[16,304])

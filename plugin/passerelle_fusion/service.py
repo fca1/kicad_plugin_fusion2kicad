@@ -13,7 +13,8 @@ from .core.verifier_script_routage import check
 
 def script_command(folder):
     """Le SCR sera créé par l'ULP dans Fusion, au même emplacement."""
-    path = (Path(folder)/'carte_fusion_pistes_vias.scr').resolve().as_posix()
+    # Path choisit WindowsPath ou PosixPath selon l'OS du plugin.
+    path = str((Path(folder)/'carte_fusion_pistes_vias.scr').resolve())
     return "SCRIPT '" + path.replace("'", "''") + "';"
 
 

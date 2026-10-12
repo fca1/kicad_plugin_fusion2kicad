@@ -164,3 +164,13 @@ Références consultées : https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/f
 
 
 Déploiement : commit 162ca4284614014326e27192b3960c3c2c9305c5, paquet output/plugin_couches_v2_162ca42. Dix fichiers installés et comparés par SHA256. Nouveau livrable préparé depuis le dernier instantané connu dans Downloads/cube_pcb1/cube_pcb1_output/fusion_76a347603098/resultat_couches_v2. Le RUN de validation a été saisi dans Fusion, mais son exécution a été interrompue par une interaction utilisateur et la minimisation de la fenêtre. Aucun SCR de ce nouveau dossier constaté ; compilation ULP finale et application complète restent non vérifiées. Ne pas confondre les essais de syntaxe sans coordonnées réussis avec une validation géométrique réelle. Rechargement KiCad requis pour l’IHM mise à jour.
+
+
+## 12 octobre 2026 — Vérification du champ SCRIPT dans l’IHM
+
+Champ vide signalé : lecture de l’interface confirme le mode import des règles sélectionné. Sélection du retour vers Fusion puis Préparer effectués dans le dialogue : succès, 536 segments source et 117 vias, commande SCRIPT affichée et bouton de copie actif, avant exécution ULP. Résultat : C:/Users/frant/Downloads/cube_pcb1/cube_pcb1/fusion_1672126354c2/resultat. Aucun changement de code, aucune application dans Fusion. L’utilisateur confirme ensuite une erreur de manipulation.
+
+
+## 12 octobre 2026 — Chemin SCRIPT natif
+
+Demande explicite : séparateurs Windows et Linux adaptés à l’OS. Cause du format établi : script_command utilisait resolve().as_posix(), imposant / sous Windows. Remplacement par str(resolve()), qui utilise automatiquement WindowsPath ou PosixPath. Cela corrige le format ; aucun message de refus Fusion ne permet de conclure que les slashs étaient la cause d’un échec. Test d’intégration réel KiCad réussi sous Windows, y compris commande native et chemins avec apostrophe. Pas d’essai sous Linux. Déploiement après commit.
