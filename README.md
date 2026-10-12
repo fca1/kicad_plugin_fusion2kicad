@@ -250,4 +250,7 @@ cube_pcb1_unrouted.brd : 635 segments, 124 vias, zéro non-connecté. Toutes les
 largeurs de pistes passent ; six vias KRT sont trop petits pour leur classe.
 37 erreurs DRC subsistent. Le résultat est destiné au diagnostic, son retour
 automatique est refusé. Ceci ne constitue pas une validation de fabrication.
-L'application native du nouveau compagnon reste à tester sur une copie dédiée.
+La recette native du compagnon a réussi sur une copie dédiée (ULP, SCRIPT,
+exports avant/après, DRC terminé). Elle relève 86 erreurs, dont 8 Air Wire :
+ce résultat valide l’enchaînement, pas la conformité. Le parcours utilisateur
+refuse cette carte avant écriture. Voir docs/HISTORY/2026-10-12_automatisation.md.

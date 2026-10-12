@@ -1,0 +1,19 @@
+{
+  "elements_identiques": true,
+  "libraries_identiques": true,
+  "classes_identiques": true,
+  "plain_identiques": true,
+  "contacts_identiques": true,
+  "pistes_apres": 865,
+  "vias_apres": 124,
+  "drc_checked": true,
+  "drc_categories": {
+    "Copper Width - Net Class: 2 POWER": 1,
+    "Copper Width - Net Class: 1 BIG_POWER": 1,
+    "Air Wire": 8,
+    "Board Outline Clearance": 14,
+    "Drill Clearance": 7,
+    "Drill Size - Net Class: 1 BIG_POWER": 3,
+    "Copper Clearance": 52
+  }
+}

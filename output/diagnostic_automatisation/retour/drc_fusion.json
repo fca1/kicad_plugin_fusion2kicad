@@ -1,0 +1,528 @@
+{
+  "ok": true,
+  "applied": true,
+  "identity": "7e8d855d-d136-4794-a7b7-66cf2713652b",
+  "name": "Untitled",
+  "backup": "C:\\Users\\frant\\Documents\\ChatGPT\\script_krt_fusion\\output\\diagnostic_automatisation\\retour\\fusion_avant.brd",
+  "after": "C:\\Users\\frant\\Documents\\ChatGPT\\script_krt_fusion\\output\\diagnostic_automatisation\\retour\\fusion_apres.brd",
+  "drc_checked": true,
+  "errors": [
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 2 POWER",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 3,
+      "description": "Copper Width - Net Class: 1 BIG_POWER",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 4,
+      "description": "Board Outline Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 2,
+      "description": "Drill Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 1,
+      "description": "Drill Size - Net Class: 1 BIG_POWER",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 1,
+      "description": "Drill Size - Net Class: 1 BIG_POWER",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 1,
+      "description": "Drill Size - Net Class: 1 BIG_POWER",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 21,
+      "description": "Air Wire",
+      "state": 0,
+      "type": 4
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    },
+    {
+      "code": 5,
+      "description": "Copper Clearance",
+      "state": 0,
+      "type": 2
+    }
+  ],
+  "saved": false
+}
