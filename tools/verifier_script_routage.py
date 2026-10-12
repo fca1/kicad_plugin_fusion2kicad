@@ -9,7 +9,10 @@ import json
 from pathlib import Path
 import re
 
-from kicad_routage_vers_fusion import parse, nodes, field, net
+try:
+    from .kicad_routage_vers_fusion import parse, nodes, field, net
+except ImportError:
+    from kicad_routage_vers_fusion import parse, nodes, field, net
 
 
 def check(folder):
@@ -28,6 +31,16 @@ def check(folder):
         return n, l, round(float(width),6), tuple(sorted((tuple(round(float(x),6) for x in start), tuple(round(float(x),6) for x in end))))
 
     expected_wires = collections.Counter(wire_key(net(s), field(s,'layer')[0], field(s,'width')[0], field(s,'start'), field(s,'end')) for s in nodes(source,'segment'))
+    layers = {v:k for k,v in report['layer_mapping'].items()}
+    original_report = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['segments'])
+    assert original_report == expected_wires, 'Source et rapport différents'
+    if 'fusion_segments' in report:
+        import math
+        for link in report['junctions']:
+            a = link['anchor']
+            assert link['net'] == a['net'] and link['layer'] in a['layers']
+            assert all(math.dist(p,a['at'])+link['width']/2 <= a['radius']+0.000002 for p in (link['start'],link['end'])), 'Liaison hors cuivre'
+        expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
     results = []
     for bottom in (16, 64, 304):

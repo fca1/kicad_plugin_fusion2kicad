@@ -71,7 +71,7 @@ def sig(w):
             tuple(sorted(tuple(round(v, 6) for v in w[k]) for k in ('start', 'end'))))
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('kicad', type=Path)
     ap.add_argument('original', type=Path)
@@ -80,7 +80,7 @@ def main():
     ap.add_argument('--prepare-only', action='store_true', help="L'ULP génère le SCR sans l'exécuter")
     ap.add_argument('--strict-via-options', action='store_true', help='Refuser les options de fabrication de vias non transférables')
     ap.add_argument('--no-preserve-via-mask', action='store_true', help='Ne pas conserver les ouvertures forcées du masque original')
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', args.name):
         ap.error('Nom invalide : 1 à 64 lettres/chiffres, tirets ou underscores.')
     if __debug__ is False:
@@ -90,7 +90,12 @@ def main():
     b = document.find('./drawing/board')
     assert b is not None
     assert not nodes(k, 'arc') and not nodes(k, 'zone'), 'Arcs/zones KiCad : conversion non prévue'
-    from regles_fusion_kicad import copper_mapping
+    try:
+        from .regles_fusion_kicad import copper_mapping
+        from .jonctions_fusion import normalize
+    except ImportError:
+        from regles_fusion_kicad import copper_mapping
+        from jonctions_fusion import normalize
     layer_map = copper_mapping(b, k)
     layer_names = {int(l.get('number')): l.get('name') for l in document.findall('./drawing/layers/layer')}
     assert all(n in layer_names for n in layer_map.values()), 'Couche de l’empilement absente de la table BRD'
@@ -129,6 +134,7 @@ def main():
     assert sorted(holes_kicad) == holes_original, 'Trous mécaniques modifiés'
 
     errors, pad_report, net_map, reverse_net_map = [], [], {}, {}
+    anchors = []
     for ref, e in elements.items():
         fp = footprints[ref]
         at = list(map(float, field(fp, 'at')))
@@ -163,6 +169,23 @@ def main():
             if err > 0.000002:
                 errors.append(f'{ref}.{number}: erreur {err:.9f} mm, net {en!r} -> {kn!r}')
             pad_report.append({'component': ref, 'pad': number, 'net': en, 'xy_fusion': eagle_xy, 'error_mm': err})
+            # Disque inscrit commun aux deux pastilles : limite conservatrice,
+            # indépendante de leur rotation. Les diamètres automatiques et les
+            # formes personnalisées sont exclus faute de preuve géométrique.
+            size = list(map(float, field(kp, 'size')))
+            radius = 0.
+            if kp[3] in ('circle', 'rect', 'roundrect', 'oval'):
+                if ep.tag == 'smd':
+                    radius = min(float(ep.get('dx')), float(ep.get('dy')), *size)/2
+                elif ep.get('shape', 'round') in ('round', 'square', 'octagon'):
+                    diameter = float(ep.get('diameter', '0'))
+                    radius = min(diameter, *size)/2
+                    if ep.get('shape') == 'octagon': radius *= math.cos(math.pi/8)
+            if radius and en:
+                layers = list(layer_map.values()) if ep.tag == 'pad' else [
+                    list(layer_map.values())[-1] if ('M' in rot) != (ep.get('layer') == '16') else 1]
+                anchors.append(dict(net=en, at=eagle_xy, radius=radius, layers=layers,
+                                    source=f'{ref}.{number}'))
     assert not errors, '\n'.join(errors)
     wires = []
     for s in nodes(k, 'segment'):
@@ -182,6 +205,9 @@ def main():
         item['filling'] = field(v, 'filling', ['no'])[0]
         assert item['diameter'] > item['drill'] > 0
         vias.append(item)
+    anchors.extend(dict(net=v['net'], at=v['at'], radius=v['diameter']/2,
+                        layers=list(layer_map.values()), source='via') for v in vias)
+    fusion_wires, junctions = normalize(wires, anchors)
     old_wires = []
     for name, s in signals.items():
         for w in s.findall('wire'):
@@ -208,6 +234,7 @@ def main():
               'via_sizes_mm': sorted(set((v['diameter'],v['drill']) for v in vias)),
               'via_fabrication_flags_not_transferred': [v for v in vias if v['capping'] != 'no' or v['filling'] != 'no'],
               'pads': pad_report, 'segments': wires, 'vias': vias,
+              'fusion_segments': fusion_wires, 'junctions': junctions,
               'layer_mapping':layer_map, 'source_layer_names':layer_names,
               'fusion_layer_mapping_verified':False}
     report['ulp_filename'] = args.name + '_pistes_vias.ulp'
@@ -216,7 +243,7 @@ def main():
                          'preserve_via_mask': not args.no_preserve_via_mask}
     if args.strict_via_options and report['via_fabrication_flags_not_transferred']:
         raise ValueError('Options de vias non transférables : capping/filling. Choisir le mode avec avertissement ou corriger la source KiCad.')
-    print(json.dumps({a:v for a,v in report.items() if a not in ('pads','segments','vias')}, ensure_ascii=False, indent=2))
+    print(json.dumps({a:v for a,v in report.items() if a not in ('pads','segments','vias','fusion_segments','junctions')}, ensure_ascii=False, indent=2))
     if args.output:
         # L'import remplace le routage des nets concernés, pour éviter doublons et
         # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
@@ -233,7 +260,7 @@ def main():
             # Fusion du numéro XML. Leur existence est vérifiée par l'ULP.
             command = 'LAYER @TOP@;' if klayer == 'F.Cu' else 'LAYER @BOTTOM@;' if klayer == 'B.Cu' else 'LAYER '+quoted(layer_names[layer])+';'
             lines.append(command)
-            for w in wires:
+            for w in fusion_wires:
                 if w['layer'] == layer:
                     lines.append(f"LINE {quoted(w['net'])} {fmt(w['width'])} {point(w['start'])} {point(w['end'])};")
         for v in vias:
