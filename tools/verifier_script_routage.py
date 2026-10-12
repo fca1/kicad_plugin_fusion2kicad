@@ -53,7 +53,12 @@ def check(folder):
                 assert a['net']==b['net'] and link['layer'] in b['layers']
                 assert math.dist(a['at'],b['at'])/2+link['width']/2 <= min(a['radius'],b['radius'])+0.000002, 'Liaison hors des deux disques'
             else:
-                assert all(math.dist(p,a['at'])+link['width']/2 <= a['radius']+0.000002 for p in (link['start'],link['end'])), 'Liaison hors cuivre'
+                # Rectangle de la liaison et cap côté centre dans le disque ;
+                # cap à l'arrivée déjà contenu dans la piste source.
+                w = link['endpoint_wire']
+                assert w in report['segments'] and (w['net'],w['layer'])==(link['net'],link['layer'])
+                assert link['width'] <= w['width']
+                assert math.hypot(math.dist(link['start'],link['end']),link['width']/2) <= a['radius']+0.000002, 'Liaison hors cuivre'
         expected_wires = collections.Counter(wire_key(inverse.get(w['net'],w['net']), layers[w['layer']], w['width'], coords(*w['start']),coords(*w['end'])) for w in report['fusion_segments'])
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
     results = []
