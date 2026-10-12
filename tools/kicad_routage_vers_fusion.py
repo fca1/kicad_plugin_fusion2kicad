@@ -217,6 +217,9 @@ def main(argv=None):
         vias.append(item)
     anchors.extend(dict(net=v['net'], at=v['at'], radius=v['diameter']/2,
                         layers=list(layer_map.values()), source='via') for v in vias)
+    class_widths = {c.get('number'):float(c.get('width','0')) for c in b.findall('./classes/class')}
+    for anchor in anchors:
+        anchor['min_width'] = max(mm(design_rules['msWidth']),class_widths[signals[anchor['net']].get('class','0')])
     fusion_wires, junctions = normalize(wires, anchors)
     old_wires = []
     for name, s in signals.items():

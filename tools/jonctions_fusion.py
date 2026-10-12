@@ -34,14 +34,23 @@ def normalize(wires, anchors):
                 cuts[i].add(center)
                 continue
             # La largeur est conservée : pas de petit fil sous le minimum DRC.
-            if distance + w['width']/2 > a['radius'] - EPS:
-                continue
+            width = w['width']
+            container = None
+            if distance + width/2 > a['radius'] - EPS:
+                # Le centre du via peut être à l'intérieur d'une grosse piste.
+                # Une liaison respectant la classe tient alors dans la capsule
+                # de cette piste, même si elle ne tient pas dans le petit via.
+                width = a.get('min_width', w['width'])
+                if distance + width/2 > w['width']/2 - EPS: continue
+                container = w
             key = (a['net'], w['layer'], center, q)
             cuts[i].add(q)
             if key not in seen:
                 seen.add(key)
-                links.append(dict(net=w['net'], layer=w['layer'], width=w['width'],
-                                  start=list(center), end=list(q), anchor=a))
+                link = dict(net=w['net'], layer=w['layer'], width=width,
+                            start=list(center), end=list(q), anchor=a)
+                if container: link['container_wire'] = container
+                links.append(link)
     # Deux pastilles/vias de même net peuvent se recouvrir sans centres liés.
     # Chaque demi-capsule doit tenir dans son disque ; c'est plus restrictif
     # qu'une simple intersection visuelle, donc aucun saut dans l'air possible.
@@ -88,5 +97,5 @@ def normalize(wires, anchors):
         for a, b in zip(ordered, ordered[1:]):
             if math.dist(a, b) > EPS:
                 result.append(dict(w, start=list(a), end=list(b)))
-    result.extend({k:v for k,v in link.items() if k not in ('anchor','second_anchor')} for link in links)
+    result.extend({k:v for k,v in link.items() if k not in ('anchor','second_anchor','container_wire')} for link in links)
     return result, links

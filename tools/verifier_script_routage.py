@@ -39,7 +39,16 @@ def check(folder):
         for link in report['junctions']:
             a = link['anchor']
             assert link['net'] == a['net'] and link['layer'] in a['layers']
-            if 'second_anchor' in link:
+            if 'container_wire' in link:
+                try:
+                    from .jonctions_fusion import projection
+                except ImportError:
+                    from jonctions_fusion import projection
+                w = link['container_wire']
+                assert w in report['segments']
+                assert (w['net'],w['layer'])==(link['net'],link['layer'])
+                assert all(math.dist(p,projection(p,w['start'],w['end']))+link['width']/2 <= w['width']/2+0.000002 for p in (link['start'],link['end'])), 'Liaison hors piste'
+            elif 'second_anchor' in link:
                 b = link['second_anchor']
                 assert a['net']==b['net'] and link['layer'] in b['layers']
                 assert math.dist(a['at'],b['at'])/2+link['width']/2 <= min(a['radius'],b['radius'])+0.000002, 'Liaison hors des deux disques'
