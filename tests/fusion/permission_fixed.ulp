@@ -1,0 +1,14 @@
+// Banc sans commande PCB : fin du lanceur genere, selection remplacee par une trace.
+string launcherPath=filesetext(argv[0], ".scr");
+string scriptPath=filesetext(argv[0], ".body.scr");
+output(scriptPath, "wt") { printf("# Corps neutre du diagnostic\n"); }
+if (argc>1 && argv[1]=="--apply") {
+  output(filesetext(argv[0], ".ok.txt"), "at") { printf("apply reached\n"); }
+  exit("SCRIPT '" + scriptPath + "';");
+}
+output(launcherPath, "wt") {
+    printf("RUN '%s' --apply;\n", argv[0]);
+}
+if (fileerror()) { dlgMessageBox("Erreur lanceur."); exit(1); }
+scriptPath=launcherPath;
+exit("SCRIPT '" + scriptPath + "';");

@@ -456,13 +456,16 @@ def main(argv=None):
                 ulp.append('  printf("%s", '+q(line+'\n')+');')
         ulp.extend(['}', 'if (fileerror()) { dlgMessageBox("Erreur lors de la creation du script."); exit(1); }'])
         if replacements:
+            # Le lanceur peut être le SCR actif : Fusion refuse alors sa réécriture.
+            # Sortir du passage --apply avant toute ouverture du lanceur en écriture,
+            # après les contrôles et la génération du corps à appliquer.
             ulp.extend([
-                'output(launcherPath, "wt") {',
-                '''    printf("RUN '%s' --apply;\\n", argv[0]);''', '}',
-                'if (fileerror()) { dlgMessageBox("Erreur lanceur."); exit(1); }',
                 'if (argc>1 && argv[1]=="--apply") {',
                 '  board(B) { clrgroup(B); B.signals(S) { S.polyPours(P) { P.wires(W) setgroup(W); } } }',
                 '''  exit("SCRIPT '" + scriptPath + "';");''', '}',
+                'output(launcherPath, "wt") {',
+                '''    printf("RUN '%s' --apply;\\n", argv[0]);''', '}',
+                'if (fileerror()) { dlgMessageBox("Erreur lanceur."); exit(1); }',
                 'scriptPath=launcherPath;'])
         if args.confirm_apply and not inner_layers:
             # Le clic KiCad prépare seulement le livrable ; la décision d'appliquer

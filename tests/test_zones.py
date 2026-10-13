@@ -45,12 +45,21 @@ class ZoneTests(unittest.TestCase):
             for x,y in [(0,0),(10,0),(10,10),(0,10)]:
                 ET.SubElement(polygon,'vertex',x=str(x),y=str(y))
             brd=root/'source.brd';tree.write(brd)
-            for flags in ([], ['--prepare-only', '--quiet-prepare']):
-                out=root/('quiet' if flags else 'normal')
+            for flags in ([], ['--prepare-only', '--quiet-prepare'], ['--confirm-apply']):
+                out=root/('confirm' if '--confirm-apply' in flags else 'quiet' if flags else 'normal')
                 main([str(pcb),str(brd),'--output',str(out)]+flags)
                 check(out)
                 report=json.loads((out/'rapport_conversion.json').read_text())
                 ulp=out/report['ulp_filename']; code=ulp.read_text()
+                # Le SCR actif relance --apply : ce passage doit sortir avant
+                # sa réécriture, tout en conservant contrôle et génération du corps.
+                apply_pos = code.index('if (argc>1 && argv[1]=="--apply") {')
+                launch_write = code.index('output(launcherPath, "wt") {')
+                self.assertLess(code.index('if (issue!="")'), apply_pos)
+                self.assertLess(code.index('output(scriptPath, "wt")'), apply_pos)
+                self.assertLess(apply_pos, launch_write)
+                self.assertIn('exit("SCRIPT \'" + scriptPath + "\';");',
+                              code[apply_pos:launch_write])
                 for old,new in [('DELETE (>0 0);',''),('clrgroup(B);',''),
                                 ('polygonCount!=1','polygonCount!=2'),('RUN \'%s\' --apply','RUN \'%s\'')]:
                     ulp.write_text(code.replace(old,new))
