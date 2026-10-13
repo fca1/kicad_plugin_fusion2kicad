@@ -1,3 +1,11 @@
+VALIDATION FUSION EFFECTUÉE SUR COPIE — 13 octobre 2026
+
+Le contrôle --validate a compilé sans écart (fichier validation vide). Le RUN --apply du livrable committé 27798d6 a été exécuté uniquement dans fusion_reprise, copie locale non sauvegardée. DRC avant et après explicitement relancé, checked=true. Air Wire : 7 -> 0. Copper Clearance : 15 -> 15 ; Board Outline Clearance actives : 11 -> 11. Avertissements Wire Stub : 33 -> 39, à distinguer des erreurs et restant à examiner ; aucune conformité globale de fabrication annoncée. Les 15 erreurs approuvées restent présentes. Le PCB original et le plugin installé ne sont pas modifiés. Export persistant de la copie : fusion_apres_validation.brd.
+
+Vérification : 781 segments commandés, 759 après regroupement Fusion ; unions par net/couche/largeur concordantes à 7,11e-15 mm. 116 vias identiques, éléments/bibliothèques/règles/classes/objets plain inchangés. Les deux raccords autorisés sont portés par carte_jonctions.kicad_pcb ; le plugin installé n’intègre pas encore le nouveau générateur.
+
+--- Notice historique de préparation ---
+
 CORRECTION DES SEPT JONCTIONS — ESSAI SUR COPIE UNIQUEMENT
 
 Deux raccords explicitement autorisés par le go du 13 octobre 2026 ont été ajoutés à carte_jonctions.kicad_pcb :

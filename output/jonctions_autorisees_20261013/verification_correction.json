@@ -20,6 +20,7 @@
   "vias": 116,
   "zones": 1,
   "unresolved_junctions": 0,
-  "fusion_compiled": false,
-  "fusion_drc": false
+  "fusion_compiled": true,
+  "fusion_drc": true,
+  "validation_reference": "drc_avant_apres.json et verification_fusion.json"
 }

@@ -1,0 +1,10 @@
+{
+  "generated_segments": 781,
+  "actual_segments": 759,
+  "groups": 80,
+  "hausdorff_mm": 7.105427357601002e-15,
+  "vias_unchanged": true,
+  "air_wires_before": 7,
+  "air_wires_after": 0,
+  "drc_checked": true
+}
