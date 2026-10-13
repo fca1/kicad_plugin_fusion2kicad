@@ -6,9 +6,13 @@ import subprocess
 import uuid
 import pcbnew
 import wx
-from .service import run, run_command, create_from_brd
+from .service import run, run_command
 from .workflow import open_board
 from .import_board import find_cli
+
+
+PREPARE_KRT = 0
+PREPARE_RETURN = 1
 
 
 class BridgeDialog(wx.Dialog):
@@ -27,16 +31,13 @@ class BridgeDialog(wx.Dialog):
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
             'Préparer la carte et ouvrir le dialogue KRT',
-            'Appliquer la carte ouverte dans Fusion',
-            'Créer un projet KiCad depuis le BRD / FBRD Fusion',
-            'Importer les règles Fusion dans une copie du projet',
             'Préparer le retour des pistes et vias vers Fusion'],majorDimension=1,style=wx.RA_SPECIFY_COLS)
         layout.Add(self.mode,0,wx.EXPAND|wx.ALL,10)
         layout.Add(wx.StaticText(panel,label='Dans KRT, choisir le routage et ses paramètres, puis le démarrer.'),0,wx.LEFT|wx.BOTTOM,10)
         layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT,10)
         self.folder = wx.DirPickerCtrl(panel,path=str(Path(name).parent if name else Path.home()),style=wx.DIRP_USE_TEXTCTRL)
         layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
-        hint=wx.StaticText(panel,label='Le résultat s’ouvre automatiquement dans un nouvel éditeur avec ses règles.\nLe retour automatique exige des dimensions conformes et un DRC KiCad sans erreur.\nFusion : add-in PasserelleKiCad actif, PCB cible au premier plan. Sauvegarde locale avant application.')
+        hint=wx.StaticText(panel,label='Préparation KRT : la carte s’ouvre avec ses règles dans un nouvel éditeur.\nSans fichier source, activer PasserelleKiCad et ouvrir le PCB dans Fusion.\nRetour : sélectionner le BRD/FBRD source, puis copier la commande RUN dans le PCB cible.\nContrôler le remplissage et le DRC après application dans Fusion.')
         layout.Add(hint,0,wx.ALL,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
@@ -78,14 +79,7 @@ class BridgeDialog(wx.Dialog):
     def start_worker(self):
         job=Path(self.folder.GetPath()).resolve()/('automatisation_'+uuid.uuid4().hex[:12])
         job.mkdir(parents=True)
-        operation='prepare' if self.mode.GetSelection()==0 else 'apply'
-        config=dict(operation=operation,brd=self.brd.GetPath())
-        if operation=='apply':
-            if not self.board or not any(self.board.GetFootprints()):
-                raise ValueError('Ouvrir la carte KiCad routée avant de l’appliquer.')
-            snapshot=job/'instantane.kicad_pcb'
-            pcbnew.PCB_IO_MGR.Save(pcbnew.PCB_IO_MGR.KICAD_SEXP,str(snapshot),self.board)
-            config['snapshot']=str(snapshot)
+        config=dict(operation='prepare',brd=self.brd.GetPath())
         config_path=job/'request.json'
         config_path.write_text(json.dumps(config,ensure_ascii=False),encoding='utf-8')
         python=find_cli(pcbnew).with_name('python.exe')
@@ -121,19 +115,17 @@ class BridgeDialog(wx.Dialog):
         self.go.Disable();self.open.Disable();self.target=None
         self.command.Clear();self.copy.Disable()
         try:
-            if self.mode.GetSelection()<2:
+            if self.mode.GetSelection()==PREPARE_KRT:
                 self.start_worker()
                 return
+            if self.mode.GetSelection()!=PREPARE_RETURN:
+                raise ValueError('Opération inconnue.')
+            # Ce parcours prépare seulement le livrable ; l’utilisateur lance
+            # explicitement la commande RUN dans Fusion après sa préparation.
             with wx.BusyCursor():
-                if self.mode.GetSelection()==2:
-                    self.target,message=create_from_brd(pcbnew,self.brd.GetPath(),self.folder.GetPath())
-                else:
-                    self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),self.mode.GetSelection()==3)
+                self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),False)
             self.result.SetValue(message+'\n\n'+str(self.target));self.open.Enable()
-            if self.mode.GetSelection()==4:
-                self.command.SetValue(run_command(self.target));self.copy.Enable()
-            else:
-                self.open_result()
+            self.command.SetValue(run_command(self.target));self.copy.Enable()
         except Exception as error:
             self.result.SetValue(str(error))
             # Le diagnostic technique reste disponible dans la console KiCad.
@@ -160,7 +152,7 @@ class PasserelleFusion(pcbnew.ActionPlugin):
     def defaults(self):
         self.name='Passerelle Fusion ↔ KiCad'
         self.category='Échange de cartes'
-        self.description='Import BRD Fusion, règles et retour du routage'
+        self.description='Préparation KRT et retour du routage vers Fusion'
         self.show_toolbar_button=True
         self.icon_file_name=str(Path(__file__).with_name('icon.png'))
 

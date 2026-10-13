@@ -29,7 +29,7 @@ def run(pcbnew, board, brd, destination, rules):
     if not pcbnew.GetBuildVersion().startswith('10.'):
         raise ValueError('Cette version du plugin nécessite KiCad 10.')
     if not any(board.GetFootprints()):
-        raise ValueError('La carte KiCad ouverte est vide. Choisir « Créer un projet KiCad depuis le BRD Fusion ».')
+        raise ValueError('La carte KiCad ouverte est vide. Choisir « Préparer la carte et ouvrir le dialogue KRT ».')
     source = Path(board.GetFileName()).resolve()
     # Un dossier neuf conserve les instantanés audités sans écraser un projet.
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])

@@ -1,5 +1,6 @@
 """Contrôle réel du paquet avec le Python fourni par KiCad 10."""
 import hashlib
+import contextlib
 import importlib
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 import subprocess
 
 from tools.build_plugin import build
@@ -22,6 +23,43 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(pcbnew, 'Exécuter avec le Python KiCad pour tester le plugin')
 class PluginIntegrationTests(unittest.TestCase):
+    def test_dialog_routes_two_choices_and_clears_failed_return(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.service(Path(tmp))
+            action = importlib.import_module('passerelle_fusion.action')
+            dialog = MagicMock()
+            dialog.process = None
+            dialog.brd.GetPath.return_value = 'source.fbrd'
+            dialog.folder.GetPath.return_value = tmp
+            target = Path(tmp)/'resultat'
+            with patch.object(action.wx, 'BusyCursor', side_effect=contextlib.nullcontext), \
+                 patch.object(action, 'run', return_value=(target, 'Retour prêt')) as prepare_return:
+                dialog.mode.GetSelection.return_value = 0
+                action.BridgeDialog.prepare(dialog, None)
+                dialog.start_worker.assert_called_once()
+                prepare_return.assert_not_called()
+
+                dialog.reset_mock()
+                dialog.mode.GetSelection.return_value = 1
+                action.BridgeDialog.prepare(dialog, None)
+                dialog.start_worker.assert_not_called()
+                prepare_return.assert_called_once_with(action.pcbnew, dialog.board, 'source.fbrd', tmp, False)
+                dialog.command.SetValue.assert_called_once_with(action.run_command(target))
+                dialog.copy.Enable.assert_called_once()
+
+                # Une nouvelle tentative ratée ne doit laisser ni ancienne
+                # commande copiable, ni résultat ouvrable.
+                dialog.reset_mock()
+                prepare_return.side_effect = ValueError('Source invalide')
+                with patch.object(action, 'print', create=True):
+                    action.BridgeDialog.prepare(dialog, None)
+                self.assertIsNone(dialog.target)
+                dialog.command.Clear.assert_called_once()
+                dialog.copy.Disable.assert_called_once()
+                dialog.copy.Enable.assert_not_called()
+                dialog.open.Enable.assert_not_called()
+                dialog.result.SetValue.assert_called_once_with('Source invalide')
+
     def service(self, folder):
         # Les imports différés ne doivent pas pointer vers le paquet temporaire
         # d'un test précédent, supprimé à sa sortie.
@@ -84,7 +122,7 @@ class PluginIntegrationTests(unittest.TestCase):
             folder = Path(tmp)
             service = self.service(folder)
             board = pcbnew.BOARD(); board.SetFileName(str(folder/'empty.kicad_pcb'))
-            with self.assertRaisesRegex(ValueError, 'Créer un projet KiCad depuis le BRD'):
+            with self.assertRaisesRegex(ValueError, 'Préparer la carte et ouvrir le dialogue KRT'):
                 service.run(pcbnew, board, ROOT/'inputs/cube_pcb1/original.brd', folder/'jobs', True)
             self.assertFalse((folder/'jobs').exists())
 

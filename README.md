@@ -11,26 +11,25 @@ de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
 Le plugin autonome **Passerelle Fusion ↔ KiCad** est installé dans KiCad 10.
 Accès : bouton aux **deux flèches bleue et orange dans la barre supérieure**,
 ou **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
-Le mode de création importe directement un BRD Fusion, même si la carte ouverte
-est vide. Les modes de transfert des règles et de retour utilisent la carte
-ouverte, y compris ses modifications non enregistrées.
+La préparation KRT importe une carte Fusion, même si la carte KiCad ouverte
+est vide. Le retour capture la carte KiCad ouverte, y compris ses
+modifications non enregistrées.
 
-1. Dans la passerelle, sélectionner **Créer un projet KiCad depuis le BRD Fusion**.
-2. Choisir le BRD et le dossier des résultats, puis **Préparer**. L'importeur
-   EAGLE de KiCad 10 crée la carte ; le plugin crée le projet et applique les
-   règles prises en charge. Aucun schéma n'est importé.
-3. Cliquer **Ouvrir le résultat**, puis ouvrir la carte `carte_fusion.kicad_pcb`
-   depuis ce nouveau projet avant de lancer KRT. Les règles concernent cette
-   copie : rester sur l'ancien projet laisserait ses anciennes largeurs actives.
-4. Après routage, lancer la passerelle sur cette carte et sélectionner **Préparer
-   le retour**, puis **Préparer**. Cliquer **Copier la commande RUN** et coller
-   cette unique commande dans le PCB cible ouvert dans Fusion. L’ULP vérifie la
-   carte, génère le script et applique immédiatement les pistes et vias.
-   Contrôler ensuite le DRC. L’application 4/6 couches reste non prise en charge ;
-   la préparation seule reste disponible par le générateur CLI.
+Deux opérations sont disponibles :
 
-Pour une carte déjà importée et modifiée, utiliser **Importer les règles Fusion
-dans une copie du projet**. Ce mode nécessite le `.kicad_pro` associé.
+1. **Préparer la carte et ouvrir le dialogue KRT** : sélectionner un BRD/FBRD,
+   ou laisser le champ vide pour lire le PCB actif via le compagnon Fusion.
+   Le projet importé s’ouvre avec ses règles dans un nouvel éditeur KiCad,
+   puis le dialogue KRT permet de choisir le routage et ses paramètres.
+2. **Préparer le retour des pistes et vias vers Fusion** : depuis la carte
+   KiCad routée, sélectionner le BRD/FBRD source et préparer le livrable.
+   Copier la commande RUN dans le PCB cible ouvert dans Fusion. L’ULP vérifie
+   la cible puis applique le routage ; contrôler le remplissage et le DRC.
+
+Les anciens choix séparés d’application automatique, de création de projet
+et de transfert des règles ont été retirés de l’interface. L’import et les
+règles nécessaires à la préparation KRT restent intégrés à ce parcours.
+
 L'import direct utilise `kicad-cli` de KiCad 10 installé avec l'éditeur, dans un
 processus séparé. Le rapport de l'importeur est conservé dans `rapport_import.json`
 et son journal dans `sources/import.log`. Les erreurs bloquent la préparation ;
@@ -39,9 +38,8 @@ Référence : [import PCB KiCad 10](https://docs.kicad.org/10.0/en/cli/cli.html)
 
 Chaque opération crée un dossier neuf `fusion_<identifiant>` avec sources,
 résultats et rapport. Le projet initial n'est pas enregistré ou écrasé.
-Le transfert des règles produit une copie du projet : ouvrir cette copie pour
-que KRT utilise les nouvelles valeurs. Fermer les réglages de carte après les
-avoir validés avant de lancer la passerelle.
+La préparation KRT ouvre la copie du projet portant les règles importées.
+Fermer les réglages de carte après les avoir validés avant de lancer la passerelle.
 
 Paquet : `output/plugin_kicad/passerelle_fusion.zip`. Installation manuelle :
 extraire le dossier `passerelle_fusion` dans le répertoire des plugins de KiCad
