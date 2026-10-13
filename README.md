@@ -9,7 +9,7 @@ de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
 ## Plugin KiCad — interface principale
 
 Le plugin autonome **Passerelle Fusion ↔ KiCad** est installé dans KiCad 10.
-Accès : bouton aux **deux flèches bleue et orange dans la barre supérieure**,
+Accès : bouton **F orange / Ki bleu dans la barre supérieure**,
 ou **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
 La préparation KRT importe une carte Fusion, même si la carte KiCad ouverte
 est vide. Le retour capture la carte KiCad ouverte, y compris ses
