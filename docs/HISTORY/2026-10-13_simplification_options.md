@@ -1,0 +1,14 @@
+
+## 13 octobre 2026 — Simplification demandée des opérations du plugin
+
+Utilisateur : « ces 3 options ne me servent à rien, la premiere et la derniere ligne sont les seules vraiment utiles ». Capture des trois options intermédiaires. Lecture de plugin/passerelle_fusion/action.py confirme cinq choix. Proposition : conserver uniquement « Préparer la carte et ouvrir le dialogue KRT » et « Préparer le retour des pistes et vias vers Fusion » ; retirer les trois choix intermédiaires de l’IHM et ajuster les branchements par index ainsi que l’aide devenue obsolète. Les fonctions internes nécessaires aux deux parcours restent disponibles. Aucun code changé ; accord explicite sur ce périmètre et son déploiement demandé conformément à AGENTS.md.
+
+## 13 octobre 2026 — Deux opérations conservées, nettoyage et revue réalisés
+
+Demande initiale : retirer les trois options intermédiaires. Après description, utilisateur : « nettoyer en meme temps le code, faire une revue », retenu comme autorisation du changement, du nettoyage associé et de la revue. Commit déployé 562559c25ca2eb3c4a35c1e1bbf9309a90b05cb6.
+
+IHM limitée à « Préparer la carte et ouvrir le dialogue KRT » et « Préparer le retour des pistes et vias vers Fusion ». Constantes nommées pour les deux choix ; branchements des anciens indices retirés, import create_from_brd inutile dans action.py supprimé, capture pour application automatique retirée de start_worker. Aide, description, README et message carte vide adaptés. Les fonctions internes d’import/règles nécessaires à KRT sont conservées ; pas de suppression générale des API moteur historiques.
+
+Revue ciblée effectuée sans sous-agent : ancien branchement GetSelection()<2 aurait envoyé le nouveau choix retour vers l’application automatique ; corrigé lors de la simplification. Vérification des deux destinations, activation copie RUN, maintien de la capture de l’état non enregistré et remise à zéro commande/résultat lors d’une nouvelle tentative échouée. 59 tests réussis sous Python KiCad, dont le nouveau test de sélection/échec. Dialogue wx du paquet final instancié sur carte vide fictive sans affichage ni intervention dans les éditeurs utilisateur : exactement deux choix, boutons initiaux conformes. Diff du commit sans erreur de whitespace. Revue limitée au périmètre modifié, pas un audit exhaustif des moteurs de routage.
+
+Installation depuis archive Git 562559c, 17 fichiers source/ressources comparés SHA-256. Paquet, sauvegarde précédente et manifeste : script_krt_fusion/.local/deploy_options_562559c/. Caches Python créés par l’inspection du paquet exclus du livrable final. Aucun document KiCad/Fusion utilisateur modifié ni enregistré. Pour charger la nouvelle interface dans un éditeur déjà ouvert : sauvegarder son travail puis redémarrer cet éditeur KiCad. Le compagnon Fusion et les livrables de routage restent inchangés.
