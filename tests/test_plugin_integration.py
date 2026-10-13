@@ -12,6 +12,7 @@ from unittest.mock import patch, MagicMock
 import subprocess
 
 from tools.build_plugin import build
+from tests.junction_fixture import connected_fixture
 
 try:
     import pcbnew
@@ -131,7 +132,7 @@ class PluginIntegrationTests(unittest.TestCase):
             root = Path(tmp)
             service = self.service(root)
             pcb = root/'source.kicad_pcb'; pro = root/'source.kicad_pro'
-            shutil.copy2(ROOT/'inputs/cube_pcb1/route.kicad_pcb',pcb)
+            pcb.write_text(connected_fixture((ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8')),encoding='utf-8')
             shutil.copy2(ROOT/'inputs/cube_pcb1/source.kicad_pro',pro)
             before = {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in (pcb,pro)}
             manager = pcbnew.GetSettingsManager()

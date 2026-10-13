@@ -162,10 +162,12 @@ def main(argv=None):
     try:
         from .regles_fusion_kicad import copper_mapping, mm
         from .jonctions_fusion import normalize
+        from .cuivre_jonctions import ulp_pad_guard
         from .polygon_replacement import inventory, guard
     except ImportError:
         from regles_fusion_kicad import copper_mapping, mm
         from jonctions_fusion import normalize
+        from cuivre_jonctions import ulp_pad_guard
         from polygon_replacement import inventory, guard
     layer_map = copper_mapping(b, k)
     layer_names = {int(l.get('number')): l.get('name') for l in document.findall('./drawing/layers/layer')}
@@ -265,8 +267,39 @@ def main(argv=None):
             if radius and en:
                 layers = list(layer_map.values()) if ep.tag == 'pad' else [
                     list(layer_map.values())[-1] if ('M' in rot) != (ep.get('layer') == '16') else 1]
+                # Formes cuivre réelles, orientées dans le repère Fusion.
+                # Leur intersection sert à prouver que les raccords n'ajoutent
+                # de cuivre ni à la source KiCad ni à la géométrie cible.
+                angle_k = float(field(kp, 'at')[2]) if len(field(kp, 'at')) > 2 else 0.
+                source_shape = dict(kind='rect', size=size, at=eagle_xy,
+                                    angle=angle_k)
+                if kp[3] == 'circle':
+                    source_shape = dict(kind='circle', diameter=min(size), at=eagle_xy)
+                elif kp[3] == 'oval':
+                    source_shape['radius'] = min(size)/2
+                elif kp[3] == 'roundrect':
+                    source_shape['radius'] = min(size)*float(field(kp,'roundrect_rratio',['0'])[0])
+                copper = {}
+                for layer in layers:
+                    if ep.tag == 'pad':
+                        side = 'Top' if layer == 1 else 'Bottom' if layer == list(layer_map.values())[-1] else 'Inner'
+                        drill = float(ep.get('drill'))
+                        effective = max(float(ep.get('diameter','0')), drill+2*min(
+                            mm(design_rules['rlMaxPad'+side]), max(mm(design_rules['rlMinPad'+side]),
+                            drill*float(design_rules['rvPad'+side]))))
+                        kind = ep.get('shape','round')
+                        target_shape = dict(kind='circle' if kind=='round' else 'rect' if kind=='square' else 'octagon',
+                                            diameter=effective, size=[effective,effective], at=eagle_xy)
+                    else:
+                        target_shape = dict(kind='rect',size=[float(ep.get('dx')),float(ep.get('dy'))],
+                                            radius=min(float(ep.get('dx')),float(ep.get('dy')))*float(ep.get('roundness','0'))/200,
+                                            at=eagle_xy)
+                    pad_angle = float(ep.get('rot','R0').replace('R',''))
+                    target_shape['angle'] = math.degrees(er) + (-pad_angle if 'M' in rot else pad_angle)
+                    copper[str(layer)] = [source_shape,target_shape]
                 anchors.append(dict(net=en, at=eagle_xy, radius=radius, layers=layers,
-                                    source=f'{ref}.{number}'))
+                                    copper=copper, source=f'{ref}.{number}'))
+                pad_report[-1]['junction_copper'] = copper
     assert not errors, '\n'.join(errors)
     zones = copper_zones(k, layer_map, net_map, transform)
     wires = []
@@ -292,7 +325,8 @@ def main(argv=None):
     class_widths = {c.get('number'):float(c.get('width','0')) for c in b.findall('./classes/class')}
     for anchor in anchors:
         anchor['min_width'] = max(mm(design_rules['msWidth']),class_widths[signals[anchor['net']].get('class','0')])
-    fusion_wires, junctions = normalize(wires, anchors)
+    unresolved = []
+    fusion_wires, junctions = normalize(wires, anchors, unresolved)
     old_wires = []
     for name, s in signals.items():
         for w in s.findall('wire'):
@@ -322,6 +356,7 @@ def main(argv=None):
               'zones_kicad': len(zones),
               'zone_fill_recomputed_by_fusion': bool(zones),
               'fusion_segments': fusion_wires, 'junctions': junctions,
+              'unresolved_junctions': unresolved,
               'layer_mapping':layer_map, 'source_layer_names':layer_names,
               'fusion_layer_mapping_verified':False}
     report['ulp_filename'] = args.name + '_pistes_vias.ulp'
@@ -329,6 +364,13 @@ def main(argv=None):
                          'confirm_apply': args.confirm_apply and not bool(inner_layers),
                          'strict_via_options': args.strict_via_options,
                          'preserve_via_mask': not args.no_preserve_via_mask}
+    if unresolved:
+        if args.output:
+            args.output.mkdir(parents=True, exist_ok=True)
+            (args.output/'diagnostic_jonctions.json').write_text(
+                json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        raise ValueError(f'{len(unresolved)} contact(s) cuivre sans jonction explicite sûre ; '
+                         'aucun ULP généré. Voir diagnostic_jonctions.json.')
     if args.strict_via_options and report['via_fabrication_flags_not_transferred']:
         raise ValueError('Options de vias non transférables : capping/filling. Choisir le mode avec avertissement ou corriger la source KiCad.')
     print(json.dumps({a:v for a,v in report.items() if a not in ('pads','segments','vias','fusion_segments','junctions')}, ensure_ascii=False, indent=2))
@@ -423,6 +465,7 @@ def main(argv=None):
             '      pc++;',
             '      if (match<0) issue="Pad inattendu : " + key;',
             '      else if (C.signal!=padnets[match] || abs(u2mm(C.x)-px[match])>0.00001 || abs(u2mm(C.y)-py[match])>0.00001) issue="Pad ou net different : " + key;',
+            *ulp_pad_guard(pad_report, layer_names),
             '    }',
             '  }',
             '}',

@@ -1,0 +1,484 @@
+{
+  "resolved": [
+    {
+      "net": "PWM_FAN-",
+      "layer": 16,
+      "width": 0.1524,
+      "start": [
+        115.65,
+        32.465
+      ],
+      "end": [
+        115.0,
+        32.5
+      ],
+      "anchor": {
+        "net": "PWM_FAN-",
+        "at": [
+          115.65,
+          32.465
+        ],
+        "radius": 0.635,
+        "layers": [
+          1,
+          16
+        ],
+        "copper": {
+          "1": [
+            {
+              "kind": "circle",
+              "diameter": 1.4,
+              "at": [
+                115.65,
+                32.465
+              ]
+            },
+            {
+              "kind": "circle",
+              "diameter": 1.5,
+              "size": [
+                1.5,
+                1.5
+              ],
+              "at": [
+                115.65,
+                32.465
+              ],
+              "angle": 0.0
+            }
+          ],
+          "16": [
+            {
+              "kind": "circle",
+              "diameter": 1.4,
+              "at": [
+                115.65,
+                32.465
+              ]
+            },
+            {
+              "kind": "circle",
+              "diameter": 1.5,
+              "size": [
+                1.5,
+                1.5
+              ],
+              "at": [
+                115.65,
+                32.465
+              ],
+              "angle": 0.0
+            }
+          ]
+        },
+        "source": "TPJ302.4.1",
+        "min_width": 0.1524
+      },
+      "endpoint_wire": {
+        "net": "PWM_FAN-",
+        "layer": 16,
+        "width": 0.1524,
+        "start": [
+          115.0,
+          32.5
+        ],
+        "end": [
+          114.2,
+          33.3
+        ]
+      },
+      "geometry_proof": true
+    },
+    {
+      "net": "MEAS_CAN1",
+      "layer": 1,
+      "width": 0.1524,
+      "start": [
+        37.03,
+        45.86
+      ],
+      "end": [
+        37.5,
+        45.4
+      ],
+      "anchor": {
+        "net": "MEAS_CAN1",
+        "at": [
+          37.03,
+          45.86
+        ],
+        "radius": 0.635,
+        "layers": [
+          1,
+          16
+        ],
+        "copper": {
+          "1": [
+            {
+              "kind": "circle",
+              "diameter": 1.4,
+              "at": [
+                37.03,
+                45.86
+              ]
+            },
+            {
+              "kind": "circle",
+              "diameter": 1.5,
+              "size": [
+                1.5,
+                1.5
+              ],
+              "at": [
+                37.03,
+                45.86
+              ],
+              "angle": 0.0
+            }
+          ],
+          "16": [
+            {
+              "kind": "circle",
+              "diameter": 1.4,
+              "at": [
+                37.03,
+                45.86
+              ]
+            },
+            {
+              "kind": "circle",
+              "diameter": 1.5,
+              "size": [
+                1.5,
+                1.5
+              ],
+              "at": [
+                37.03,
+                45.86
+              ],
+              "angle": 0.0
+            }
+          ]
+        },
+        "source": "TP403.1",
+        "min_width": 0.1524
+      },
+      "endpoint_wire": {
+        "net": "MEAS_CAN1",
+        "layer": 1,
+        "width": 0.1524,
+        "start": [
+          37.5,
+          45.4
+        ],
+        "end": [
+          39.7,
+          47.6
+        ]
+      },
+      "geometry_proof": true
+    },
+    {
+      "net": "MEAS_GND_FILT",
+      "layer": 1,
+      "width": 0.1524,
+      "start": [
+        37.7,
+        33.9
+      ],
+      "end": [
+        38.1,
+        33.3705
+      ],
+      "anchor": {
+        "net": "MEAS_GND_FILT",
+        "at": [
+          37.7,
+          33.9
+        ],
+        "radius": 0.3,
+        "layers": [
+          1,
+          16
+        ],
+        "source": "via",
+        "min_width": 0.1524
+      },
+      "second_anchor": {
+        "net": "MEAS_GND_FILT",
+        "at": [
+          38.1,
+          33.3705
+        ],
+        "radius": 0.5156,
+        "layers": [
+          1
+        ],
+        "copper": {
+          "1": [
+            {
+              "kind": "rect",
+              "size": [
+                1.0312,
+                1.4202
+              ],
+              "at": [
+                38.1,
+                33.3705
+              ],
+              "angle": 90.0
+            },
+            {
+              "kind": "rect",
+              "size": [
+                1.0312,
+                1.4202
+              ],
+              "radius": 0.0,
+              "at": [
+                38.1,
+                33.3705
+              ],
+              "angle": 90.0
+            }
+          ]
+        },
+        "source": "R2.1",
+        "min_width": 0.1524
+      },
+      "geometry_proof": true
+    },
+    {
+      "net": "N$20",
+      "layer": 1,
+      "width": 0.1524,
+      "start": [
+        102.87,
+        25.4
+      ],
+      "end": [
+        103.5,
+        24.8
+      ],
+      "anchor": {
+        "net": "N$20",
+        "at": [
+          102.87,
+          25.4
+        ],
+        "radius": 0.8625,
+        "layers": [
+          1,
+          16
+        ],
+        "copper": {
+          "1": [
+            {
+              "kind": "rect",
+              "size": [
+                1.725,
+                1.725
+              ],
+              "at": [
+                102.87,
+                25.4
+              ],
+              "angle": 270.0
+            },
+            {
+              "kind": "rect",
+              "diameter": 1.725,
+              "size": [
+                1.725,
+                1.725
+              ],
+              "at": [
+                102.87,
+                25.4
+              ],
+              "angle": 270.0
+            }
+          ],
+          "16": [
+            {
+              "kind": "rect",
+              "size": [
+                1.725,
+                1.725
+              ],
+              "at": [
+                102.87,
+                25.4
+              ],
+              "angle": 270.0
+            },
+            {
+              "kind": "rect",
+              "diameter": 1.725,
+              "size": [
+                1.725,
+                1.725
+              ],
+              "at": [
+                102.87,
+                25.4
+              ],
+              "angle": 270.0
+            }
+          ]
+        },
+        "source": "J3.1",
+        "min_width": 0.1524
+      },
+      "endpoint_wire": {
+        "net": "N$20",
+        "layer": 1,
+        "width": 0.1524,
+        "start": [
+          103.5,
+          24.8
+        ],
+        "end": [
+          115.6,
+          24.8
+        ]
+      },
+      "geometry_proof": true
+    },
+    {
+      "net": "MEAS_GND_FILT",
+      "layer": 16,
+      "width": 0.1524,
+      "start": [
+        132.2,
+        39.9
+      ],
+      "end": [
+        132.200707,
+        39.599293
+      ],
+      "anchor": {
+        "net": "MEAS_GND_FILT",
+        "at": [
+          132.2,
+          39.9
+        ],
+        "radius": 0.3,
+        "layers": [
+          1,
+          16
+        ],
+        "source": "via",
+        "min_width": 0.1524
+      },
+      "endpoint_wire": {
+        "net": "MEAS_GND_FILT",
+        "layer": 16,
+        "width": 0.1524,
+        "start": [
+          132.2,
+          39.6
+        ],
+        "end": [
+          133.5,
+          38.3
+        ]
+      },
+      "geometry_proof": true
+    }
+  ],
+  "unresolved": [
+    {
+      "net": "+24V",
+      "layer": 1,
+      "anchor": {
+        "net": "+24V",
+        "at": [
+          46.99,
+          60.172599999999996
+        ],
+        "radius": 0.2286,
+        "layers": [
+          1
+        ],
+        "copper": {
+          "1": [
+            {
+              "kind": "rect",
+              "size": [
+                0.4572,
+                0.6096
+              ],
+              "at": [
+                46.99,
+                60.172599999999996
+              ],
+              "angle": 90.0
+            },
+            {
+              "kind": "rect",
+              "size": [
+                0.4572,
+                0.6096
+              ],
+              "radius": 0.0,
+              "at": [
+                46.99,
+                60.172599999999996
+              ],
+              "angle": 90.0
+            }
+          ]
+        },
+        "source": "C1.2",
+        "min_width": 0.6
+      },
+      "wire": {
+        "net": "+24V",
+        "layer": 1,
+        "width": 0.6,
+        "start": [
+          47.0,
+          60.2
+        ],
+        "end": [
+          42.1,
+          60.2
+        ]
+      },
+      "reason": "Contact cuivre sans raccord contenu \u00e0 la largeur minimale"
+    },
+    {
+      "net": "N$19",
+      "layer": 1,
+      "anchor": {
+        "net": "N$19",
+        "at": [
+          20.8,
+          47.8
+        ],
+        "radius": 0.3,
+        "layers": [
+          1,
+          16
+        ],
+        "source": "via",
+        "min_width": 0.6
+      },
+      "wire": {
+        "net": "N$19",
+        "layer": 1,
+        "width": 0.6,
+        "start": [
+          16.4,
+          52.1
+        ],
+        "end": [
+          20.7,
+          47.8
+        ]
+      },
+      "reason": "Contact cuivre sans raccord contenu \u00e0 la largeur minimale"
+    }
+  ]
+}

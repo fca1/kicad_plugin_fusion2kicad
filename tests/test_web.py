@@ -13,6 +13,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from server import LocalServer
+from tests.junction_fixture import connected_fixture
 
 
 class WebConversionTests(unittest.TestCase):
@@ -48,6 +49,7 @@ class WebConversionTests(unittest.TestCase):
         status, _, body = self.request('/api/example')
         self.assertEqual(status,200)
         value = json.loads(body)
+        value['kicad']['data'] = base64.b64encode(connected_fixture(base64.b64decode(value['kicad']['data']).decode('utf-8')).encode()).decode()
         value['options']={'name':'test_carte', **options}
         return value
 
@@ -75,7 +77,7 @@ class WebConversionTests(unittest.TestCase):
         status, _, body = self.request('/api/convert',self.sample())
         self.assertEqual(status,200,body)
         result=json.loads(body)
-        self.assertEqual(result['report']['segments_kicad'],606)
+        self.assertEqual(result['report']['segments_kicad'],608)
         self.assertEqual(result['report']['vias_kicad'],117)
         self.assertEqual(result['report']['pads_checked'],288)
         self.assertTrue(result['verification']['checks_passed'])
@@ -92,6 +94,16 @@ class WebConversionTests(unittest.TestCase):
             self.assertIn(' ROUND 1-%d STOP ',ulp)
         status,_,_=self.request('/api/jobs/'+result['id']+'/original.brd')
         self.assertEqual(status,404)
+
+    def test_historical_contacts_block_without_publishing_an_ulp(self):
+        status, _, body = self.request('/api/example')
+        payload = json.loads(body)
+        payload['options'] = {'name':'contacts_non_resolus'}
+        before = set(Path(self.temp.name).glob('*/ready.json'))
+        status, _, body = self.request('/api/convert',payload)
+        self.assertEqual(status,422)
+        self.assertIn('sans jonction explicite',json.loads(body)['error'])
+        self.assertEqual(before,set(Path(self.temp.name).glob('*/ready.json')))
 
     def test_execute_option_and_mask(self):
         status,_,body=self.request('/api/convert',self.sample(action='execute',preserve_mask=False))

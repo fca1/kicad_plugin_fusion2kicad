@@ -49,10 +49,31 @@ def check(folder):
     assert original_report == expected_wires, 'Source et rapport différents'
     if 'fusion_segments' in report:
         import math
+        try:
+            from .cuivre_jonctions import ulp_pad_guard
+        except ImportError:
+            from cuivre_jonctions import ulp_pad_guard
+        expected_guard = '\n'.join(ulp_pad_guard(report['pads'], {int(k):v for k,v in report['source_layer_names'].items()}))
+        assert expected_guard in code, 'Protection du cuivre des pads altérée'
+        assert not report.get('unresolved_junctions'), 'Jonctions non résolues'
         for link in report['junctions']:
             a = link['anchor']
             assert link['net'] == a['net'] and link['layer'] in a['layers']
-            if 'container_wire' in link:
+            assert link['width'] >= a.get('min_width',0)-0.000002, 'Raccord sous la largeur minimale'
+            if link.get('geometry_proof'):
+                try:
+                    from .cuivre_jonctions import contained, proof_geometries
+                except ImportError:
+                    from cuivre_jonctions import contained, proof_geometries
+                assert link['width'] >= a.get('min_width',0)-0.000002
+                if 'endpoint_wire' in link:
+                    assert link['endpoint_wire'] in report['segments']
+                    assert (link['endpoint_wire']['net'],link['endpoint_wire']['layer']) == (link['net'],link['layer'])
+                if 'second_anchor' in link:
+                    assert link['second_anchor']['net'] == link['net']
+                    assert link['layer'] in link['second_anchor']['layers']
+                assert contained(link, proof_geometries(link)), 'Liaison hors formes cuivre'
+            elif 'container_wire' in link:
                 try:
                     from .jonctions_fusion import projection
                 except ImportError:

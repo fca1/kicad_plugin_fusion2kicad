@@ -1,6 +1,9 @@
 import unittest
 import math
+import json
+from pathlib import Path
 from tools.jonctions_fusion import normalize
+from tools.cuivre_jonctions import contained, proof_geometries, ulp_pad_guard
 
 
 class JunctionTests(unittest.TestCase):
@@ -43,3 +46,56 @@ class JunctionTests(unittest.TestCase):
         wires=[self.wire([0,0],[2,0],width=1.4),self.wire([2.001,.006],[3,.006],width=1.)]
         result,links=normalize(wires,[])
         self.assertTrue(links)
+
+    def test_five_real_contacts_use_actual_copper_and_free_angles(self):
+        cases = json.loads((Path(__file__).parent/'fixtures/jonctions_20261013.json').read_text())
+        self.assertEqual(len(cases['resolved']), 5)
+        for case in cases['resolved']:
+            with self.subTest(net=case['net']):
+                anchors = [case['anchor']]
+                if 'endpoint_wire' in case:
+                    wires = [case['endpoint_wire']]
+                else:
+                    b = case['second_anchor']; anchors.append(b)
+                    p = b['at']
+                    wires = [self.wire(p, [p[0]+.01,p[1]], case['net'], case['layer'], case['width'])]
+                pending = []
+                result, links = normalize(wires, anchors, pending)
+                self.assertEqual(pending, [])
+                self.assertTrue(links)
+                for link in links:
+                    self.assertGreaterEqual(link['width'], link['anchor']['min_width'])
+                    self.assertTrue(contained(link, proof_geometries(link)))
+
+    def test_two_real_contacts_refuse_added_copper(self):
+        cases = json.loads((Path(__file__).parent/'fixtures/jonctions_20261013.json').read_text())
+        self.assertEqual(len(cases['unresolved']), 2)
+        for case in cases['unresolved']:
+            with self.subTest(net=case['net']):
+                with self.assertRaisesRegex(ValueError, 'sans jonction explicite'):
+                    normalize([case['wire']], [case['anchor']])
+                pending = []
+                result, links = normalize([case['wire']], [case['anchor']], pending)
+                self.assertEqual(len(pending), 1)
+                self.assertEqual(links, [])
+
+    def test_target_smaller_than_source_does_not_authorize_a_bridge(self):
+        wire = self.wire([.8,.8],[2,.8])
+        a = dict(net='N', at=[0,0], radius=.2, layers=[1], min_width=.2,
+                 copper={'1':[dict(kind='rect',size=[2,2],at=[0,0]),
+                              dict(kind='circle',diameter=.4,at=[0,0])]})
+        result, links = normalize([wire],[a])
+        self.assertEqual(links, [])
+
+    def test_no_new_link_below_minimum_width(self):
+        a = dict(net='N',at=[0,0],radius=.5,layers=[1],min_width=.3)
+        result,links = normalize([self.wire([.1,0],[2,0],width=.1)],[a])
+        self.assertTrue(links)
+        self.assertTrue(all(w['width']>=.3 for w in links))
+
+    def test_generated_guard_checks_actual_layer_and_pad_geometry(self):
+        copper = {'16':[{},dict(kind='circle',diameter=1.4,at=[0,0])]}
+        lines = '\n'.join(ulp_pad_guard([dict(component='TP1',pad='1',junction_copper=copper)],{16:'Bottom'}))
+        self.assertIn('L.name=="Bottom"',lines)
+        self.assertIn('C.pad.diameter[L.number]',lines)
+        self.assertIn('PAD_SHAPE_ROUND',lines)

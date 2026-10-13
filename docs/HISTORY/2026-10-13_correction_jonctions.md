@@ -1,0 +1,39 @@
+# 13 octobre 2026 — Correction des jonctions, candidat non déployé
+
+## Demande et autorisation
+
+Dans le chat de comparaison ODB++, l'utilisateur demande de corriger le point 4 (sept Air Wire), confirme que les raccords locaux ne sont pas soumis à l'orthogonalité/45 degrés, puis répond « go ». Accord pour le traitement des jonctions dans le cuivre existant et la validation sur copie. La proposition acceptée prévoit de présenter séparément tout ajout hors cuivre. Les corrections NPTH/messages sont traitées dans un autre travail ; ne pas les attribuer à cette correction.
+
+## Cause et modification
+
+Le traitement précédent reposait sur des disques inscrits : il sous-estimait les pads redimensionnés par les anneaux et les coins des pads rectangulaires. Un cuivre physiquement continu peut donc rester sans sommets explicitement raccordés dans Fusion. Le candidat utilise les formes réelles source/cible et leur intersection par couche, avec un contrôle de containment des capsules de pistes. Il essaie aussi une arrivée décalée le long de la piste lorsque la projection la plus proche ne convient pas. Aucune restriction d'angle ; positions, nets et pistes source conservés. Les raccords nouveaux respectent le minimum du net. Un audit des contacts pad/via-piste et pad/via-pad/via refuse de produire l'ULP si un contact attendu reste non résolu. Cette recherche locale n'est pas une preuve exhaustive qu'aucun autre chemin ne serait possible.
+
+Un contrôle ULP des tailles/formes/angles effectifs des pads est généré avant les commandes de modification ; noms des couches utilisés pour lire leurs numéros courants. Compilation de ces nouveaux contrôles encore à valider dans Fusion. Nouvelle dépendance : Shapely 2, présent dans le Python KiCad testé (2.2.0). Pas d'installation automatique de dépendance.
+
+## Résultat géométrique sur l'instantané exact
+
+Source KiCad : fusion_931a9ee8676a/sources/carte.kicad_pcb sous Downloads/work_catspower/kicad_pcb1/automatisation_b3f7936cdd02/fusion_2425f3237c92/resultat.
+SHA256 KiCad b6e397f320184a770f83ee10159ae34f4ed58163dd8088ce35d2fa8f971a57fc.
+BRD frais archivé : autodesk/output/diagnostic_odb_20261013/apres_reglage_actif.brd.
+SHA256 BRD dc1c3406976a0c4667961add356a25e57c5e2ef04c1458d2416fba966bb48d5b.
+
+Cinq des sept contacts ont une liaison prouvée contenue dans le cuivre commun : MEAS_CAN1, PWM_FAN-, N$20, et les deux MEAS_GND_FILT. Pour le second MEAS_GND_FILT Bottom, arriver à (132,200707 ; 39,599293) au lieu de l'extrémité (132,2 ; 39,6) résout le petit débordement initial. Deux contacts restent bloquants. Aucune prétention à un DRC Fusion final réussi.
+
+## Deux propositions locales non appliquées
+
+Toutes les coordonnées sont en mm, Top, largeur 0,60 mm.
+
+| Net | Départ | Arrivée | Longueur | Clearance au net voisin calculée |
+| --- | --- | --- | --- | --- |
+| +24V | (46,99 ; 60,1726), C1.2 | (46,99 ; 60,2) | 0,0274 | 0,36924, CTCT_CHARGE1 |
+| N$19 | (20,8 ; 47,8), via | (20,7 ; 47,8) | 0,1000 | 0,38995, N$15 |
+
+Calcul sur l'union complète des pads/vias/pistes de l'instantané, sans nouveau DRC : +24V ajouterait environ 0,00461948 mm² hors cuivre source et cible ; N$19 environ 0,000139497 mm² hors cuivre KiCad, mais aucun ajout significatif hors cuivre Fusion actuel (via élargi par anneau). Ces distances dépassent le minimum cuivre de 0,20 mm de l'instantané. Accord distinct nécessaire avant d'autoriser ces extensions ; aucune baisse de largeur envisagée. Les données récentes affichées en direct ont évolué : revalider sur un export frais avant toute application.
+
+## Vérification et limites
+
+68 tests passent sous D:/kicad/bin/python.exe, suite complète. Les cinq cas résolus, les deux refus, les nets/couches différents, l'absence de contact, la largeur minimale et les contrôles de sortie sont couverts. Le fixture historique avait deux contacts +24V nécessitant auparavant des raccords de 0,418 mm pour un minimum 0,8 mm : il est désormais explicitement testé comme refus. Les tests positifs ZIP/zones/couches emploient une variante temporaire déjà raccordée dans la source ; l'archive est intacte et cette variante n'est pas déclarée conforme au DRC.
+
+Génération réelle : deux contacts bloquants, diagnostic_jonctions.json produit, aucun ULP utilisable généré. Rapports locaux dans script_krt_fusion/.local/jonctions_20261013/diagnostic_v2, propositions.json et tests_final.log.
+
+Validation sur copie Fusion non effectuée : Translator.Open a refusé le BRD local (« Opening of local files is not supported! ») ; tentative via File/Open puis contrôle Windows interrompue par « failed to activate captured window », répétée après rafraîchissement. Aucun ULP/SCR exécuté, aucun document Fusion sauvegardé ou modifié par cette correction. La boîte d'ouverture peut être restée affichée. Aucun déploiement du candidat dans le plugin installé par ce chat. Le candidat reste soumis à validation ULP et DRC sur copie après résolution des deux cas.

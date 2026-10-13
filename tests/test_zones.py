@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from tools.kicad_routage_vers_fusion import copper_zones, main, parse, nodes
 from tools.verifier_script_routage import check
 from tools.polygon_replacement import inventory
+from tests.junction_fixture import connected_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 try:
@@ -37,7 +38,7 @@ class ZoneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             root=Path(tmp)
             pcb=root/'zone.kicad_pcb'
-            original=(ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8')
+            original=connected_fixture((ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8'))
             pcb.write_text(original.rstrip()[:-1]+ZONE+')',encoding='utf-8')
             tree=ET.parse(ROOT/'inputs/cube_pcb1/original.brd')
             signal=next(s for s in tree.findall('.//signals/signal') if s.get('name')=='GND')
@@ -104,7 +105,7 @@ class ZoneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             root = Path(tmp)
             pcb = root/'zone.kicad_pcb'
-            original = (ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8')
+            original = connected_fixture((ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8'))
             pcb.write_text(original.rstrip()[:-1]+ZONE+')',encoding='utf-8')
             out = root/'resultat'
             main([str(pcb),str(ROOT/'inputs/cube_pcb1/original.brd'),'--output',str(out)])
@@ -137,7 +138,7 @@ class ZoneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             root = Path(tmp)
             pcb = root/'zones.kicad_pcb'
-            original = (ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8')
+            original = connected_fixture((ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8'))
             bottom = ZONE.replace('(zone', '(zone (priority 6)')
             pcb.write_text(original.rstrip()[:-1]+bottom+bottom.replace('B.Cu', 'F.Cu')+')', encoding='utf-8')
             out = root/'resultat'

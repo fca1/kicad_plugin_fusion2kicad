@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.regles_fusion_kicad import transfer, mm
 from server import transfer_rules, ConversionError
+from tests.junction_fixture import connected_fixture
 
 
 class RulesTests(unittest.TestCase):
@@ -289,7 +290,7 @@ class RulesTests(unittest.TestCase):
         tree = ET.parse(self.brd)
         tree.find('./drawing/board/designrules/param[@name="layerSetup"]').set('value','('+'*'.join(map(str,ids))+')')
         brd = self.folder/f'{count}.brd'; tree.write(brd,encoding='utf-8')
-        text = self.pcb.read_text(encoding='utf-8')
+        text = connected_fixture(self.pcb.read_text(encoding='utf-8'))
         marker = '(layers\n'
         self.assertIn(marker,text)
         additions = ''.join(f'\t\t({2*i+2} "In{i}.Cu" signal)\n' for i in range(1,count-1))
