@@ -304,3 +304,18 @@ avertissement et conserve le détail dans `diagnostic_jonctions.json` et
 `rapport_conversion.json`. Le vérificateur contrôle le contenu du livrable,
 sans certifier la connectivité ni le DRC Fusion. Les erreurs empêchant une
 conversion valide restent bloquantes.
+
+## Version du plugin
+
+Le titre affiche `Passerelle Fusion ↔ KiCad — r<numéro> · <hash>`.
+Le numéro est le nombre de commits accessibles depuis le commit source ; le hash
+identifie ce commit sans ambiguïté entre branches. Chaque nouvel assemblage prend
+la version du commit utilisé. Un plugin déjà installé conserve sa version jusqu'à
+sa mise à jour. Une source executable modifiée affiche aussi `modifié`.
+
+Pour assembler un `git archive`, utiliser :
+`python tools/build_plugin.py <dossier_neuf> --version-repo <dépôt_source>`.
+Le hash exporté dans l'archive détermine la révision ; le HEAD actuel du dépôt
+source n'est pas utilisé à sa place. `_version.json` est embarqué dans le ZIP ;
+Git n'est pas nécessaire sur le poste KiCad. Hors paquet, le titre indique
+`développement (non assemblé)`.
