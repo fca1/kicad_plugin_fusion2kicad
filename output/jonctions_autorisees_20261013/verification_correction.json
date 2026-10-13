@@ -1,0 +1,25 @@
+{
+  "source_preserved": true,
+  "only_two_source_segments_added": true,
+  "all_non_segment_nodes_unchanged": true,
+  "added": [
+    {
+      "net": "+24V",
+      "width_mm": 0.6,
+      "length_mm": 0.0274
+    },
+    {
+      "net": "N$19",
+      "width_mm": 0.6,
+      "length_mm": 0.1
+    }
+  ],
+  "source_segments": 576,
+  "corrected_source_segments": 578,
+  "generated_segments": 781,
+  "vias": 116,
+  "zones": 1,
+  "unresolved_junctions": 0,
+  "fusion_compiled": false,
+  "fusion_drc": false
+}
