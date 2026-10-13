@@ -292,3 +292,6 @@ fabrication. Voir `docs/HISTORY/2026-10-12_largeurs_min_preferred.md`.
 Validation : `D:/kicad/bin/python.exe -B -m unittest discover -s tests -q`.
 Le traducteur peut également être exécuté avec ce Python :
 `python tools/fusion_source.py carte.fbrd dossier_neuf`.
+
+Les minima d'anneau sont transférés dans des règles KiCad distinctes par couche pour les pastilles traversantes métallisées et les vias. Le minimum global prend la plus petite valeur applicable ; les contraintes spécifiques figurent dans le .kicad_dru, à conserver avec le projet. Le rapport annular_minima détaille leur portée. Le calcul des diamètres de vias reste inchangé ; les pourcentages/maxima des anneaux de pads ne sont pas traduits et la géométrie existante reste inchangée.
+

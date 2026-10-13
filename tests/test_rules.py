@@ -2,6 +2,7 @@
 import base64
 import copy
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -54,6 +55,64 @@ class RulesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Connectivité'):
             self.run_transfer(pcb_path=path)
         self.assertFalse((self.folder/'out').exists())
+
+    def test_annular_scope_and_real_drc(self):
+        # Même anneau 0,3 mm : valide pour un pad (min 0,2), invalide
+        # pour un via (min 0,6). Le DRC réel vérifie la portée du DRU.
+        import pcbnew
+        cli = shutil.which('kicad-cli') or str(Path(sys.executable).with_name('kicad-cli.exe'))
+        tree = ET.parse(self.brd)
+        for key, value in dict(rlMinPadTop='.2mm', rlMinPadBottom='.2mm',
+                               rlMinViaOuter='.6mm', msDrill='.25mm').items():
+            tree.find(f'.//designrules/param[@name="{key}"]').set('value', value)
+        brd = self.folder/'rings.brd'; tree.write(brd)
+        report = self.run_transfer(brd_path=brd)
+        self.assertEqual(report['board_rules_after']['min_via_annular_width'], .2)
+        self.assertEqual(report['classes'][0]['after']['via_diameter'], 1.45)
+        board = pcbnew.BOARD()
+        fp = pcbnew.FOOTPRINT(board); fp.SetReference('J1'); board.Add(fp)
+        for index, ring in enumerate((.3, .1)):
+            pad = pcbnew.PAD(fp); pad.SetNumber(str(index+1))
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+            pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+            pad.SetLayerSet(pcbnew.LSET.AllCuMask())
+            pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(.25+2*ring), pcbnew.FromMM(.25+2*ring)))
+            pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(.25), pcbnew.FromMM(.25)))
+            pad.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(10+index*10), pcbnew.FromMM(10)))
+            fp.Add(pad)
+        for index, ring in enumerate((.3, .6)):
+            via = pcbnew.PCB_VIA(board)
+            via.SetViaType(pcbnew.VIATYPE_THROUGH)
+            via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+            via.SetWidth(pcbnew.FromMM(.25+2*ring)); via.SetDrill(pcbnew.FromMM(.25))
+            via.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(30+index*10), pcbnew.FromMM(10)))
+            board.Add(via)
+        target = self.folder/'out/test.kicad_pcb'
+        pcbnew.SaveBoard(str(target), board)
+        result = subprocess.run([cli, 'pcb', 'drc', '--format', 'json', '-o',
+                                 str(self.folder/'drc.json'), str(target)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        violations = json.loads((self.folder/'drc.json').read_text())['violations']
+        self.assertFalse(any('rule' in v['type'] for v in violations), violations)
+        annular = [v for v in violations if v['type']=='annular_width']
+        xs = {round(item['pos']['x']) for v in annular for item in v['items']}
+        self.assertEqual(xs, {20, 30}, annular)
+
+    def test_annular_minima_per_layer(self):
+        brd, pcb, _ = self.multilayer(4)
+        tree = ET.parse(brd)
+        values = dict(rlMinPadTop='.2mm', rlMinPadBottom='.3mm',
+                      rlMinPadInner='.1mm', rlMinViaOuter='.6mm', rlMinViaInner='.15mm')
+        for key, value in values.items():
+            tree.find(f'.//designrules/param[@name="{key}"]').set('value', value)
+        tree.write(brd)
+        report = self.run_transfer(brd_path=brd, pcb_path=pcb)
+        minima = {(r['object'], r['layer']):r['minimum'] for r in report['annular_minima']}
+        self.assertEqual(minima, {('Pad','F.Cu'):.2, ('Pad','B.Cu'):.3,
+                                 ('Pad','In1.Cu'):.1, ('Pad','In2.Cu'):.1,
+                                 ('Via','F.Cu'):.6, ('Via','B.Cu'):.6,
+                                 ('Via','In1.Cu'):.15, ('Via','In2.Cu'):.15})
+        self.assertEqual(report['board_rules_after']['min_via_annular_width'], .1)
 
     def modern_board(self, rules):
         tree = ET.parse(self.brd)

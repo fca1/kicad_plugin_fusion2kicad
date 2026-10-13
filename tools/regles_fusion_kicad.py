@@ -227,6 +227,14 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
         lo, hi = dim('rlMinVia'+suffix), dim('rlMaxVia'+suffix)
         if lo > hi: raise ValueError('Bornes d’anneau de via incohérentes.')
         rings.append((ratio, lo, hi))
+    # Le minimum global KiCad couvre pads ET vias. Les minima Fusion doivent
+    # rester propres à chaque objet/couche, sans durcir les autres objets.
+    annular_minima = []
+    for layer in layers:
+        pad_suffix = 'Top' if layer == 'F.Cu' else 'Bottom' if layer == 'B.Cu' else 'Inner'
+        via_suffix = 'Outer' if layer in ('F.Cu', 'B.Cu') else 'Inner'
+        for kind, key in (('Pad', 'rlMinPad'+pad_suffix), ('Via', 'rlMinVia'+via_suffix)):
+            annular_minima.append(dict(object=kind, layer=layer, minimum=dim(key)))
     classes = board.findall('./classes/class')
     if not classes or len({c.get('number') for c in classes}) != len(classes):
         raise ValueError('Classes Fusion absentes ou dupliquées.')
@@ -248,6 +256,14 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     template = old_classes.get('Default')
     if not template: raise ValueError('Classe Default manquante dans le projet KiCad.')
     generated, rows, dru = [], [], ['(version 1)', '# Généré depuis Fusion ; minima de classes et vias traversants.']
+    for rule in annular_minima:
+        condition = f"A.Type == '{rule['object']}'"
+        if rule['object'] == 'Pad':
+            condition += " && A.Pad_Type == 'Through-hole'"
+        dru.extend([f'(rule "Fusion anneau {rule["object"]} {rule["layer"]}"',
+                    f'  (layer "{rule["layer"]}")',
+                    f'  (condition {json.dumps(condition)})',
+                    f'  (constraint annular_width (min {rule["minimum"]}mm)))'])
     # Les clearances par paire EAGLE ne sont pas équivalentes au max des deux
     # classes KiCad. Majorant explicite : sûr, mais potentiellement moins routable.
     pair_values = {id_: [] for id_ in class_names}
@@ -327,7 +343,7 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     selected_rules = {'min_track_width':min([r['track_width_minimum'] for r in rows]+[v['minimum'] for v in net_widths.values()]), 'min_through_hole_diameter':drill,
                       'min_clearance':base_clearance, 'min_copper_edge_clearance':dim('mdCopperDimension'),
                       'min_hole_to_hole':dim('mdDrill'),
-                      'min_via_annular_width':min(x[1] for x in rings),
+                      'min_via_annular_width':min(r['minimum'] for r in annular_minima),
                       'min_via_diameter':min(c['via_diameter'] for c in generated)}
     rules.update(selected_rules)
     warnings.extend(['Largeur de routage = préférence moderne lorsqu’elle est traduite ; sinon minimum historique. Le minimum DRC est indiqué séparément.',
@@ -342,6 +358,7 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
               'board_rules_after':selected_rules, 'warnings':warnings, 'untranslated_rules':unhandled,
               'modern_rules':modern_report, 'net_widths':net_widths, 'empty_signals':empty_signals,
               'clearance_source':clearances, 'inherited_kicad_parameters':inherited,
+              'annular_minima':annular_minima,
               'geometry_unchanged':True, 'drc_executed':False,
               'sources':{str(Path(p).resolve()):hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (brd_path,pcb_path,pro_path)}}
     output.mkdir(parents=True, exist_ok=True)
