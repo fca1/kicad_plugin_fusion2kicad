@@ -4,7 +4,7 @@ L'archive historique contient du 0,418 mm sur BIG_POWER minimum 0,8 mm.
 Le convertisseur conserve les pistes source mais ne doit plus créer ses
 propres raccords sous ce minimum. Pour tester ZIP/zones/couches, on utilise
 donc une variante explicitement connectée ; l'archive reste intacte et son
-refus fait l'objet d'un test séparé. Ce fixture n'est pas un PCB conforme DRC.
+export avec avertissement fait l'objet d'un test séparé. Ce fixture n'est pas un PCB conforme DRC.
 """
 
 

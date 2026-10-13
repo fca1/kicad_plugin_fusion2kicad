@@ -24,6 +24,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(pcbnew, 'Exécuter avec le Python KiCad pour tester le plugin')
 class PluginIntegrationTests(unittest.TestCase):
+    def test_unresolved_contacts_warn_without_blocking_return(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            service = self.service(root)
+            source = ROOT/'inputs/cube_pcb1/route.kicad_pcb'
+            before = source.read_bytes()
+            board = pcbnew.LoadBoard(str(source))
+            target, message = service.run(
+                pcbnew, board, ROOT/'inputs/cube_pcb1/original.brd', root/'jobs', False)
+            report = json.loads((target/'rapport_conversion.json').read_text(encoding='utf-8'))
+            self.assertTrue(report['unresolved_junctions'])
+            self.assertTrue((target/report['ulp_filename']).is_file())
+            self.assertTrue((target/'diagnostic_jonctions.json').is_file())
+            self.assertIn('Avertissement :', message)
+            self.assertIn(report['warnings'][0], message)
+            self.assertIn(report['warnings'][0], (target/'README.txt').read_text(encoding='utf-8'))
+            verification = json.loads((target/'verification_script.json').read_text())
+            self.assertTrue(verification['checks_passed'])
+            self.assertEqual(verification['unresolved_junctions_count'], len(report['unresolved_junctions']))
+            self.assertEqual(source.read_bytes(), before)
+
     def test_dialog_routes_two_choices_and_clears_failed_return(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.service(Path(tmp))

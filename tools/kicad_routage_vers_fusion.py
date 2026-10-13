@@ -364,13 +364,18 @@ def main(argv=None):
                          'confirm_apply': args.confirm_apply and not bool(inner_layers),
                          'strict_via_options': args.strict_via_options,
                          'preserve_via_mask': not args.no_preserve_via_mask}
+    # Une limite de connectivité est signalée, sans empêcher de livrer le
+    # cuivre source. Les raccords non prouvés ne sont jamais inventés.
+    report['warnings'] = []
     if unresolved:
+        report['warnings'].append(
+            f'{len(unresolved)} contact(s) cuivre sans jonction explicite sûre ; '
+            'contacts conservés sans raccord ajouté. Vérifier les chevelus dans Fusion. '
+            'Voir diagnostic_jonctions.json.')
         if args.output:
             args.output.mkdir(parents=True, exist_ok=True)
             (args.output/'diagnostic_jonctions.json').write_text(
                 json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-        raise ValueError(f'{len(unresolved)} contact(s) cuivre sans jonction explicite sûre ; '
-                         'aucun ULP généré. Voir diagnostic_jonctions.json.')
     if args.strict_via_options and report['via_fabrication_flags_not_transferred']:
         raise ValueError('Options de vias non transférables : capping/filling. Choisir le mode avec avertissement ou corriger la source KiCad.')
     print(json.dumps({a:v for a,v in report.items() if a not in ('pads','segments','vias','fusion_segments','junctions')}, ensure_ascii=False, indent=2))

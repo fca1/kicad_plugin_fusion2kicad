@@ -95,15 +95,19 @@ class WebConversionTests(unittest.TestCase):
         status,_,_=self.request('/api/jobs/'+result['id']+'/original.brd')
         self.assertEqual(status,404)
 
-    def test_historical_contacts_block_without_publishing_an_ulp(self):
+    def test_historical_contacts_warn_and_publish_an_ulp(self):
         status, _, body = self.request('/api/example')
         payload = json.loads(body)
         payload['options'] = {'name':'contacts_non_resolus'}
-        before = set(Path(self.temp.name).glob('*/ready.json'))
         status, _, body = self.request('/api/convert',payload)
-        self.assertEqual(status,422)
-        self.assertIn('sans jonction explicite',json.loads(body)['error'])
-        self.assertEqual(before,set(Path(self.temp.name).glob('*/ready.json')))
+        self.assertEqual(status,200,body)
+        result = json.loads(body)
+        self.assertTrue(result['report']['unresolved_junctions'])
+        self.assertIn('sans jonction explicite',result['report']['warnings'][0])
+        self.assertTrue(result['verification']['checks_passed'])
+        status, _, ulp = self.request(result['downloads']['contacts_non_resolus_pistes_vias.ulp'])
+        self.assertEqual(status,200)
+        self.assertIn(b'output(scriptPath',ulp)
 
     def test_execute_option_and_mask(self):
         status,_,body=self.request('/api/convert',self.sample(action='execute',preserve_mask=False))

@@ -295,3 +295,12 @@ Le traducteur peut également être exécuté avec ce Python :
 
 Les minima d'anneau sont transférés dans des règles KiCad distinctes par couche pour les pastilles traversantes métallisées et les vias. Le minimum global prend la plus petite valeur applicable ; les contraintes spécifiques figurent dans le .kicad_dru, à conserver avec le projet. Le rapport annular_minima détaille leur portée. Le calcul des diamètres de vias reste inchangé ; les pourcentages/maxima des anneaux de pads ne sont pas traduits et la géométrie existante reste inchangée.
 
+
+### Avertissements au retour vers Fusion
+
+Les contacts cuivre sans jonction explicite ne bloquent pas la production de
+l'ULP. Ils restent sans raccord supplémentaire ; le plugin affiche un
+avertissement et conserve le détail dans `diagnostic_jonctions.json` et
+`rapport_conversion.json`. Le vérificateur contrôle le contenu du livrable,
+sans certifier la connectivité ni le DRC Fusion. Les erreurs empêchant une
+conversion valide restent bloquantes.
