@@ -98,6 +98,55 @@ class RulesTests(unittest.TestCase):
         xs = {round(item['pos']['x']) for v in annular for item in v['items']}
         self.assertEqual(xs, {20, 30}, annular)
 
+    def test_npth_clearance_real_drc_and_plated_scope(self):
+        import pcbnew
+        report = self.run_transfer()
+        self.assertEqual(report['npth_copper_clearance'], .3)
+        project = json.loads((self.folder/'out/test.kicad_pro').read_text())
+        self.assertEqual(project['board']['design_settings']['rules']['min_hole_clearance'],
+                         report['board_rules_before']['min_hole_clearance'])
+        board = pcbnew.BOARD()
+        # Les distances 0,27/0,31 encadrent le seuil Fusion 0,30.
+        # Même géométrie pour NPTH, PTH et via ; aucun net sur les objets.
+        for index, kind in enumerate(('NPTH', 'NPTH', 'PTH', 'Via')):
+            x = 10 + index*10
+            if kind == 'Via':
+                obj = pcbnew.PCB_VIA(board)
+                obj.SetViaType(pcbnew.VIATYPE_THROUGH)
+                obj.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+                obj.SetWidth(pcbnew.FromMM(2)); obj.SetDrill(pcbnew.FromMM(2))
+                board.Add(obj)
+            else:
+                fp = pcbnew.FOOTPRINT(board); fp.SetReference('H'+str(index)); board.Add(fp)
+                obj = pcbnew.PAD(fp); obj.SetNumber('1')
+                obj.SetAttribute(pcbnew.PAD_ATTRIB_NPTH if kind == 'NPTH' else pcbnew.PAD_ATTRIB_PTH)
+                obj.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+                obj.SetLayerSet(pcbnew.LSET.AllCuMask())
+                obj.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(2),pcbnew.FromMM(2)))
+                obj.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(2),pcbnew.FromMM(2)))
+                fp.Add(obj)
+            obj.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x),pcbnew.FromMM(10)))
+            gap = .31 if index == 1 else .27
+            for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+                track = pcbnew.PCB_TRACK(board); track.SetLayer(layer)
+                track.SetWidth(pcbnew.FromMM(.2))
+                y = 10+1+gap+.1
+                track.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(x-2),pcbnew.FromMM(y)))
+                track.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(x+2),pcbnew.FromMM(y)))
+                board.Add(track)
+        target = self.folder/'out/test.kicad_pcb'
+        pcbnew.SaveBoard(str(target), board)
+        cli = str(Path(sys.executable).with_name('kicad-cli.exe'))
+        result = subprocess.run([cli,'pcb','drc','--format','json','-o',
+                                 str(self.folder/'drc.json'),str(target)],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        violations = json.loads((self.folder/'drc.json').read_text())['violations']
+        self.assertFalse(any('rule' in v['type'] for v in violations),violations)
+        npth = [v for v in violations if 'Fusion cuivre NPTH' in v['description']]
+        self.assertTrue(npth,violations)
+        xs = {round(item['pos']['x']) for v in npth for item in v['items']}
+        self.assertTrue(xs <= {8,10},npth)
+
     def test_annular_minima_per_layer(self):
         brd, pcb, _ = self.multilayer(4)
         tree = ET.parse(brd)

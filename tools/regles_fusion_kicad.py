@@ -256,6 +256,16 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     template = old_classes.get('Default')
     if not template: raise ValueError('Classe Default manquante dans le projet KiCad.')
     generated, rows, dru = [], [], ['(version 1)', '# Généré depuis Fusion ; minima de classes et vias traversants.']
+    # mdCopperDimension couvre aussi les trous mécaniques Fusion. Le minimum
+    # global hole_clearance toucherait les vias/PTH : cibler seulement les NPTH,
+    # sur le cuivre, y compris les objets sans net (tolérance physique).
+    npth_clearance = dim('mdCopperDimension')
+    for layer in layers:
+        dru.extend([f'(rule "Fusion cuivre NPTH {layer}"',
+                    f'  (layer "{layer}")',
+                    '  (condition "A.Pad_Type == \'NPTH, mechanical\' || B.Pad_Type == \'NPTH, mechanical\'")',
+                    f'  (constraint hole_clearance (min {npth_clearance}mm))',
+                    f'  (constraint physical_hole_clearance (min {npth_clearance}mm)))'])
     for rule in annular_minima:
         condition = f"A.Type == '{rule['object']}'"
         if rule['object'] == 'Pad':
@@ -359,6 +369,7 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
               'modern_rules':modern_report, 'net_widths':net_widths, 'empty_signals':empty_signals,
               'clearance_source':clearances, 'inherited_kicad_parameters':inherited,
               'annular_minima':annular_minima,
+              'npth_copper_clearance':npth_clearance,
               'geometry_unchanged':True, 'drc_executed':False,
               'sources':{str(Path(p).resolve()):hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (brd_path,pcb_path,pro_path)}}
     output.mkdir(parents=True, exist_ok=True)

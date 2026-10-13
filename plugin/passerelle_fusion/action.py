@@ -17,7 +17,7 @@ PREPARE_RETURN = 1
 
 class BridgeDialog(wx.Dialog):
     def __init__(self, parent):
-        super().__init__(parent, title='Passerelle Fusion ↔ KiCad', size=(900,800),
+        super().__init__(parent, title='Passerelle Fusion ↔ KiCad', size=(700,590),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.target = None
         self.process = None
@@ -25,23 +25,24 @@ class BridgeDialog(wx.Dialog):
         layout = wx.BoxSizer(wx.VERTICAL)
         self.board = pcbnew.GetBoard()
         name = self.board.GetFileName() if self.board else ''
-        layout.Add(wx.StaticText(panel,label='Carte ouverte : '+(name or '(aucune)')),0,wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='Carte Fusion .brd / .fbrd (vide : lire le PCB actif dans Fusion pour le parcours automatique)'),0,wx.LEFT|wx.TOP,10)
+        current = wx.StaticText(panel,label='Carte : '+(Path(name).name if name else '(aucune)'))
+        current.SetToolTip(name)
+        layout.Add(current,0,wx.EXPAND|wx.ALL,8)
+        layout.Add(wx.StaticText(panel,label='Source Fusion (.brd / .fbrd) — vide : PCB actif'),0,wx.LEFT|wx.TOP,8)
         self.brd = wx.FilePickerCtrl(panel,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
             'Préparer la carte et ouvrir le dialogue KRT',
             'Préparer le retour des pistes et vias vers Fusion'],majorDimension=1,style=wx.RA_SPECIFY_COLS)
         layout.Add(self.mode,0,wx.EXPAND|wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='Dans KRT, choisir le routage et ses paramètres, puis le démarrer.'),0,wx.LEFT|wx.BOTTOM,10)
         layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT,10)
         self.folder = wx.DirPickerCtrl(panel,path=str(Path(name).parent if name else Path.home()),style=wx.DIRP_USE_TEXTCTRL)
         layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
-        hint=wx.StaticText(panel,label='Préparation KRT : la carte s’ouvre avec ses règles dans un nouvel éditeur.\nSans fichier source, activer PasserelleKiCad et ouvrir le PCB dans Fusion.\nRetour : sélectionner le BRD/FBRD source, puis copier la commande RUN dans le PCB cible.\nContrôler le remplissage et le DRC après application dans Fusion.')
+        hint=wx.StaticText(panel,label='KRT : choisissez les paramètres dans le nouvel éditeur.\nSans fichier source : activez PasserelleKiCad dans Fusion.')
         layout.Add(hint,0,wx.ALL,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='Commande à coller dans Fusion — vérifie et applique le routage en une seule fois'),0,wx.LEFT,10)
+        layout.Add(wx.StaticText(panel,label='Commande Fusion'),0,wx.LEFT,10)
         self.command = wx.TextCtrl(panel,style=wx.TE_READONLY)
         layout.Add(self.command,0,wx.EXPAND|wx.ALL,10)
         self.copy = wx.Button(panel,label='Copier la commande RUN');self.copy.Disable()
@@ -50,19 +51,27 @@ class BridgeDialog(wx.Dialog):
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.go=wx.Button(panel,label='Préparer')
         self.open=wx.Button(panel,label='Ouvrir le résultat');self.open.Disable()
+        self.details=wx.Button(panel,label='Détails');self.details.Disable()
         close=wx.Button(panel,wx.ID_CLOSE,label='Fermer')
-        for button in (self.go,self.open,close): buttons.Add(button,0,wx.ALL,5)
+        for button in (self.go,self.details,self.open,close): buttons.Add(button,0,wx.ALL,5)
         layout.Add(buttons,0,wx.ALIGN_RIGHT|wx.ALL,5)
         panel.SetSizer(layout)
         outer=wx.BoxSizer(wx.VERTICAL);outer.Add(panel,1,wx.EXPAND);self.SetSizer(outer)
         self.go.Bind(wx.EVT_BUTTON,self.prepare)
         self.open.Bind(wx.EVT_BUTTON,self.open_result)
+        self.details.Bind(wx.EVT_BUTTON,self.open_details)
         self.timer=wx.Timer(self)
         self.Bind(wx.EVT_TIMER,self.poll_worker,self.timer)
         self.Bind(wx.EVT_CLOSE,self.on_close)
         self.close_button=close
         close.Bind(wx.EVT_BUTTON,self.on_close)
         self.CentreOnParent()
+
+    def open_details(self,event=None):
+        if self.target:
+            folder = self.target.parent if self.target.suffix=='.kicad_pro' else self.target
+            notice = folder/'README.txt'
+            wx.LaunchDefaultApplication(str(notice if notice.is_file() else folder/'README.md'))
 
     def on_close(self,event):
         if self.process is not None:
@@ -105,14 +114,14 @@ class BridgeDialog(wx.Dialog):
             result=json.loads((self.job/'result.json').read_text(encoding='utf-8'))
             self.result.SetValue(result['message'])
             if result['ok']:
-                self.target=Path(result['target']);self.open.Enable()
+                self.target=Path(result['target']);self.open.Enable();self.details.Enable()
                 if result.get('open_board'):
                     open_board(pcbnew,self.target,with_krt=result.get('open_krt',False))
         except Exception as error:
             self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
 
     def prepare(self,event):
-        self.go.Disable();self.open.Disable();self.target=None
+        self.go.Disable();self.open.Disable();self.details.Disable();self.target=None
         self.command.Clear();self.copy.Disable()
         try:
             if self.mode.GetSelection()==PREPARE_KRT:
@@ -124,7 +133,7 @@ class BridgeDialog(wx.Dialog):
             # explicitement la commande RUN dans Fusion après sa préparation.
             with wx.BusyCursor():
                 self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),False)
-            self.result.SetValue(message+'\n\n'+str(self.target));self.open.Enable()
+            self.result.SetValue(message);self.open.Enable();self.details.Enable()
             self.command.SetValue(run_command(self.target));self.copy.Enable()
         except Exception as error:
             self.result.SetValue(str(error))

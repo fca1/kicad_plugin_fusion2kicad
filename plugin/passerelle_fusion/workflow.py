@@ -134,10 +134,11 @@ def prepare_for_krt(pcbnew, job, brd=''):
     find_krt()
     result = prepare_and_route(pcbnew, job, brd, route=False)
     result['open_krt'] = True
-    result['message'] = ('Carte et règles préparées. Le dialogue KRT va s’ouvrir dans le nouvel éditeur.\n'
-                         'Choisir le routage et ses paramètres, puis le démarrer dans KRT.\n'
-                         'Aucun routage n’a été lancé par la passerelle.\nProjet : '+result['target']
-                         +'\n\n'+result['message'])
+    folder = Path(result['target']).parent
+    (folder/'README.txt').write_text(result['message'], encoding='utf-8')
+    result['message'] = ('Carte et règles préparées.\n'
+                         'Choisissez les paramètres et lancez le routage dans KRT.\n'
+                         'Limites du transfert : voir Détails.')
     return result
 
 

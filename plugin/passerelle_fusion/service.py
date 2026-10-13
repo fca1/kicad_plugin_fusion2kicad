@@ -76,11 +76,15 @@ def run(pcbnew, board, brd, destination, rules):
                         'Fusion recalcule le cuivre avec ses règles : vérifier le remplissage et le DRC. '
                         'Les rectangles source sont remplacés après contrôle du net, de la couche et du contour ; '
                         'tout polygone cible inattendu est refusé. Ne pas lancer le fichier .body.scr directement.')
-        (output/'README.txt').write_text(message, encoding='utf-8')
+        # Conserver la notice complète sans la répéter dans le petit dialogue.
+        (output/'README.txt').write_text(message+'\n'+'\n'.join(source_report['warnings']), encoding='utf-8')
+        message = (f"Prêt : {report['segments_kicad']} segments, {report['vias_kicad']} vias, {report['zones_kicad']} zone(s).\n"
+                   'Copiez la commande RUN dans le PCB cible Fusion.\n'
+                   'Le routage concerné sera remplacé. Vérifiez le remplissage et le DRC.')
     (job/'capture.json').write_text(json.dumps({'carte_ouverte':str(source),
         'kicad':pcbnew.GetBuildVersion(),'snapshot_inclut_modifications_non_enregistrees':True,
         'source_originale_enregistree':False},ensure_ascii=False,indent=2),encoding='utf-8')
-    return target, message+'\n'+'\n'.join(source_report['warnings'])
+    return target, message+ ('\n'+'\n'.join(source_report['warnings']) if rules else '')
 
 
 def rules_message(report):
