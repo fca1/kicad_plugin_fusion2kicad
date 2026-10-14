@@ -135,6 +135,25 @@ def copper_zones(k, layer_map, net_map, transform):
     return result
 
 
+def zone_transfer_plan(k, board, layer_map, net_map, transform, layer_names):
+    """Une limitation des zones ne doit pas priver du retour pistes/vias.
+
+    Le transfert est indivisible : si une zone ou son remplacement est hors
+    couverture, conserver tous les polygones Fusion et ne créer aucune zone.
+    Les erreurs des pistes/vias restent traitées en dehors de ce périmètre.
+    """
+    try:
+        from .polygon_replacement import inventory
+    except ImportError:
+        from polygon_replacement import inventory
+    try:
+        zones = copper_zones(k, layer_map, net_map, transform)
+        replacements = inventory(board, zones, layer_names)
+    except (AssertionError, ValueError, KeyError, IndexError, TypeError, OverflowError) as error:
+        return [], [], str(error) or type(error).__name__
+    return zones, replacements, None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('kicad', type=Path)
@@ -301,7 +320,8 @@ def main(argv=None):
                                     copper=copper, source=f'{ref}.{number}'))
                 pad_report[-1]['junction_copper'] = copper
     assert not errors, '\n'.join(errors)
-    zones = copper_zones(k, layer_map, net_map, transform)
+    zones, replacements, zone_limitation = zone_transfer_plan(
+        k, b, layer_map, net_map, transform, layer_names)
     wires = []
     for s in nodes(k, 'segment'):
         sn = net_map[net(s)]
@@ -357,7 +377,11 @@ def main(argv=None):
               'via_sizes_mm': sorted(set((v['diameter'],v['drill']) for v in vias)),
               'via_fabrication_flags_not_transferred': [v for v in vias if v['capping'] != 'no' or v['filling'] != 'no'],
               'pads': pad_report, 'segments': wires, 'vias': vias, 'zones': zones,
-              'zones_kicad': len(zones),
+              'zones_kicad': len(nodes(k, 'zone')),
+              'zones_transferred': len(zones),
+              'preserve_fusion_zones': zone_limitation is not None,
+              'zone_transfer_limitation': zone_limitation,
+              'replaced_polygons': replacements,
               'zone_fill_recomputed_by_fusion': bool(zones),
               'fusion_segments': fusion_wires, 'junctions': junctions,
               'unresolved_junctions': unresolved,
@@ -371,6 +395,10 @@ def main(argv=None):
     # Une limite de connectivité est signalée, sans empêcher de livrer le
     # cuivre source. Les raccords non prouvés ne sont jamais inventés.
     report['warnings'] = []
+    if zone_limitation is not None:
+        report['warnings'].append(
+            'Zones KiCad non transférées ; zones Fusion conservées. '
+            'Pistes et vias fournis. Motif : '+zone_limitation)
     report['width_rules'] = width_rules
     report['covered_neckdowns'] = [j for j in junctions if j.get('covered_neckdown')]
     if report['covered_neckdowns']:
@@ -393,8 +421,6 @@ def main(argv=None):
         # L'import remplace le routage des nets concernés, pour éviter doublons et
         # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
         involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias} | {z['net'] for z in zones})
-        replacements = inventory(b, zones, layer_names)
-        report['replaced_polygons'] = replacements
         lines = [f'# PCB {args.name} : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
                  '# Remplace le routage des nets cites. Aucun composant, pad ou net logique modifie.',
                  '# Sources et controles : voir rapport_conversion.json et README.md.',
@@ -467,7 +493,7 @@ def main(argv=None):
             'if (bottomFound != 1) issue="Couche Bottom absente ou ambigue.";',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
-            *(['  B.signals(S) { S.polyPours(P) { issue="Polygone deja present : source sans polygone."; } }'] if not replacements else []),
+            *(['  B.signals(S) { S.polyPours(P) { issue="Polygone deja present : source sans polygone."; } }'] if zones and not replacements else []),
             '  B.elements(E) {',
             '    int found = -1;',
             f'    for (int i=0; i<{len(elements)}; i++) if (E.name==refs[i]) found=i;',

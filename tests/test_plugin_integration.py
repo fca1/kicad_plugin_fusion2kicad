@@ -24,6 +24,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(pcbnew, 'Exécuter avec le Python KiCad pour tester le plugin')
 class PluginIntegrationTests(unittest.TestCase):
+    def test_zone_warning_still_returns_ulp_and_visible_limitation(self):
+        from tests.test_zones import ZONE
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            service=self.service(folder)
+            path=folder/'zones.kicad_pcb'
+            source=connected_fixture((ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8'))
+            path.write_text(source.rstrip()[:-1]+ZONE+ZONE+')',encoding='utf-8')
+            board=pcbnew.LoadBoard(str(path))
+            before=path.read_bytes()
+            target,message=service.run(pcbnew,board,ROOT/'inputs/cube_pcb1/original.brd',folder/'jobs',False)
+            self.assertTrue((target/'carte_fusion_pistes_vias.ulp').is_file())
+            self.assertIn('zones KiCad non transférées ; zones Fusion conservées',message)
+            self.assertIn('0 zone(s) transférée(s)',message)
+            self.assertIn('Zones multiples', (target/'README.txt').read_text(encoding='utf-8'))
+            self.assertTrue(service.run_command(target).startswith("RUN '"))
+            self.assertEqual(path.read_bytes(),before)
+
     def test_source_survives_dialog_reopening_but_not_new_process(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.service(Path(tmp))

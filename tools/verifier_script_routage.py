@@ -12,9 +12,9 @@ import re
 import xml.etree.ElementTree as ET
 
 try:
-    from .kicad_routage_vers_fusion import parse, nodes, field, net
+    from .kicad_routage_vers_fusion import parse, nodes, field, net, zone_transfer_plan
 except ImportError:
-    from kicad_routage_vers_fusion import parse, nodes, field, net
+    from kicad_routage_vers_fusion import parse, nodes, field, net, zone_transfer_plan
 
 
 def verify_conservation(source, delivered, links):
@@ -47,8 +47,27 @@ def check(folder):
         from .polygon_replacement import inventory, guard
     except ImportError:
         from polygon_replacement import inventory, guard
-    replacements = inventory(ET.parse(report['source_brd']).find('./drawing/board'), report['zones'],
-                             {int(k):v for k,v in report['source_layer_names'].items()})
+    dx = float(report['transform']['x_fusion'].split(' - ')[1])
+    sy = float(report['transform']['y_fusion'].split(' - ')[0])
+    # Comme le générateur, associer uniquement les nets établis par les pads.
+    # Une zone isolée avec un nom inconnu doit rester un avertissement.
+    pad_nets = {net(p) for fp in nodes(source, 'footprint') for p in nodes(fp, 'pad') if net(p)}
+    net_map = {name:report['net_name_mapping'].get(name, name) for name in pad_nets}
+    zones, replacements, limitation = zone_transfer_plan(
+        source, ET.parse(report['source_brd']).find('./drawing/board'),
+        report['layer_mapping'], net_map,
+        lambda xy:[round(float(xy[0])-dx,6), round(sy-float(xy[1]),6)],
+        {int(k):v for k,v in report['source_layer_names'].items()})
+    assert report['zones'] == zones, 'Plan des zones altéré'
+    assert report.get('preserve_fusion_zones', False) == (limitation is not None), 'Conservation des zones altérée'
+    assert report.get('zone_transfer_limitation') == limitation, 'Diagnostic des zones altéré'
+    if limitation is not None:
+        # Aucune sélection de polygones ou suppression ne doit se cacher dans
+        # un livrable annoncé comme conservant les zones de la cible.
+        assert not zones and not replacements
+        assert 'setgroup(' not in code and 'clrgroup(' not in code, 'Sélection destructive malgré conservation des zones'
+        assert 'Polygone deja present' not in code, 'Conservation des zones bloquée dans le RUN'
+        assert any('Zones KiCad non transférées' in w for w in report.get('warnings', [])), 'Avertissement des zones absent'
     assert report.get('replaced_polygons', []) == replacements, 'Inventaire des polygones à remplacer altéré'
     if replacements:
         assert '\n'.join(guard(replacements)) in code, 'Protection des polygones cible altérée'
@@ -158,7 +177,7 @@ def check(folder):
     expected_vias = collections.Counter((net(v), tuple(round(float(x),6) for x in field(v,'at')), float(field(v,'size')[0]), float(field(v,'drill')[0])) for v in nodes(source,'via'))
     # Relire les contours depuis KiCad, indépendamment de la liste du rapport.
     expected_zones = collections.Counter()
-    for z in nodes(source, 'zone'):
+    for z in ([] if limitation is not None else nodes(source, 'zone')):
         vertices = tuple(tuple(round(float(v),6) for v in p[1:]) for p in field(nodes(z,'polygon')[0],'pts'))
         cp = nodes(z,'connect_pads')[0]
         expected_zones[(net(z), field(z,'layer')[0], float(field(z,'min_thickness')[0]),

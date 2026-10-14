@@ -24,6 +24,50 @@ ZONE = '''(zone (net "GND") (layer "B.Cu")
 
 
 class ZoneTests(unittest.TestCase):
+    def test_zone_limits_deliver_routing_without_polygon_changes(self):
+        # Exerciser les deux verrous : analyse KiCad et remplacement Fusion.
+        # Un cas avec une zone valide avant une zone refusée interdit aussi
+        # un transfert partiel silencieux.
+        variants = [ZONE+ZONE, ZONE.replace('connect_pads yes','connect_pads no'),
+                    ZONE.replace('island_removal_mode 0','island_removal_mode 2'),
+                    ZONE.replace('(zone','(zone (keepout (tracks not_allowed))'),
+                    ZONE.replace('(polygon','(polygon (pts (xy 1 1) (xy 2 1) (xy 2 2))) (polygon'),
+                    ZONE+ZONE.replace('B.Cu','F.Cu').replace('connect_pads yes','connect_pads no'),
+                    ZONE, '', ZONE.replace('"GND"','"UNKNOWN_ZONE_NET"')]
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root=Path(tmp)
+            original=connected_fixture((ROOT/'inputs/cube_pcb1/route.kicad_pcb').read_text(encoding='utf-8'))
+            for i,variant in enumerate(variants):
+                with self.subTest(variant=i):
+                    pcb=root/f'zone{i}.kicad_pcb'
+                    pcb.write_text(original.rstrip()[:-1]+variant+')',encoding='utf-8')
+                    tree=ET.parse(ROOT/'inputs/cube_pcb1/original.brd')
+                    if i in (6,7):
+                        signal=next(s for s in tree.findall('.//signals/signal') if s.get('name')=='GND')
+                        polygon=ET.SubElement(signal,'polygon',layer='16',width='0.1')
+                        for x,y in [(0,0),(10,0),(9,10),(0,10)]:
+                            ET.SubElement(polygon,'vertex',x=str(x),y=str(y))
+                    brd=root/f'source{i}.brd';tree.write(brd)
+                    before=(pcb.read_bytes(),brd.read_bytes())
+                    out=root/f'resultat{i}'
+                    main([str(pcb),str(brd),'--output',str(out)])
+                    check(out)
+                    report=json.loads((out/'rapport_conversion.json').read_text(encoding='utf-8'))
+                    self.assertTrue(report['preserve_fusion_zones'])
+                    self.assertEqual(report['zones_transferred'],0)
+                    self.assertEqual(report['replaced_polygons'],[])
+                    ulp=out/report['ulp_filename'];code=ulp.read_text()
+                    self.assertNotIn('POLYGON ',code)
+                    self.assertNotIn('DELETE ',code)
+                    self.assertNotIn('setgroup(',code)
+                    verified=json.loads((out/'verification_script.json').read_text())
+                    self.assertTrue(all(c['segments_exact']>0 and c['vias_exact']>0 for c in verified['checks']))
+                    self.assertEqual(before,(pcb.read_bytes(),brd.read_bytes()))
+                    # Le vérificateur doit interdire une suppression injectée.
+                    ulp.write_text(code.replace('GRID MM;','DELETE (>0 0);'))
+                    with self.assertRaises(AssertionError):
+                        check(out)
+
     def test_replacement_inventory_rejects_unmatched_and_complex_sources(self):
         xml = '<board><signals><signal name="GND"><polygon layer="16" width="0.1"><vertex x="0" y="0"/><vertex x="5" y="0"/><vertex x="5" y="5"/><vertex x="0" y="5"/></polygon></signal></signals></board>'
         zone = [dict(net='GND', layer=16)]

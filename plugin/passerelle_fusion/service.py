@@ -74,7 +74,7 @@ def run(pcbnew, board, brd, destination, rules):
                    'Elle vérifie la carte, génère le script et applique les pistes, vias et zones prises en charge.\n'
                    'Le routage des nets concernés est remplacé. Contrôler ensuite le DRC Fusion.\n'
                    'Les contacts non prouvés restent inchangés. Application 4/6 couches non prise en charge.')
-        if report['zones_kicad']:
+        if report.get('zones_transferred', report['zones_kicad']):
             message += ('\nChaque zone conserve son contour, son net, son isolation et ses connexions directes. '
                         'Une seule zone par couche est acceptée ; sa priorité est normalisée sans concurrence sur cette couche. '
                         'Fusion recalcule le cuivre avec ses règles : vérifier le remplissage et le DRC. '
@@ -84,10 +84,12 @@ def run(pcbnew, board, brd, destination, rules):
         warnings = report.get('warnings', []) + source_report['warnings']
         warning_text = '\n'.join('Avertissement : '+warning for warning in warnings)
         (output/'README.txt').write_text(message+'\n'+warning_text, encoding='utf-8')
-        message = (f"Prêt : {report['segments_kicad']} segments, {report['vias_kicad']} vias, {report['zones_kicad']} zone(s).\n"
+        message = (f"Prêt : {report['segments_kicad']} segments, {report['vias_kicad']} vias, {report.get('zones_transferred', report['zones_kicad'])} zone(s) transférée(s).\n"
                    'Copiez la commande RUN dans le PCB cible Fusion.\n'
                    'Le routage concerné sera remplacé. Vérifiez le remplissage et le DRC.')
         unresolved = len(report.get('unresolved_junctions', []))
+        if report.get('preserve_fusion_zones'):
+            message += '\nAttention : zones KiCad non transférées ; zones Fusion conservées.'
         if unresolved:
             message += f'\nAttention : {unresolved} contact(s) non résolu(s), laissés inchangés.'
         if warnings:

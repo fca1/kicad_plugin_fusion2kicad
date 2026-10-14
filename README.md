@@ -85,8 +85,13 @@ couche cuivre, avec contour
 droit sans trou, connexions directes et suppression des îlots toujours/jamais,
 disposent d'une conversion en polygones électriques Fusion. Sans concurrence
 sur une même couche, la priorité KiCad est normalisée au rang Fusion 1.
-Plusieurs zones sur une même couche restent refusées. Les autres options sont refusées
-explicitement. Le contour, le net, la couche et les paramètres sont transmis ;
+Si une zone ou le remplacement des polygones source dépasse cette couverture
+(zones multiples sur une couche, thermiques, trous, contour source complexe…),
+l'ULP des pistes et vias est fourni avec un avertissement : **aucune zone KiCad
+n'est transférée et les zones Fusion sont conservées**. Le résultat du plugin
+indique cette limite ; le rapport précise son motif et les nombres de zones
+source et transférées. Aucun transfert partiel de zones n'est effectué.
+Pour les zones prises en charge, le contour, le net, la couche et les paramètres sont transmis ;
 Fusion recalcule le remplissage selon ses règles, sans recopier le cuivre en cache
 de KiCad. Contrôler ensuite le DRC et la connectivité. Les polygones source
 rectangulaires sans arc peuvent être remplacés si chaque net/couche possède une
@@ -94,7 +99,11 @@ zone de destination. L'ULP vérifie les contours, largeurs, nets, couches et nom
 sur la cible avant de grouper exclusivement ces polygones pour suppression.
 Le SCR public relance l'ULP et ses contrôles au moment de l'application ; le
 fichier `.body.scr` est interne et ne doit jamais être lancé directement.
-Tout polygone absent, supplémentaire ou de contour différent est refusé.
+Lors d'un remplacement pris en charge, tout polygone cible absent,
+supplémentaire ou de contour différent arrête l'application avant modification.
+En conservation des zones, RIPUP laisse leurs contours et paramètres en place ;
+RATSNEST recalcule leur remplissage après le retour du routage. Voir la
+[référence Autodesk RIPUP/RATSNEST](https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-CLI-R.htm).
 Essai réel sur la copie `diagnostic_zone` : ULP compilé et exécuté, contour et
 paramètres GND concordants, 164/164 vias, couverture des pistes conservée, aucun
 chevelu GND. Le DRC conserve 47 erreurs (dont 3 chevelus CHARGE-) et 39 warnings :
