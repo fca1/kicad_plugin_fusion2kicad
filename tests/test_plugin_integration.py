@@ -36,7 +36,10 @@ class PluginIntegrationTests(unittest.TestCase):
                 first.Layout()
                 self.assertFalse(hasattr(first,'details'))
                 self.assertFalse(hasattr(first,'mode'))
-                controls=(first.brd,first.go,first.return_button,first.command,first.copy,first.copy_result,first.result)
+                self.assertEqual(first.folder.GetPath(), '')
+                for button in (first.go,first.return_button,first.copy,first.open,first.copy_result):
+                    self.assertFalse(button.IsEnabled())
+                controls=(first.brd,first.go,first.return_button,first.command,first.copy,first.folder,first.copy_result,first.result)
                 self.assertEqual([c.GetPosition().y for c in controls], sorted(c.GetPosition().y for c in controls))
                 for control in controls:
                     self.assertLessEqual(control.GetRect().GetBottom(), control.GetParent().GetClientSize().height)
@@ -50,22 +53,45 @@ class PluginIntegrationTests(unittest.TestCase):
                     clipboard.Flush.assert_called_once()
 
                 first.brd.SetPath(source)
+                first.on_source_changed(MagicMock())
+                self.assertEqual(first.folder.GetPath(), str(Path(source).parent))
+                self.assertTrue(first.go.IsEnabled())
+                self.assertTrue(first.return_button.IsEnabled())
+                custom=str(Path(tmp)/'destination choisie')
+                first.folder.SetPath(custom)
+                first.on_folder_changed(MagicMock())
+                # Changer la source conserve le choix manuel et invalide l'ancien RUN.
+                first.command.SetValue("RUN 'ancien.ulp';")
+                first.target=Path(tmp)/'ancien'
+                first.brd.SetPath(str(ROOT/'inputs/cube_pcb1/route.kicad_pcb'))
+                first.on_source_changed(MagicMock())
+                self.assertEqual(first.folder.GetPath(),custom)
+                self.assertFalse(first.go.IsEnabled())
+                self.assertFalse(first.copy.IsEnabled())
+                self.assertEqual(first.command.GetValue(),'')
+                first.brd.SetPath(source)
+                first.on_source_changed(MagicMock())
                 with patch.object(first, 'EndModal'):
                     first.on_close(None)
                 first.Destroy()
                 second = action.BridgeDialog(None)
                 self.assertEqual(second.brd.GetPath(), source)
+                self.assertEqual(second.folder.GetPath(),custom)
                 # Un autre processus importe le même paquet sans sélection.
                 code = ('import sys; sys.path.insert(0, '+repr(str(Path(tmp)/'bundle'))+'); '
                         'from passerelle_fusion.action import _session_source; '
                         'assert _session_source == ""')
                 subprocess.run([sys.executable, '-c', code], check=True)
                 second.brd.SetPath('')
+                second.on_source_changed(MagicMock())
+                self.assertEqual(second.folder.GetPath(),'')
+                self.assertFalse(second.go.IsEnabled())
                 with patch.object(second, 'EndModal'):
                     second.on_close(None)
                 second.Destroy()
                 third = action.BridgeDialog(None)
                 self.assertEqual(third.brd.GetPath(), '')
+                self.assertEqual(third.folder.GetPath(), '')
                 third.Destroy()
             app.ProcessPendingEvents()
 

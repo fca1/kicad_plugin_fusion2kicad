@@ -15,6 +15,7 @@ from .version import display_version
 # La sélection appartient à la session de cet éditeur, pas à une carte ni à
 # une configuration persistante. Un nouveau processus repart donc vide.
 _session_source = ''
+_session_folder = ''
 
 
 class BridgeDialog(wx.Dialog):
@@ -34,9 +35,6 @@ class BridgeDialog(wx.Dialog):
         layout.Add(wx.StaticText(panel,label='1. Source Fusion (.brd ou .fbrd obligatoire)'),0,wx.LEFT|wx.TOP,10)
         self.brd = wx.FilePickerCtrl(panel,path=_session_source,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
-        layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT,10)
-        self.folder = wx.DirPickerCtrl(panel,path=str(Path(name).parent if name else Path.home()),style=wx.DIRP_USE_TEXTCTRL)
-        layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
         self.go=wx.Button(panel,label='2. Préparer vers KiCad — ouvrir KRT')
         layout.Add(self.go,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
         layout.Add(wx.StaticText(panel,label='Importer la source dans une copie, puis choisir le routage dans KRT.'),0,wx.LEFT|wx.BOTTOM,10)
@@ -54,6 +52,13 @@ class BridgeDialog(wx.Dialog):
         close=wx.Button(panel,wx.ID_CLOSE,label='Fermer')
         for button in (self.open,close): buttons.Add(button,0,wx.ALL,5)
         layout.Add(buttons,0,wx.ALIGN_RIGHT|wx.LEFT|wx.RIGHT,10)
+        layout.Add(wx.StaticText(panel,label='Dossier des résultats'),0,wx.LEFT|wx.TOP,10)
+        initial_folder = _session_folder if _session_source else ''
+        if _session_source and not initial_folder:
+            initial_folder = str(Path(_session_source).parent)
+        self.folder = wx.DirPickerCtrl(panel,path=initial_folder,style=wx.DIRP_USE_TEXTCTRL)
+        self._suggested_folder = str(Path(_session_source).parent) if _session_source else ''
+        layout.Add(self.folder,0,wx.EXPAND|wx.ALL,10)
         result_heading=wx.BoxSizer(wx.HORIZONTAL)
         result_heading.Add(wx.StaticText(panel,label='Résultat'),1,wx.ALIGN_CENTER_VERTICAL)
         self.copy_result=wx.Button(panel,label='Copier le résultat')
@@ -62,6 +67,7 @@ class BridgeDialog(wx.Dialog):
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
         self.copy_result.Bind(wx.EVT_BUTTON,self.copy_result_text)
+        self.result.Bind(wx.EVT_TEXT,self.on_result_changed)
         panel.SetSizer(layout)
         outer=wx.BoxSizer(wx.VERTICAL);outer.Add(panel,1,wx.EXPAND);self.SetSizer(outer)
         self.SetMinSize((700,660))
@@ -73,6 +79,12 @@ class BridgeDialog(wx.Dialog):
         self.Bind(wx.EVT_CLOSE,self.on_close)
         self.close_button=close
         close.Bind(wx.EVT_BUTTON,self.on_close)
+        self.brd.Bind(wx.EVT_FILEPICKER_CHANGED,self.on_source_changed)
+        # Le champ texte permet aussi de saisir ou effacer directement le chemin.
+        self.brd.GetTextCtrl().Bind(wx.EVT_TEXT,self.on_source_changed)
+        self.folder.Bind(wx.EVT_DIRPICKER_CHANGED,self.on_folder_changed)
+        self.folder.GetTextCtrl().Bind(wx.EVT_TEXT,self.on_folder_changed)
+        self.update_actions()
         self.CentreOnParent()
 
     def on_close(self,event):
@@ -83,9 +95,44 @@ class BridgeDialog(wx.Dialog):
         self.EndModal(wx.ID_CLOSE)
 
     def remember_source(self):
-        global _session_source
+        global _session_source, _session_folder
         # Mémoriser aussi le champ vide : l'effacement volontaire doit rester.
         _session_source = self.brd.GetPath()
+        _session_folder = self.folder.GetPath() if _session_source else ''
+
+    def on_source_changed(self,event):
+        source = self.brd.GetPath()
+        folder = self.folder.GetPath()
+        # Suivre la source uniquement si le dossier est encore la suggestion ;
+        # une destination choisie par l'utilisateur ne doit pas être écrasée.
+        if not source or not folder or folder == self._suggested_folder:
+            self.folder.SetPath(str(Path(source).parent) if source else '')
+        self._suggested_folder = str(Path(source).parent) if source else ''
+        self.target=None
+        self.command.Clear()
+        self.remember_source()
+        self.update_actions()
+        event.Skip()
+
+    def on_folder_changed(self,event):
+        self.remember_source()
+        self.update_actions()
+        event.Skip()
+
+    def on_result_changed(self,event):
+        self.copy_result.Enable(bool(self.result.GetValue()))
+        event.Skip()
+
+    def update_actions(self):
+        source=Path(self.brd.GetPath())
+        ready=(self.process is None and source.is_file()
+               and source.suffix.lower() in ('.brd','.fbrd') and bool(self.folder.GetPath()))
+        self.go.Enable(ready)
+        self.return_button.Enable(ready)
+        self.copy.Enable(ready and bool(self.command.GetValue()))
+        self.command.Enable(ready and bool(self.command.GetValue()))
+        self.open.Enable(ready and self.target is not None)
+        self.copy_result.Enable(bool(self.result.GetValue()))
 
     def open_result(self,event=None):
         if self.target and self.target.suffix=='.kicad_pro':
@@ -118,7 +165,7 @@ class BridgeDialog(wx.Dialog):
             except OSError: pass
             return
         self.timer.Stop();self.log.close();self.process=None
-        for control in (self.go,self.return_button,self.brd,self.folder,self.close_button): control.Enable()
+        for control in (self.brd,self.folder,self.close_button): control.Enable()
         try:
             result=json.loads((self.job/'result.json').read_text(encoding='utf-8'))
             self.result.SetValue(result['message'])
@@ -128,6 +175,7 @@ class BridgeDialog(wx.Dialog):
                     open_board(pcbnew,self.target,with_krt=result.get('open_krt',False))
         except Exception as error:
             self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
+        self.update_actions()
 
     def prepare(self,event,operation):
         self.remember_source()
@@ -139,6 +187,8 @@ class BridgeDialog(wx.Dialog):
             source=Path(self.brd.GetPath())
             if not source.is_file() or source.suffix.lower() not in ('.brd','.fbrd'):
                 raise ValueError('Sélectionner un fichier source Fusion .brd ou .fbrd.')
+            if not self.folder.GetPath():
+                raise ValueError('Choisir un dossier des résultats.')
             if operation=='to_kicad':
                 self.start_worker()
                 return
@@ -158,7 +208,7 @@ class BridgeDialog(wx.Dialog):
             print(traceback.format_exc())
         finally:
             if self.process is None:
-                self.go.Enable();self.return_button.Enable()
+                self.update_actions()
 
     def copy_command(self,event):
         self.copy_text(self.command.GetValue())

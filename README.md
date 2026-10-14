@@ -331,3 +331,8 @@ sélection n’est enregistrée sur disque.
 
 Le retour présente un résumé et les contacts non résolus éventuels. Les notices et rapports contenant les avertissements complets se trouvent dans
 le dossier indiqué dans le résultat.
+
+Sans source BRD/FBRD valide, les préparations sont grisées et le dossier des
+résultats est vide au départ. Choisir la source propose son dossier parent ;
+une destination choisie manuellement est conservée pendant la session. Le
+champ Dossier des résultats est juste au-dessus de Résultat et de sa copie.

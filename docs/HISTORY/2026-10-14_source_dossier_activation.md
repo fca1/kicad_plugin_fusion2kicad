@@ -1,0 +1,8 @@
+
+## 14 octobre 2026 — Activation conditionnelle et dossier des résultats
+
+Correction demandée par l’utilisateur : préparations grisées sans source ; aucun dossier prérempli indépendamment de la source ; proposer le dossier parent du BRD/FBRD, modifiable ; déplacer le dossier juste avant Résultat et Copier le résultat. Autorisation : suite du périmètre IHM explicitement autorisé par « go », précisé directement par ce message.
+Cause confirmée avant modification : action.py construit les deux boutons actifs sans liaison aux événements source, les réactive inconditionnellement après préparation, et initialise DirPickerCtrl depuis la carte KiCad ouverte ou Path.home(). Lecture du code, sans nouvelle reproduction manuelle dans l’éditeur utilisateur.
+Implémentation : liaison à la sélection et à la saisie/effacement du chemin source, activation uniquement si fichier BRD/FBRD existant et dossier renseigné, effacement du RUN et invalidation de l’ancien résultat à changement de source. Dossier initial vide sans source ; suggestion du dossier parent à la sélection, choix manuel conservé et mémorisé avec la source pendant la session ; effacement source remet le dossier à vide. Dossier déplacé au-dessus du résultat et de sa copie. Copie du résultat inactive quand le résultat est vide. Tests wx ciblés en cours ; aucune logique de conversion du cuivre changée, aucun RUN/DRC Fusion ni publication.
+
+Validation : 16 tests réussis sous Python KiCad, dont contrôles wx réels (activation, source invalide, effacement, dossier suggéré/personnalisé, réouverture et disposition). git diff --check réussi.
