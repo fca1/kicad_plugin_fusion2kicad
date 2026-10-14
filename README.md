@@ -348,3 +348,13 @@ Le hash exporté dans l'archive détermine la révision ; le HEAD actuel du dép
 source n'est pas utilisé à sa place. `_version.json` est embarqué dans le ZIP ;
 Git n'est pas nécessaire sur le poste KiCad. Hors paquet, le titre indique
 `développement (non assemblé)`.
+
+## Source Fusion pendant la session
+
+Le dialogue conserve la source sélectionnée tant que le même éditeur PCB reste
+ouvert, y compris si vous fermez puis rouvrez le plugin. Effacer le champ est
+également mémorisé. Un nouvel éditeur PCB repart avec un champ vide ; aucune
+sélection n’est enregistrée sur disque.
+
+Le retour présente un résumé et les contacts non résolus éventuels. Le bouton
+**Détails** ouvre la notice contenant les avertissements complets du transfert.

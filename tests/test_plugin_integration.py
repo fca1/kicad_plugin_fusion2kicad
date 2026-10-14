@@ -24,6 +24,35 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(pcbnew, 'Exécuter avec le Python KiCad pour tester le plugin')
 class PluginIntegrationTests(unittest.TestCase):
+    def test_source_survives_dialog_reopening_but_not_new_process(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.service(Path(tmp))
+            action = importlib.import_module('passerelle_fusion.action')
+            app = action.wx.GetApp() or action.wx.App(False)
+            source = str(ROOT/'inputs/cube_pcb1/original.brd')
+            with patch.object(action.pcbnew, 'GetBoard', return_value=None):
+                first = action.BridgeDialog(None)
+                self.assertEqual(first.brd.GetPath(), '')
+                first.brd.SetPath(source)
+                with patch.object(first, 'EndModal'):
+                    first.on_close(None)
+                first.Destroy()
+                second = action.BridgeDialog(None)
+                self.assertEqual(second.brd.GetPath(), source)
+                # Un autre processus importe le même paquet sans sélection.
+                code = ('import sys; sys.path.insert(0, '+repr(str(Path(tmp)/'bundle'))+'); '
+                        'from passerelle_fusion.action import _session_source; '
+                        'assert _session_source == ""')
+                subprocess.run([sys.executable, '-c', code], check=True)
+                second.brd.SetPath('')
+                with patch.object(second, 'EndModal'):
+                    second.on_close(None)
+                second.Destroy()
+                third = action.BridgeDialog(None)
+                self.assertEqual(third.brd.GetPath(), '')
+                third.Destroy()
+            app.ProcessPendingEvents()
+
     def test_unresolved_contacts_warn_without_blocking_return(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -38,8 +67,10 @@ class PluginIntegrationTests(unittest.TestCase):
             self.assertTrue((target/report['ulp_filename']).is_file())
             if report['unresolved_junctions']:
                 self.assertTrue((target/'diagnostic_jonctions.json').is_file())
-            self.assertIn('Avertissement :', message)
-            self.assertIn(report['warnings'][0], message)
+            self.assertIn('voir Détails', message)
+            self.assertNotIn(report['warnings'][0], message)
+            if report['unresolved_junctions']:
+                self.assertIn('contact(s) non résolu(s)', message)
             self.assertIn(report['warnings'][0], (target/'README.txt').read_text(encoding='utf-8'))
             verification = json.loads((target/'verification_script.json').read_text())
             self.assertTrue(verification['checks_passed'])

@@ -43,6 +43,16 @@ class SourceTests(unittest.TestCase):
             self.assertFalse(report['translated'])
             self.assertEqual(target.read_bytes(),data)
 
+    def test_only_stack_metadata_mentions_physical_stack(self):
+        root = board()
+        for tag in ('layerstackup', 'namedviews', 'sketches', 'constructions'):
+            ET.SubElement(root.find('.//board'), tag)
+        _, report = translate(root)
+        metadata = [w for w in report['warnings'] if w.startswith('Métadonnée')]
+        self.assertEqual(len(metadata), 4)
+        for warning in metadata:
+            self.assertEqual('empilement physique' in warning, 'layerstackup' in warning)
+
     def test_ambiguous_archive_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'two.fbrd'

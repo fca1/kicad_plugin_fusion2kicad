@@ -15,6 +15,10 @@ from .version import display_version
 PREPARE_KRT = 0
 PREPARE_RETURN = 1
 
+# La sélection appartient à la session de cet éditeur, pas à une carte ni à
+# une configuration persistante. Un nouveau processus repart donc vide.
+_session_source = ''
+
 
 class BridgeDialog(wx.Dialog):
     def __init__(self, parent):
@@ -31,7 +35,7 @@ class BridgeDialog(wx.Dialog):
         current.SetToolTip(name)
         layout.Add(current,0,wx.EXPAND|wx.ALL,8)
         layout.Add(wx.StaticText(panel,label='Source Fusion (.brd / .fbrd) — vide : PCB actif'),0,wx.LEFT|wx.TOP,8)
-        self.brd = wx.FilePickerCtrl(panel,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
+        self.brd = wx.FilePickerCtrl(panel,path=_session_source,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
         self.mode = wx.RadioBox(panel,label='Opération',choices=[
             'Préparer la carte et ouvrir le dialogue KRT',
@@ -82,7 +86,13 @@ class BridgeDialog(wx.Dialog):
         if self.process is not None:
             if isinstance(event,wx.CloseEvent): event.Veto()
             return
+        self.remember_source()
         self.EndModal(wx.ID_CLOSE)
+
+    def remember_source(self):
+        global _session_source
+        # Mémoriser aussi le champ vide : l'effacement volontaire doit rester.
+        _session_source = self.brd.GetPath()
 
     def open_result(self,event=None):
         if self.target and self.target.suffix=='.kicad_pro':
@@ -129,6 +139,7 @@ class BridgeDialog(wx.Dialog):
             self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
 
     def prepare(self,event):
+        self.remember_source()
         self.go.Disable();self.open.Disable();self.details.Disable();self.target=None
         self.diagnostic_folder=None
         run.last_job=None
