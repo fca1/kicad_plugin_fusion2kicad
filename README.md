@@ -17,12 +17,11 @@ dans Fusion sur ces objets ; aucun DRC n'est automatiquement approuvé.
 Le vérificateur contrôle indépendamment la conservation des axes source par
 net/couche/largeur, les capsules ajoutées et les empreintes des fichiers source.
 Les contacts piste/piste non explicités sont aussi signalés, sans bloquer l'ULP.
-Le dialogue permet d'ouvrir le dossier technique après un échec de préparation.
+Le résultat indique le chemin des rapports après un échec de préparation.
 
 Le RUN revalide les anciennes classes et les formes des pads. L'ULP ne dispose
 pas des règles modernes : si elles ont changé, repréparer le retour et vérifier
-le DRC. Le parcours compagnon conserve son contrôle intégral de l'empreinte BRD
-avant application. La revalidation complète des règles modernes au RUN manuel
+le DRC. La revalidation complète des règles modernes au RUN manuel
 reste une limite ; elle n'est pas annoncée comme réalisée.
 
 Validation locale : suite de tests avec `D:/kicad/bin/python.exe -B -m unittest
@@ -44,20 +43,22 @@ La préparation KRT importe une carte Fusion, même si la carte KiCad ouverte
 est vide. Le retour capture la carte KiCad ouverte, y compris ses
 modifications non enregistrées.
 
-Deux opérations sont disponibles :
+Les étapes sont disposées dans l’ordre du travail :
 
-1. **Préparer la carte et ouvrir le dialogue KRT** : sélectionner un BRD/FBRD,
-   ou laisser le champ vide pour lire le PCB actif via le compagnon Fusion.
-   Le projet importé s’ouvre avec ses règles dans un nouvel éditeur KiCad,
-   puis le dialogue KRT permet de choisir le routage et ses paramètres.
-2. **Préparer le retour des pistes et vias vers Fusion** : depuis la carte
-   KiCad routée, sélectionner le BRD/FBRD source et préparer le livrable.
-   Copier la commande RUN dans le PCB cible ouvert dans Fusion. L’ULP vérifie
-   la cible puis applique le routage ; contrôler le remplissage et le DRC.
+1. **Source Fusion** : choisir un fichier `.brd` ou `.fbrd` obligatoire et le
+   dossier des résultats.
+2. **Préparer vers KiCad — ouvrir KRT** : importer la source et ses règles
+   dans une copie ouverte dans un nouvel éditeur ; choisir le routage dans KRT.
+3. **Préparer depuis KiCad — générer le retour Fusion** : depuis l’éditeur de
+   la carte routée, sélectionner la même source et préparer l’ULP.
+4. **Copier la commande RUN** : coller puis exécuter cette commande dans le PCB
+   cible Fusion. L’ULP vérifie la cible puis applique le routage ; contrôler le
+   remplissage et le DRC.
 
-Les anciens choix séparés d’application automatique, de création de projet
-et de transfert des règles ont été retirés de l’interface. L’import et les
-règles nécessaires à la préparation KRT restent intégrés à ce parcours.
+La zone **Résultat** est en bas du dialogue, avec **Copier le résultat** pour
+copier son texte complet. Le bouton Détails a été supprimé ; les notices et
+rapports restent dans le dossier indiqué dans le résultat. Aucun accès au PCB
+actif de Fusion ni aucune application automatique par un complément n’est fourni.
 
 L'import direct utilise `kicad-cli` de KiCad 10 installé avec l'éditeur, dans un
 processus séparé. Le rapport de l'importeur est conservé dans `rapport_import.json`
@@ -255,53 +256,25 @@ déplacement du dépôt, régénérer le rapport avant d'exécuter le vérificat
 Pour reprendre le projet, lire [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md),
 [DECISIONS](docs/DECISIONS.md), puis [STATUS](docs/STATUS.md).
 
-## Parcours automatique Fusion ↔ KiCad
+## Préparation KRT et retour manuel
 
-Le plugin propose « Préparer la carte et ouvrir le dialogue KRT » : laisser le
-BRD vide pour exporter le PCB actif de Fusion, ou sélectionner un BRD existant.
-Il crée une copie, transfère les règles, puis ouvre sa carte dans un nouvel
-éditeur et affiche la boîte de dialogue native KiCad Routing Tools. Choisir
-les nets, le routage et les paramètres dans KRT, puis démarrer le routage.
-La passerelle ne lance aucun routage à cette étape et n'impose pas les options
-CLI du précédent parcours. Fermer KRT permet aussi d'inspecter la carte d'abord.
-Les contrôles avant retour Fusion restent actifs, quels que soient les choix KRT.
-L'éditeur initial et ses modifications restent ouverts. Le plugin KiCad Routing
-Tools complet doit être installé. Si un dialogue KiCad de démarrage retarde le
-chargement plus d'une minute, ouvrir KRT avec son bouton après l'avoir fermé.
+La préparation vers KiCad crée une copie du projet et ouvre le dialogue KRT
+dans un nouvel éditeur. L’éditeur initial reste ouvert. Le plugin KiCad Routing
+Tools complet doit être installé. Si un dialogue de démarrage retarde le
+chargement plus d’une minute, ouvrir KRT avec son bouton après l’avoir fermé.
 
-« Appliquer la carte ouverte dans Fusion » capture les modifications KiCad,
-relit la cible Fusion, contrôle les dimensions et le DRC KiCad, puis prépare
-l'ULP. Le compagnon conserve un BRD avant application, contrôle l'identité et
-l'empreinte du contenu, exécute le retour et le DRC Fusion, et conserve un BRD
-après application et le rapport. Il n'enregistre pas le document cloud Fusion.
-Les erreurs DRC, connexions restantes et dimensions insuffisantes bloquent
-l'application automatique. Un délai dépassé exige de vérifier l'état de Fusion
-avant une nouvelle tentative. Les modes manuels restent disponibles.
-
-Installer le dossier `PasserelleKiCad` produit par `tools/build_plugin.py` dans
-`%APPDATA%/Autodesk/Autodesk Fusion 360/API/AddIns/`, puis démarrer ce complément
-via Scripts et compléments. Les échanges utilisent des fichiers locaux sous
-`%LOCALAPPDATA%/PasserelleFusion`, sans serveur réseau. Le PCB cible doit rester
-actif pendant l'opération. Retour automatique limité aux deux couches et aux
-restrictions du convertisseur (zones, arcs, correspondance des contacts).
-
-Validation du 12 octobre 2026 : 43 tests réussis et routage réel sur copie de
-cube_pcb1_unrouted.brd : 635 segments, 124 vias, zéro non-connecté. Toutes les
-largeurs de pistes passent ; six vias KRT sont trop petits pour leur classe.
-37 erreurs DRC subsistent. Le résultat est destiné au diagnostic, son retour
-automatique est refusé. Ceci ne constitue pas une validation de fabrication.
-La recette native du compagnon a réussi sur une copie dédiée (ULP, SCRIPT,
-exports avant/après, DRC terminé). Elle relève 86 erreurs, dont 8 Air Wire :
-ce résultat valide l’enchaînement, pas la conformité. Le parcours utilisateur
-refuse cette carte avant écriture. Voir docs/HISTORY/2026-10-12_automatisation.md.
-
+La préparation depuis KiCad capture le PCB routé ouvert, y compris ses
+modifications non enregistrées, et génère un ULP. Le retour dans Fusion se fait
+uniquement par copie de la commande RUN et exécution manuelle dans le PCB cible.
+Le complément PasserelleKiCad et son client ont été retirés des sources et de
+l’assemblage. Aucune installation Fusion n’est requise pour le plugin.
+Les anciennes recettes du compagnon restent archivées dans docs/HISTORY.
 
 ## Import de fichiers BRD et FBRD
 
 Le sélecteur du plugin accepte les deux formats. Un seul fichier suffit : les
 règles modernes sont lues lorsqu'elles y figurent. Un export EAGLE qui les a
 supprimées ne permet pas de retrouver le minimum et la préférence distincts.
-Le parcours automatique depuis Fusion utilise toujours cet export EAGLE.
 
 `tools/fusion_source.py` constitue le module traducteur séparé. Il produit un
 BRD normalisé pour l'importeur, conserve le fichier original et le XML embarqué,
@@ -356,5 +329,5 @@ ouvert, y compris si vous fermez puis rouvrez le plugin. Effacer le champ est
 également mémorisé. Un nouvel éditeur PCB repart avec un champ vide ; aucune
 sélection n’est enregistrée sur disque.
 
-Le retour présente un résumé et les contacts non résolus éventuels. Le bouton
-**Détails** ouvre la notice contenant les avertissements complets du transfert.
+Le retour présente un résumé et les contacts non résolus éventuels. Les notices et rapports contenant les avertissements complets se trouvent dans
+le dossier indiqué dans le résultat.

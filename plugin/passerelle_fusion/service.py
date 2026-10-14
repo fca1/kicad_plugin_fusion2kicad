@@ -91,7 +91,7 @@ def run(pcbnew, board, brd, destination, rules):
         if unresolved:
             message += f'\nAttention : {unresolved} contact(s) non résolu(s), laissés inchangés.'
         if warnings:
-            message += '\nLimites du transfert : voir Détails.'
+            message += '\nRapports : '+str(output)
     (job/'capture.json').write_text(json.dumps({'carte_ouverte':str(source),
         'kicad':pcbnew.GetBuildVersion(),'snapshot_inclut_modifications_non_enregistrees':True,
         'source_originale_enregistree':False},ensure_ascii=False,indent=2),encoding='utf-8')

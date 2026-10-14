@@ -33,6 +33,22 @@ class PluginIntegrationTests(unittest.TestCase):
             with patch.object(action.pcbnew, 'GetBoard', return_value=None):
                 first = action.BridgeDialog(None)
                 self.assertEqual(first.brd.GetPath(), '')
+                first.Layout()
+                self.assertFalse(hasattr(first,'details'))
+                self.assertFalse(hasattr(first,'mode'))
+                controls=(first.brd,first.go,first.return_button,first.command,first.copy,first.copy_result,first.result)
+                self.assertEqual([c.GetPosition().y for c in controls], sorted(c.GetPosition().y for c in controls))
+                for control in controls:
+                    self.assertLessEqual(control.GetRect().GetBottom(), control.GetParent().GetClientSize().height)
+                with patch.object(action.wx,'TheClipboard') as clipboard:
+                    clipboard.Open.return_value=True
+                    clipboard.SetData.return_value=True
+                    first.result.SetValue('Résultat de contrôle')
+                    first.copy_result_text(None)
+                    self.assertEqual(clipboard.SetData.call_args.args[0].GetText(),'Résultat de contrôle')
+                    clipboard.Close.assert_called_once()
+                    clipboard.Flush.assert_called_once()
+
                 first.brd.SetPath(source)
                 with patch.object(first, 'EndModal'):
                     first.on_close(None)
@@ -67,7 +83,7 @@ class PluginIntegrationTests(unittest.TestCase):
             self.assertTrue((target/report['ulp_filename']).is_file())
             if report['unresolved_junctions']:
                 self.assertTrue((target/'diagnostic_jonctions.json').is_file())
-            self.assertIn('voir Détails', message)
+            self.assertIn('Rapports :', message)
             self.assertNotIn(report['warnings'][0], message)
             if report['unresolved_junctions']:
                 self.assertIn('contact(s) non résolu(s)', message)
@@ -83,21 +99,19 @@ class PluginIntegrationTests(unittest.TestCase):
             action = importlib.import_module('passerelle_fusion.action')
             dialog = MagicMock()
             dialog.process = None
-            dialog.brd.GetPath.return_value = 'source.fbrd'
+            dialog.brd.GetPath.return_value = str(ROOT/'inputs/cube_pcb1/original.brd')
             dialog.folder.GetPath.return_value = tmp
             target = Path(tmp)/'resultat'
             with patch.object(action.wx, 'BusyCursor', side_effect=contextlib.nullcontext), \
                  patch.object(action, 'run', return_value=(target, 'Retour prêt')) as prepare_return:
-                dialog.mode.GetSelection.return_value = 0
-                action.BridgeDialog.prepare(dialog, None)
+                action.BridgeDialog.prepare(dialog, None, 'to_kicad')
                 dialog.start_worker.assert_called_once()
                 prepare_return.assert_not_called()
 
                 dialog.reset_mock()
-                dialog.mode.GetSelection.return_value = 1
-                action.BridgeDialog.prepare(dialog, None)
+                action.BridgeDialog.prepare(dialog, None, 'from_kicad')
                 dialog.start_worker.assert_not_called()
-                prepare_return.assert_called_once_with(action.pcbnew, dialog.board, 'source.fbrd', tmp, False)
+                prepare_return.assert_called_once_with(action.pcbnew, dialog.board, str(ROOT/'inputs/cube_pcb1/original.brd'), tmp, False)
                 dialog.command.SetValue.assert_called_once_with(action.run_command(target))
                 dialog.copy.Enable.assert_called_once()
 
@@ -106,13 +120,26 @@ class PluginIntegrationTests(unittest.TestCase):
                 dialog.reset_mock()
                 prepare_return.side_effect = ValueError('Source invalide')
                 with patch.object(action, 'print', create=True):
-                    action.BridgeDialog.prepare(dialog, None)
+                    action.BridgeDialog.prepare(dialog, None, 'from_kicad')
                 self.assertIsNone(dialog.target)
                 dialog.command.Clear.assert_called_once()
                 dialog.copy.Disable.assert_called_once()
                 dialog.copy.Enable.assert_not_called()
                 dialog.open.Enable.assert_not_called()
                 dialog.result.SetValue.assert_called_once_with('Source invalide')
+
+    def test_dialog_rejects_empty_source_before_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.service(Path(tmp))
+            action=importlib.import_module('passerelle_fusion.action')
+            dialog=MagicMock();dialog.process=None
+            dialog.brd.GetPath.return_value=''
+            for operation in ('to_kicad','from_kicad'):
+                with patch.object(action,'run') as run, patch.object(action,'print',create=True):
+                    action.BridgeDialog.prepare(dialog,None,operation)
+                run.assert_not_called()
+                dialog.start_worker.assert_not_called()
+                self.assertIn('fichier source',dialog.result.SetValue.call_args.args[0])
 
     def service(self, folder):
         # Les imports différés ne doivent pas pointer vers le paquet temporaire

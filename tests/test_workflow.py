@@ -43,13 +43,15 @@ class WorkflowTests(unittest.TestCase):
         path.write_text('(kicad_pcb (segment (net "UNKNOWN") (width 1)))')
         self.assertFalse(self.workflow.audit_dimensions(path,report)['conforme'])
 
-    def test_stale_bridge_never_submits_request(self):
-        client=importlib.import_module('passerelle_fusion.bridge_client')
-        (self.root/'session.json').write_text(json.dumps({'heartbeat':time.time()-60,'id':'old','token':'old'}))
-        with patch.object(client,'bridge_root',return_value=self.root):
-            with self.assertRaisesRegex(ValueError,'inactive'):
-                client.request('apply',{})
-        self.assertFalse((self.root/'old').exists())
+    def test_source_required_without_fusion_fallback(self):
+        for operation in (self.workflow.prepare_for_krt, self.workflow.prepare_and_route):
+            for source in ('', str(self.root/'absent.brd')):
+                with self.assertRaisesRegex(ValueError, 'fichier source'):
+                    operation(pcbnew,self.root,source)
+        self.assertFalse(hasattr(self.workflow,'apply_to_fusion'))
+        self.assertFalse(hasattr(self.workflow,'export_source'))
+        self.assertFalse((self.root/'bundle/PasserelleKiCad').exists())
+        self.assertFalse((self.root/'bundle/passerelle_fusion/bridge_client.py').exists())
 
     def test_automatic_open_uses_board_and_keeps_current_editor(self):
         project=self.root/'result.kicad_pro';project.write_text('{}')
@@ -102,21 +104,3 @@ class WorkflowTests(unittest.TestCase):
             dialog.schedule_requested_dialog();later.call_args.args[1]()
             show.assert_not_called()
         self.assertEqual(json.loads(target.with_suffix('.krt-dialog.json').read_text())['state'],'timeout')
-
-    def test_bad_dimensions_prevent_any_apply_request(self):
-        job=self.root/'job';job.mkdir()
-        snapshot=job/'board.kicad_pcb';snapshot.write_text('(kicad_pcb (segment (net "POWER") (width 0.2)))')
-        rules={'classes':[{'class':'POWER','after':dict(track_width=.5,clearance=.2,via_diameter=.6,via_drill=.3)}],
-                'assignments':[{'pattern':'POWER','netclass':'POWER'}]}
-        with patch.object(self.workflow,'export_source',return_value={'path':str(job/'source.brd')}), patch.object(self.workflow,'import_board'), patch.object(self.workflow,'transfer',return_value=rules), patch.object(self.workflow,'request') as request:
-            with self.assertRaisesRegex(ValueError,'plus petits'):
-                self.workflow.apply_to_fusion(pcbnew,job,snapshot)
-            request.assert_not_called()
-
-    def test_drc_errors_prevent_any_apply_request(self):
-        job=self.root/'job';job.mkdir()
-        snapshot=job/'board.kicad_pcb';snapshot.write_text('(kicad_pcb)')
-        with patch.object(self.workflow,'export_source',return_value={'path':str(job/'source.brd')}), patch.object(self.workflow,'import_board'), patch.object(self.workflow,'transfer',return_value={'classes':[],'assignments':[]}), patch.object(self.workflow,'drc',return_value={'erreurs':1,'non_connectes':0,'rapport':'drc.json'}), patch.object(self.workflow,'request') as request:
-            with self.assertRaisesRegex(ValueError,'1 erreurs'):
-                self.workflow.apply_to_fusion(pcbnew,job,snapshot)
-            request.assert_not_called()

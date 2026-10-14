@@ -132,15 +132,15 @@ class NeckdownTests(unittest.TestCase):
             import importlib
             action=importlib.import_module('passerelle_fusion.action')
             dialog=MagicMock();dialog.process=None
-            dialog.mode.GetSelection.return_value=1
+            dialog.brd.GetPath.return_value=str(ROOT/'inputs/cube_pcb1/original.brd')
             job=Path(tmp)/'diagnostic';job.mkdir()
             def fail(*args):
                 action.run.last_job=job
                 raise ValueError('Erreur avec rapport')
             with patch.object(action.wx,'BusyCursor',side_effect=contextlib.nullcontext),patch.object(action,'run',side_effect=fail),patch.object(action,'print',create=True):
-                action.BridgeDialog.prepare(dialog,None)
+                action.BridgeDialog.prepare(dialog,None,'from_kicad')
             self.assertEqual(dialog.diagnostic_folder,job)
-            dialog.details.Enable.assert_called_once()
+            self.assertIn(str(job),dialog.result.SetValue.call_args.args[0])
             dialog.open.Enable.assert_not_called()
             dialog.copy.Enable.assert_not_called()
         helper.doCleanups()
