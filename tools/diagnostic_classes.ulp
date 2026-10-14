@@ -1,0 +1,16 @@
+// Lecture seule : distinguer les classes definies des emplacements vides.
+// Aucun exit(command), aucune commande de modification du PCB.
+if (!board) exit(1);
+int total=0, named=0;
+output(filesetext(argv[0], ".diagnostic.txt"), "wt") {
+  board(B) {
+    printf("board=%s\n", B.name);
+    B.classes(C) {
+      total++;
+      if (C.name!="") named++;
+      printf("class=%d name=[%s] width_mm=%.9f drill_mm=%.9f\n", C.number, C.name, u2mm(C.width), u2mm(C.drill));
+    }
+  }
+  printf("total=%d named=%d\n", total, named);
+}
+exit(0);
