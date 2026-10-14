@@ -21,6 +21,7 @@ class BridgeDialog(wx.Dialog):
         super().__init__(parent, title='Passerelle Fusion ↔ KiCad — '+display_version(), size=(700,590),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.target = None
+        self.diagnostic_folder = None
         self.process = None
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -69,6 +70,9 @@ class BridgeDialog(wx.Dialog):
         self.CentreOnParent()
 
     def open_details(self,event=None):
+        if self.diagnostic_folder and not self.target:
+            wx.LaunchDefaultApplication(str(self.diagnostic_folder))
+            return
         if self.target:
             folder = self.target.parent if self.target.suffix=='.kicad_pro' else self.target
             notice = folder/'README.txt'
@@ -96,6 +100,7 @@ class BridgeDialog(wx.Dialog):
         if not python.is_file(): raise ValueError('Python KiCad introuvable.')
         self.log=(job/'execution.log').open('w',encoding='utf-8')
         self.job=job
+        self.diagnostic_folder=job
         self.process=subprocess.Popen([str(python),'-B','-u','-X','utf8',str(Path(__file__).with_name('worker.py')),str(config_path)],
             stdout=self.log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         for control in (self.go,self.mode,self.brd,self.folder,self.close_button): control.Disable()
@@ -110,10 +115,12 @@ class BridgeDialog(wx.Dialog):
             except OSError: pass
             return
         self.timer.Stop();self.log.close();self.process=None
+        self.details.Enable()
         for control in (self.go,self.mode,self.brd,self.folder,self.close_button): control.Enable()
         try:
             result=json.loads((self.job/'result.json').read_text(encoding='utf-8'))
             self.result.SetValue(result['message'])
+            self.details.Enable()
             if result['ok']:
                 self.target=Path(result['target']);self.open.Enable();self.details.Enable()
                 if result.get('open_board'):
@@ -123,6 +130,8 @@ class BridgeDialog(wx.Dialog):
 
     def prepare(self,event):
         self.go.Disable();self.open.Disable();self.details.Disable();self.target=None
+        self.diagnostic_folder=None
+        run.last_job=None
         self.command.Clear();self.copy.Disable()
         try:
             if self.mode.GetSelection()==PREPARE_KRT:
@@ -138,6 +147,8 @@ class BridgeDialog(wx.Dialog):
             self.command.SetValue(run_command(self.target));self.copy.Enable()
         except Exception as error:
             self.result.SetValue(str(error))
+            self.diagnostic_folder=getattr(run,'last_job',None)
+            if self.diagnostic_folder: self.details.Enable()
             # Le diagnostic technique reste disponible dans la console KiCad.
             print(traceback.format_exc())
         finally:

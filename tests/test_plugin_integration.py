@@ -34,9 +34,10 @@ class PluginIntegrationTests(unittest.TestCase):
             target, message = service.run(
                 pcbnew, board, ROOT/'inputs/cube_pcb1/original.brd', root/'jobs', False)
             report = json.loads((target/'rapport_conversion.json').read_text(encoding='utf-8'))
-            self.assertTrue(report['unresolved_junctions'])
+            self.assertTrue(report['covered_neckdowns'] or report['unresolved_junctions'])
             self.assertTrue((target/report['ulp_filename']).is_file())
-            self.assertTrue((target/'diagnostic_jonctions.json').is_file())
+            if report['unresolved_junctions']:
+                self.assertTrue((target/'diagnostic_jonctions.json').is_file())
             self.assertIn('Avertissement :', message)
             self.assertIn(report['warnings'][0], message)
             self.assertIn(report['warnings'][0], (target/'README.txt').read_text(encoding='utf-8'))

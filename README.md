@@ -1,5 +1,34 @@
 # script_krt_fusion
 
+## Raccords recouverts et neck-down du translator
+
+Le retour peut ajouter un court raccord au centre d'un pad/via, avec réduction
+locale de largeur. Une largeur sous le minimum est admise uniquement si la
+capsule complète est déjà contenue dans le cuivre commun KiCad/Fusion : le
+cuivre réel et la largeur des pistes source sont conservés. Le normaliseur
+cherche la plus grande largeur au point de raccordement choisi, arrondie vers
+le bas ; il ne reroute pas les pistes et ne crée pas de cuivre extérieur.
+
+Les minima modernes et leurs priorités sont résolus par signal. Les exceptions
+recouvertes sont détaillées dans `covered_neckdowns` du rapport : largeur source,
+largeur livrée, minimum et longueur. Des erreurs Copper Width peuvent subsister
+dans Fusion sur ces objets ; aucun DRC n'est automatiquement approuvé.
+
+Le vérificateur contrôle indépendamment la conservation des axes source par
+net/couche/largeur, les capsules ajoutées et les empreintes des fichiers source.
+Les contacts piste/piste non explicités sont aussi signalés, sans bloquer l'ULP.
+Le dialogue permet d'ouvrir le dossier technique après un échec de préparation.
+
+Le RUN revalide les anciennes classes et les formes des pads. L'ULP ne dispose
+pas des règles modernes : si elles ont changé, repréparer le retour et vérifier
+le DRC. Le parcours compagnon conserve son contrôle intégral de l'empreinte BRD
+avant application. La revalidation complète des règles modernes au RUN manuel
+reste une limite ; elle n'est pas annoncée comme réalisée.
+
+Validation locale : suite de tests avec `D:/kicad/bin/python.exe -B -m unittest
+discover -s tests -v`. La compilation et le DRC dans Fusion sont des contrôles
+distincts de cette suite.
+
 Retour des pistes et vias calculés avec **KiCad Routing Tools** vers le PCB
 d'origine dans **Fusion Electronics**, sans modifier le schéma ou l'implantation.
 

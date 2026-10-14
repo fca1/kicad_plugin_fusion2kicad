@@ -35,6 +35,10 @@ def run(pcbnew, board, brd, destination, rules):
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
     inputs, output = job/'sources', job/'resultat'
     inputs.mkdir(parents=True)
+    # Le dialogue conserve ce dossier même si la préparation échoue : les
+    # diagnostics ne doivent pas dépendre de l'existence d'un livrable validé.
+    if hasattr(board,'GetFileName'):
+        run.last_job = job
     _, source_report = prepare_source(brd, inputs)
     snapshot = inputs/'carte.kicad_pcb'
     # PCB_IO_MGR.Save sérialise l'état en mémoire sans SaveBoard (qui peut

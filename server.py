@@ -139,9 +139,9 @@ def convert(payload, jobs_root):
     warnings = report['via_fabrication_flags_not_transferred']
     notice = f'''# {name} — retour du routage dans Fusion
 
-VALIDATION PARTIELLE : le nouvel essai cube_pcb1 crée 117/117 vias et conserve le tracé.
-Le DRC Fusion conserve des connexions non reconnues par recouvrement de cuivre.
-Ce livrable ne constitue pas un retour validé électriquement ; diagnostic en cours.
+Vérification locale : conservation des pistes source et preuves des raccords ajoutés.
+Les raccords réduits entièrement recouverts ne changent pas le cuivre réel.
+Le DRC Fusion reste nécessaire après application.
 
 Ouvrir le PCB 2D correspondant au BRD fourni et lancer {report['ulp_filename']}
 avec Automatiser → Exécuter ULP. Le dossier du lanceur doit être accessible en écriture.
@@ -162,7 +162,10 @@ dans le rapport. L'archive téléchargée ne contient pas les sources CAO.
 commandes_audit.txt contient des marqueurs de couches : ce n'est pas un SCR exécutable.
 '''
     (output/'README.md').write_text(notice, encoding='utf-8')
+    with (output/'README.md').open('a',encoding='utf-8') as stream:
+        stream.write('\n'+'\n'.join('Avertissement : '+w for w in report.get('warnings',[]))+'\n')
     files = [report['ulp_filename'], 'README.md', 'rapport_conversion.json', 'verification_script.json', 'commandes_audit.txt']
+    if (output/'diagnostic_jonctions.json').is_file(): files.append('diagnostic_jonctions.json')
     with zipfile.ZipFile(output/'livrables.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         for filename in files:
             archive.write(output/filename, filename)

@@ -64,7 +64,8 @@ class JunctionTests(unittest.TestCase):
                 self.assertEqual(pending, [])
                 self.assertTrue(links)
                 for link in links:
-                    self.assertGreaterEqual(link['width'], link['anchor']['min_width'])
+                    if link['width'] < link['anchor']['min_width']:
+                        self.assertTrue(link['covered_neckdown'])
                     self.assertTrue(contained(link, proof_geometries(link)))
 
     def test_two_real_contacts_refuse_added_copper(self):
@@ -73,9 +74,9 @@ class JunctionTests(unittest.TestCase):
         for case in cases['unresolved']:
             with self.subTest(net=case['net']):
                 with self.assertRaisesRegex(ValueError, 'sans jonction explicite'):
-                    normalize([case['wire']], [case['anchor']])
+                    normalize([case['wire']], [case['anchor']],allow_covered_neckdown=False)
                 pending = []
-                result, links = normalize([case['wire']], [case['anchor']], pending)
+                result, links = normalize([case['wire']], [case['anchor']], pending,allow_covered_neckdown=False)
                 self.assertEqual(len(pending), 1)
                 self.assertEqual(links, [])
 
