@@ -196,12 +196,14 @@ def effective_widths(board):
 
 def ulp_class_guard(board):
     """Contrôle des classes que l'ULP peut effectivement lire dans la cible."""
-    classes = board.findall('./classes/class')
+    classes = [c for c in board.findall('./classes/class') if c.get('name', '')]
     q = lambda s: json.dumps(s,ensure_ascii=True)
-    result = ['int classCount=0; board(B) { B.classes(C) { classCount++; int known=0;']
+    # B.classes parcourt aussi les emplacements non definis (nom vide).
+    # Les compter produit un faux ecart face aux seules definitions du XML.
+    result = ['int classCount=0; board(B) { B.classes(C) { if (C.name!="") { classCount++; int known=0;']
     for c in classes:
         result.append(f'if (C.number=={int(c.get("number"))}) {{ known=1; if (C.name!={q(c.get("name",""))} || abs(u2mm(C.width)-{mm(c.get("width","0")):.9f})>0.000002) issue="Classe de largeur modifiee : " + C.name; }}')
-    result.extend(['if (!known) issue="Classe inattendue."; } }',
+    result.extend(['if (!known) issue="Classe inattendue."; } } }',
                    f'if (classCount!={len(classes)}) issue="Nombre de classes different.";'])
     return result
 

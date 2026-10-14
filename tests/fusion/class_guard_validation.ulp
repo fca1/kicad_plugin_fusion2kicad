@@ -1,0 +1,56 @@
+// Validation en lecture seule du garde reel, avec attentes alterees.
+// Aucun transfert de cuivre ni commande de modification.
+if (!board) exit(1);
+output(filesetext(argv[0], ".result.txt"), "wt") {
+{ string issue="";
+int classCount=0; board(B) { B.classes(C) { if (C.name!="") { classCount++; int known=0;
+if (C.number==0) { known=1; if (C.name!="default" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==1) { known=1; if (C.name!="BIG_POWER" || abs(u2mm(C.width)-0.600000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==2) { known=1; if (C.name!="POWER" || abs(u2mm(C.width)-0.400000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==3) { known=1; if (C.name!="FSIGNAL" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (!known) issue="Classe inattendue."; } } }
+if (classCount!=4) issue="Nombre de classes different.";
+printf("baseline: count=%d issue=[%s]\n", classCount, issue);
+}
+{ string issue="";
+int classCount=0; board(B) { B.classes(C) { if (C.name!="") { classCount++; int known=0;
+if (C.number==0) { known=1; if (C.name!="default" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==1) { known=1; if (C.name!="BIG_POWER" || abs(u2mm(C.width)-0.600000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==2) { known=1; if (C.name!="POWER" || abs(u2mm(C.width)-0.700000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==3) { known=1; if (C.name!="FSIGNAL" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (!known) issue="Classe inattendue."; } } }
+if (classCount!=4) issue="Nombre de classes different.";
+printf("wrong_width: count=%d issue=[%s]\n", classCount, issue);
+}
+{ string issue="";
+int classCount=0; board(B) { B.classes(C) { if (C.name!="") { classCount++; int known=0;
+if (C.number==0) { known=1; if (C.name!="default" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==1) { known=1; if (C.name!="BIG_POWER" || abs(u2mm(C.width)-0.600000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==2) { known=1; if (C.name!="POWER_CHANGED" || abs(u2mm(C.width)-0.400000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==3) { known=1; if (C.name!="FSIGNAL" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (!known) issue="Classe inattendue."; } } }
+if (classCount!=4) issue="Nombre de classes different.";
+printf("wrong_name: count=%d issue=[%s]\n", classCount, issue);
+}
+{ string issue="";
+int classCount=0; board(B) { B.classes(C) { if (C.name!="") { classCount++; int known=0;
+if (C.number==0) { known=1; if (C.name!="default" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==1) { known=1; if (C.name!="BIG_POWER" || abs(u2mm(C.width)-0.600000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==3) { known=1; if (C.name!="FSIGNAL" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (!known) issue="Classe inattendue."; } } }
+if (classCount!=3) issue="Nombre de classes different.";
+printf("unexpected_named: count=%d issue=[%s]\n", classCount, issue);
+}
+{ string issue="";
+int classCount=0; board(B) { B.classes(C) { if (C.name!="") { classCount++; int known=0;
+if (C.number==0) { known=1; if (C.name!="default" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==1) { known=1; if (C.name!="BIG_POWER" || abs(u2mm(C.width)-0.600000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==2) { known=1; if (C.name!="POWER" || abs(u2mm(C.width)-0.400000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==3) { known=1; if (C.name!="FSIGNAL" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (C.number==99) { known=1; if (C.name!="MISSING_CLASS" || abs(u2mm(C.width)-0.000000000)>0.000002) issue="Classe de largeur modifiee : " + C.name; }
+if (!known) issue="Classe inattendue."; } } }
+if (classCount!=5) issue="Nombre de classes different.";
+printf("missing_named: count=%d issue=[%s]\n", classCount, issue);
+}
+}
+exit(0);

@@ -121,6 +121,17 @@ class NeckdownTests(unittest.TestCase):
         self.assertIn('C.name',guard)
         self.assertIn('classCount!=',guard)
 
+    def test_undefined_class_slots_do_not_change_expected_definitions(self):
+        board=ET.parse(ROOT/'inputs/cube_pcb1/original.brd').find('./drawing/board')
+        expected=ulp_class_guard(board)
+        # Des emplacements vides peuvent apparaitre dans le XML comme dans
+        # B.classes ; ils ne doivent devenir ni exigences ni classes inconnues.
+        classes=board.find('classes')
+        for number in range(4,16):
+            ET.SubElement(classes,'class',number=str(number),name='',width='0',drill='0')
+        self.assertEqual(ulp_class_guard(board),expected)
+        self.assertIn('if (C.name!="") { classCount++;',expected[0])
+
     def test_failure_keeps_diagnostic_folder_without_enabling_old_result(self):
         # Le service peut échouer après avoir créé des rapports : le dossier
         # reste accessible, mais aucune ancienne commande RUN n'est réutilisée.
