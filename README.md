@@ -1,116 +1,125 @@
 # Passerelle Fusion ↔ KiCad
 
-Plugin pour KiCad 10 permettant d'importer une carte Fusion Electronics
-BRD/FBRD, de préparer son routage avec KiCad Routing Tools, puis de
-rapporter les pistes, vias et zones prises en charge vers Fusion.
+Plugin IPC pour importer une carte Autodesk Fusion Electronics BRD/FBRD dans
+KiCad, la router avec l’outil de votre choix, puis rapporter les pistes, vias
+et zones prises en charge vers Fusion. KRT est facultatif et indépendant :
+la passerelle ne le recherche, ne l’importe et ne le lance pas.
 
-## Prérequis
+## Installation
 
-- KiCad 10 avec `kicad-cli` et son environnement Python (`pcbnew`, `wx`).
-- Shapely 2 dans le Python utilisé par KiCad pour contrôler les jonctions.
-- Le plugin KiCad Routing Tools complet pour lancer le routage KRT.
-- Fusion Electronics pour exécuter manuellement le RUN ULP de retour.
-- Un fichier source `.brd` ou `.fbrd` ; aucun complément Fusion n'est requis.
+Prérequis : KiCad avec API IPC activée, sa CLI et un interpréteur Python.
+Validation sur KiCad 10.0.7 et serveur IPC réel 10.99.0 ; la version finale de
+KiCad 11 restera à vérifier. Le plugin ne dépend plus de `pcbnew`/SWIG.
+Les dépendances `kicad-python`, `wxPython` et `Shapely` sont déclarées dans
+`requirements.txt` et installées par KiCad dans son environnement de plugin.
 
-## Assemblage et installation
-
-Depuis la racine du dépôt, avec Python :
+Depuis un clone Git :
 
 ```text
 python tools/build_plugin.py dist
 ```
 
-Choisir un dossier de destination neuf. Cette commande produit le dossier
-`dist/passerelle_fusion` et une archive ZIP.
-
-Copier `passerelle_fusion` dans le dossier des plugins de KiCad 10
-(`3rdparty/plugins` dans le dossier utilisateur KiCad). Sauvegarder les cartes
-ouvertes puis redémarrer l'éditeur PCB pour charger cette version.
+Choisir une destination neuve. L’assemblage produit `dist/passerelle_fusion`
+et une archive ZIP. Copier ce dossier sous `Documents/KiCad/<version>/plugins/`
+sous Windows, **pas** dans `3rdparty/plugins` (ancien système SWIG).
+Archiver l’ancien paquet `3rdparty/plugins/passerelle_fusion` hors des dossiers
+de plugins pour éviter deux boutons. Activer l’API dans les préférences,
+sauvegarder les cartes et redémarrer l’éditeur. Le bouton apparaît après
+préparation de l’environnement Python par KiCad.
 
 ## Utilisation
 
-Ouvrir **Passerelle Fusion ↔ KiCad** depuis la barre d'outils ou les plugins externes.
+1. **Source Fusion** : sélectionner le fichier `.brd` ou `.fbrd`.
+2. **Préparer vers KiCad — ouvrir la carte** : importer la source et ses règles
+   dans une copie ouverte dans un nouvel éditeur. Router séparément avec
+   l’outil de votre choix.
+3. **Préparer depuis KiCad — générer le retour Fusion** : ouvrir la passerelle
+   dans l’éditeur de la carte routée, sélectionner la même source et préparer l’ULP.
+4. **Copier la commande RUN** : coller puis exécuter cette commande dans le PCB
+   cible Fusion. L’ULP vérifie la cible puis applique le routage pris en charge.
+   Contrôler le remplissage, les chevelus et le DRC dans Fusion.
 
-1. **Source Fusion** : sélectionner le fichier `.brd` ou `.fbrd`. Sans source
-   valide, les préparations sont grisées.
-2. **Préparer vers KiCad — ouvrir KRT** : l'import crée une copie du projet et
-   transfère les règles prises en charge. Le dialogue KRT permet de choisir le
-   routage dans un nouvel éditeur PCB.
-3. **Préparer depuis KiCad — générer le retour Fusion** : depuis l'éditeur de
-   la carte routée, sélectionner la même source et préparer le livrable ULP.
-4. **Copier la commande RUN** : coller puis exécuter la commande dans le PCB
-   cible Fusion. L'ULP vérifie la cible, génère les commandes et applique le routage.
+Sans source valide, les préparations sont grisées. La source propose son dossier
+parent pour les résultats ; une destination choisie manuellement est conservée.
+Les sélections restent en mémoire pendant l’ouverture du dialogue. Fermer puis
+relancer le plugin IPC remet les champs à zéro ; aucune sélection n’est stockée
+sur disque. **Copier le résultat** copie le texte du résumé.
 
-Le dossier des résultats, placé juste au-dessus de la zone **Résultat**, est
-vide au départ. La sélection de la source propose son dossier parent ; une
-destination choisie manuellement est conservée. La source et la destination
-restent mémorisées pendant la session de cet éditeur, sans stockage persistant.
-Un nouvel éditeur repart vide.
-
-Le bouton **Copier le résultat** copie le texte de la zone en bas du dialogue.
-Le bouton Détails a été supprimé ; les chemins des rapports sont indiqués dans
-le résultat. L'accès direct à Fusion et le compagnon PasserelleKiCad ont été retirés.
-
-Chaque opération conserve un instantané des sources et des rapports dans
-un dossier distinct. Le retour remplace le routage des nets concernés.
-Vérifier le remplissage des zones, les chevelus et le DRC dans Fusion.
-Les composants, pastilles et nets logiques ne sont pas modifiés par le retour.
+Chaque opération crée un dossier neuf avec instantanés et rapports. Le retour
+capture les modifications non enregistrées par IPC, sans sauvegarder ni renommer
+l’original. Le RUN remplace le routage des nets concernés, sans modifier les
+composants, les pastilles ou les nets logiques. Aucun complément Fusion n’est
+requis ; aucune exécution automatique dans Fusion n’est fournie.
 
 ## Avertissements et limites
 
-Les contacts cuivre sans jonction explicite sûre produisent un **avertissement
-non bloquant** : l'ULP est généré et les contacts restent sans raccord supplémentaire.
-Le détail figure dans `diagnostic_jonctions.json` et `rapport_conversion.json` ;
-les contacts non résolus sont signalés brièvement dans le plugin. Les limites
-détaillées du transfert restent conservées dans sa notice et les rapports.
+- Les contacts cuivre sans jonction sûre produisent un avertissement non bloquant.
+  L’ULP est fourni et les contacts restent sans raccord supplémentaire. Voir
+  `diagnostic_jonctions.json` et `rapport_conversion.json`.
+- Un raccord sous le minimum est admis seulement si tout son cuivre est recouvert
+  par les cuivres source et cible. Les exceptions figurent dans `covered_neckdowns`.
+  Des erreurs Copper Width peuvent subsister dans Fusion : vérifier le DRC.
+- Vias traversants uniquement ; arcs de pistes non pris en charge. Retour réel
+  4/6 couches non validé : mode préparation seulement.
+- Zones pleines : au plus une par couche, contour droit sans trou, connexions
+  directes et paramètres pris en charge. Si la couverture est dépassée, l’ULP
+  des pistes/vias est fourni avec avertissement, sans transfert des zones ; les
+  zones Fusion restent conservées. Fusion recalcule le remplissage.
+- Le RUN revalide les anciennes classes nommées et les formes de cuivre ; les
+  emplacements de classe sans nom sont ignorés. Les règles modernes ne sont pas
+  accessibles par ULP : repréparer le retour si elles changent, puis vérifier le DRC.
+- Les règles non traduites et les majorations conservatrices sont consignées.
+  Les options de fabrication capping/filling des vias ne sont pas transférées.
+- Format TRS KiCad 10.99 : échelle unité seulement ; `flip yes` et les changements
+  d’échelle sont refusés. Aucune transformation de cuivre implicite.
 
-Les raccords sous le minimum sont acceptés uniquement lorsque leur cuivre est
-entièrement recouvert par le cuivre source et cible. Le normaliseur ne crée pas
-de cuivre extérieur et ne reroute pas les pistes. Les minima modernes sont
-résolus par signal ; les exceptions sont détaillées dans `covered_neckdowns`.
-Des erreurs Copper Width peuvent subsister dans Fusion : contrôler le DRC.
+La relecture indépendante de l’ULP contrôle les objets et la conservation des
+axes source par net, couche et largeur ; elle ne remplace pas la compilation,
+l’application et le DRC dans Fusion. Les erreurs empêchant une conversion valide
+restent bloquantes.
 
-Le vérificateur relit les commandes ULP, compare les objets livrés et contrôle
-indépendamment la conservation des axes source par net, couche et largeur ; il
-ne remplace pas la compilation ULP, l'application et le DRC dans Fusion.
-Les erreurs qui empêchent une conversion valide restent bloquantes.
-Le RUN revalide les anciennes classes et les formes de cuivre. Les règles
-modernes ne sont pas accessibles par ULP : repréparer le retour si elles changent,
-puis vérifier le DRC Fusion.
+## Migration IPC et validation
 
-- Vias traversants uniquement ; arcs de pistes non pris en charge.
-- Retour réel 4/6 couches non validé : mode préparation seulement.
-- Zones pleines : au plus une par couche, contour droit sans trou,
-  connexions directes et options de remplissage prises en charge uniquement.
-- Les règles Fusion non traduites et les majorations conservatrices sont
-  consignées dans les rapports. Fusion recalcule le remplissage avec ses règles.
-- Les options de fabrication capping/filling des vias ne sont pas transférées.
+Cette publication reprend le code de la version locale r68, commit
+`d280289bcf45295826c078e3490bd6f5389999ae`, incluant les corrections r67.
 
-## Organisation
+IPC : identification de l’éditeur et de ses exécutables, carte courante, capture
+native des modifications non enregistrées. CLI : import BRD avec la même
+installation KiCad. Fichiers : transfert des règles vers les copies PRO/DRU et
+conversion/relecture ULP. Le projet vierge reprend les valeurs de KiCad 10.0.7 ;
+les paramètres Fusion pris en charge les remplacent. Shapely remplace le retrait
+géométrique SWIG. Aucun import `pcbnew` dans le code distribué.
 
-- `plugin/passerelle_fusion` : interface KiCad et orchestration.
-- `tools` : assemblage, conversion, règles et vérification du retour.
+`tools/verifier_regles_kicad.py DOSSIER --name NOM --socket ADRESSE_IPC`
+contrôle les quatre valeurs effectives de classe par net dans la copie ouverte.
+Ce contrôle ne remplace pas les règles DRC personnalisées ni le DRC complet.
 
-Ce dépôt distribue le code et sa documentation. Les cartes utilisateur,
-exports de diagnostic et historiques de travail ne sont pas inclus.
+Validation locale : 81 tests réussis ; environnement neuf sans `pcbnew` :
+16 tests réussis et un oracle SWIG volontairement ignoré. Le test IPC réel sur
+10.99 couvre une modification non enregistrée, la copie native, l’ULP généré
+et relu, l’import et les 51 × 4 valeurs effectives de classes. Les originaux
+restent inchangés. Les cartes et jeux d’essai privés ne sont pas distribués.
+
+Références : [remplacement de SWIG](https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/),
+[plugins IPC](https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/).
+
+## Organisation et version
+
+- `plugin/passerelle_fusion` : interface, manifeste IPC et orchestration.
+- `tools` : assemblage, conversion, règles et vérifications.
+
+Le titre affiche `r<numéro> · <hash>` : compteur des commits et révision exacte.
+Les historiques local et public étant distincts, leurs numéros diffèrent malgré
+un code identique. Les modifications locales ajoutent la mention `modifié`.
+Pour assembler une archive Git :
+`python tools/build_plugin.py <dossier_neuf> --version-repo <clone_source>`.
+La version est embarquée ; Git n’est pas requis dans KiCad.
+
+Le bouton utilise le logo F blanc sur orange / Ki blanc sur bleu ; sources
+`logo-source.png` et `icon.png` dans le dossier du plugin.
+Ce dépôt distribue uniquement le code et sa documentation, sans cartes utilisateur,
+exports de diagnostic ni historiques privés.
 
 ## Licence
 
 [MIT](LICENSE).
-
-## Version affichée
-
-Le titre affiche `Passerelle Fusion ↔ KiCad — r<numéro> · <hash>`.
-Le numéro compte les commits accessibles depuis le commit source ; le hash
-identifie la révision exacte. Chaque assemblage depuis un nouveau commit prend
-sa nouvelle version ; une installation existante conserve sa version jusqu'à
-mise à jour. Les modifications locales du code ajoutent la mention `modifié`.
-
-Assembler depuis un clone Git : `python tools/build_plugin.py <dossier_neuf>`.
-Pour une archive Git : `python tools/build_plugin.py <dossier_neuf> --version-repo <clone_source>`.
-Le clone fournit l'historique du commit exporté. La version est embarquée dans
-le paquet : Git n'est pas requis dans KiCad. Les compteurs sont propres à
-l'historique de chaque dépôt ; deux historiques distincts peuvent donc donner
-des numéros différents pour un même code.
-
-Le bouton utilise le logo **F blanc sur orange / Ki blanc sur bleu**, reliés par des flèches. Le visuel source est conservé dans `plugin/passerelle_fusion/logo-source.png`, avec son icône transparente 32 pixels dans `icon.png`.

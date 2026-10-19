@@ -1,0 +1,17 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.github.fca1.fusion2kicad",
+  "name": "Passerelle Fusion ↔ KiCad",
+  "description": "Import Fusion et retour du routage par IPC, indépendant de l’autorouteur.",
+  "runtime": {"type": "python", "min_version": "3.10"},
+  "actions": [{
+    "identifier": "passerelle",
+    "name": "Passerelle Fusion ↔ KiCad",
+    "description": "Préparer une carte KiCad ou son retour vers Fusion",
+    "show-button": true,
+    "scopes": ["pcb"],
+    "entrypoint": "launcher.py",
+    "icons-light": ["icon.png"],
+    "icons-dark": ["icon.png"]
+  }]
+}

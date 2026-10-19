@@ -18,18 +18,18 @@ MAX_BYTES = 128 * 1024 * 1024
 def _inset(vertices, amount):
     """Contour extérieur Fusion -> ligne médiane EAGLE (moitié de width).
 
-    Le moteur géométrique de KiCad évite de réimplémenter le clipping de
-    polygones concaves. Aucun document KiCad n'est chargé ici. Les arcs sont
+    GEOS/Shapely calcule le retrait des polygones concaves sans SWIG.
+    Aucun document KiCad n'est chargé ici. Les arcs sont
     discrétisés avec une erreur de corde <= 1 µm, dans les unités XML en mm.
     """
-    import pcbnew
-    poly = pcbnew.SHAPE_POLY_SET(); poly.NewOutline()
+    from shapely.geometry import Polygon
+    points = []
     for i, vertex in enumerate(vertices):
         x,y = float(vertex.get('x')),float(vertex.get('y'))
         end = vertices[(i+1)%len(vertices)]
         ex,ey = float(end.get('x')),float(end.get('y'))
         theta = math.radians(float(vertex.get('curve','0')))
-        poly.Append(round(x*1e6),round(y*1e6))
+        points.append((round(x*1e6)/1e6, round(y*1e6)/1e6))
         if abs(theta) < 1e-12:
             continue
         if not 0 < abs(theta) < 2*math.pi or (x,y)==(ex,ey):
@@ -45,13 +45,19 @@ def _inset(vertices, amount):
             raise ValueError('Arc trop complexe.')
         for j in range(1,count):
             a=angle+theta*j/count
-            poly.Append(round((cx+radius*math.cos(a))*1e6),round((cy+radius*math.sin(a))*1e6))
-    poly.Deflate(round(amount*1e6),pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,1000)
-    if poly.OutlineCount()!=1 or poly.HoleCount(0):
+            points.append((round((cx+radius*math.cos(a))*1e6)/1e6, round((cy+radius*math.sin(a))*1e6)/1e6))
+    poly = Polygon(points)
+    if not poly.is_valid:
+        raise ValueError('Contour invalide : conversion refusée.')
+    # Arrondis avec une erreur de corde <= 1 µm comme l'ancien moteur.
+    distance = round(amount*1e6)/1e6
+    quadrants = max(1, math.ceil(math.pi/(4*math.acos(max(-1, 1-min(.001/max(distance, .001), 1))))))
+    inset = poly.buffer(-distance, quad_segs=quadrants, join_style='round')
+    if inset.is_empty or inset.geom_type != 'Polygon' or inset.interiors:
         raise ValueError('Le décalage produit un polygone vide, multiple ou troué : conversion refusée.')
-    outline=poly.COutline(0)
-    return [ET.Element('vertex',x=format(outline.CPoint(i).x/1e6,'.9g'),
-                       y=format(outline.CPoint(i).y/1e6,'.9g')) for i in range(outline.PointCount())]
+    return [ET.Element('vertex', x=format(round(x*1e6)/1e6, '.9g'),
+                       y=format(round(y*1e6)/1e6, '.9g'))
+            for x,y in list(inset.exterior.coords)[:-1]]
 
 
 def read_source(path):
