@@ -18,6 +18,34 @@ def board(setup='(1*64)'):
 
 
 class SourceTests(unittest.TestCase):
+    def test_inset_concave_matches_native_geometry(self):
+        try:
+            import pcbnew
+        except ImportError:
+            self.skipTest('Oracle géométrique réservé à KiCad 10')
+        from shapely.geometry import Polygon
+        from tools.fusion_source import _inset
+        points = [(0,0),(10,0),(10,4),(4,4),(4,10),(0,10)]
+        native = pcbnew.SHAPE_POLY_SET(); native.NewOutline()
+        for x,y in points:
+            native.Append(x*1000000, y*1000000)
+        native.Deflate(200000, pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 1000)
+        outline = native.COutline(0)
+        expected = Polygon([(outline.CPoint(i).x/1e6, outline.CPoint(i).y/1e6)
+                            for i in range(outline.PointCount())])
+        vertices = [ET.Element('vertex', x=str(x), y=str(y)) for x,y in points]
+        actual = Polygon([(float(v.get('x')),float(v.get('y'))) for v in _inset(vertices,.2)])
+        self.assertLess(actual.hausdorff_distance(expected), .0021)
+        self.assertTrue(Polygon(points).covers(actual))
+
+    def test_inset_refuses_collapsed_or_invalid_contour(self):
+        from tools.fusion_source import _inset
+        for points, width in [([(0,0),(1,0),(1,1),(0,1)], 1),
+                              ([(0,0),(2,2),(0,2),(2,0)], .1)]:
+            vertices = [ET.Element('vertex', x=str(x), y=str(y)) for x,y in points]
+            with self.assertRaises(ValueError):
+                _inset(vertices,width)
+
     def test_archive_preserves_input_and_modern_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp); source=folder/'source.fbrd'
@@ -77,8 +105,6 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(converted.find('.//param').get('value'),'(1+2*15+16)')
 
     def test_polygon_external_boundary_becomes_centerline(self):
-        try:import pcbnew
-        except ImportError:self.skipTest('Python KiCad requis')
         root=board();signal=root.find('.//signal')
         p=ET.SubElement(signal,'polygonpour',layer='304',width='0.2')
         outline=ET.SubElement(p,'polygonoutlineobjects')

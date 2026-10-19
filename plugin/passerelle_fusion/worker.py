@@ -6,13 +6,13 @@ import traceback
 
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    import pcbnew
-    from passerelle_fusion.workflow import prepare_for_krt
+    from passerelle_fusion.runtime import Runtime
+    from passerelle_fusion.workflow import prepare_board
     path = Path(sys.argv[1]).resolve()
     config = json.loads(path.read_text(encoding='utf-8'))
     try:
         if config['operation']=='prepare':
-            result = prepare_for_krt(pcbnew, path.parent, config.get('brd',''))
+            result = prepare_board(Runtime(cli=config['cli']), path.parent, config.get('brd',''))
         else:
             raise ValueError('Opération inconnue.')
     except Exception as error:

@@ -43,6 +43,21 @@ def nodes(n, key):
 
 def field(n, key, default=None):
     found = nodes(n, key)
+    if key == 'at' and n[0] == 'footprint' and nodes(n, 'transform'):
+        # KiCad 10.99/11 remplace at par TRS. Les coordonnées des pads
+        # observées restent compatibles pour une empreinte non retournée,
+        # à échelle unité. Refuser tout autre cas plutôt que perdre le cuivre.
+        assert not found, 'Empreinte avec at et transform simultanés'
+        transforms = nodes(n, 'transform')
+        assert len(transforms) == 1, 'Transformation d’empreinte ambiguë'
+        trs = transforms[0]
+        assert len(trs) == 4 and all(len(nodes(trs, k)) == 1 for k in ('translate', 'rotate', 'scale')), 'Transformation d’empreinte inconnue'
+        xy, angle, scale = field(trs, 'translate'), field(trs, 'rotate'), field(trs, 'scale')
+        assert len(xy) == 2 and len(angle) == 1 and len(scale) == 2, 'Transformation d’empreinte invalide'
+        assert all(math.isfinite(float(v)) for v in xy+angle+scale), 'Transformation non finie'
+        assert list(map(float, scale)) == [1., 1.], 'Empreinte redimensionnée : retour Fusion non pris en charge'
+        assert field(n, 'flip', ['no']) == ['no'], 'Empreinte retournée au format TRS : retour Fusion non validé'
+        return xy+angle
     return found[0][1:] if found else default
 
 

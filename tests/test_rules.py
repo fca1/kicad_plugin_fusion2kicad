@@ -137,7 +137,8 @@ class RulesTests(unittest.TestCase):
                 board.Add(track)
         target = self.folder/'out/test.kicad_pcb'
         pcbnew.SaveBoard(str(target), board)
-        cli = str(Path(sys.executable).with_name('kicad-cli.exe'))
+        # L’oracle SWIG reste dans KiCad 10 ; Python peut venir d’un venv.
+        cli = str(Path(pcbnew.__file__).resolve().parents[2]/'kicad-cli.exe')
         result = subprocess.run([cli,'pcb','drc','--format','json','-o',
                                  str(self.folder/'drc.json'),str(target)],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)

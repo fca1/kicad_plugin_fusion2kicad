@@ -4,11 +4,10 @@ import traceback
 import json
 import subprocess
 import uuid
-import pcbnew
+import sys
 import wx
 from .service import run, run_command
 from .workflow import open_board
-from .import_board import find_cli
 from .version import display_version
 
 
@@ -19,7 +18,8 @@ _session_folder = ''
 
 
 class BridgeDialog(wx.Dialog):
-    def __init__(self, parent):
+    def __init__(self, parent, runtime):
+        self.runtime = runtime
         super().__init__(parent, title='Passerelle Fusion ↔ KiCad — '+display_version(), size=(740,700),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.target = None
@@ -27,17 +27,17 @@ class BridgeDialog(wx.Dialog):
         self.process = None
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
-        self.board = pcbnew.GetBoard()
-        name = self.board.GetFileName() if self.board else ''
+        self.board = self.runtime.get_board()
+        name = str(self.runtime.board_path(self.board)) if self.board else ''
         current = wx.StaticText(panel,label='Carte : '+(Path(name).name if name else '(aucune)'))
         current.SetToolTip(name)
         layout.Add(current,0,wx.EXPAND|wx.ALL,8)
         layout.Add(wx.StaticText(panel,label='1. Source Fusion (.brd ou .fbrd obligatoire)'),0,wx.LEFT|wx.TOP,10)
         self.brd = wx.FilePickerCtrl(panel,path=_session_source,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
-        self.go=wx.Button(panel,label='2. Préparer vers KiCad — ouvrir KRT')
+        self.go=wx.Button(panel,label='2. Préparer vers KiCad — ouvrir la carte')
         layout.Add(self.go,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
-        layout.Add(wx.StaticText(panel,label='Importer la source dans une copie, puis choisir le routage dans KRT.'),0,wx.LEFT|wx.BOTTOM,10)
+        layout.Add(wx.StaticText(panel,label='Importer la source dans une copie ; router ensuite avec l’outil de votre choix.'),0,wx.LEFT|wx.BOTTOM,10)
         self.return_button=wx.Button(panel,label='3. Préparer depuis KiCad — générer le retour Fusion')
         layout.Add(self.return_button,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
         layout.Add(wx.StaticText(panel,label='Utiliser la carte routée ouverte dans cet éditeur PCB.'),0,wx.LEFT|wx.BOTTOM,10)
@@ -136,18 +136,18 @@ class BridgeDialog(wx.Dialog):
 
     def open_result(self,event=None):
         if self.target and self.target.suffix=='.kicad_pro':
-            open_board(pcbnew,self.target)
+            open_board(self.runtime,self.target)
         elif self.target:
             wx.LaunchDefaultApplication(str(self.target))
 
     def start_worker(self):
         job=Path(self.folder.GetPath()).resolve()/('automatisation_'+uuid.uuid4().hex[:12])
         job.mkdir(parents=True)
-        config=dict(operation='prepare',brd=self.brd.GetPath())
+        config=dict(operation='prepare',brd=self.brd.GetPath(),cli=str(self.runtime.cli))
         config_path=job/'request.json'
         config_path.write_text(json.dumps(config,ensure_ascii=False),encoding='utf-8')
-        python=find_cli(pcbnew).with_name('python.exe')
-        if not python.is_file(): raise ValueError('Python KiCad introuvable.')
+        python=Path(sys.executable)
+        if not python.is_file(): raise ValueError('Python du plugin introuvable.')
         self.log=(job/'execution.log').open('w',encoding='utf-8')
         self.job=job
         self.diagnostic_folder=job
@@ -172,7 +172,7 @@ class BridgeDialog(wx.Dialog):
             if result['ok']:
                 self.target=Path(result['target']);self.open.Enable()
                 if result.get('open_board'):
-                    open_board(pcbnew,self.target,with_krt=result.get('open_krt',False))
+                    open_board(self.runtime,self.target)
         except Exception as error:
             self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
         self.update_actions()
@@ -196,8 +196,8 @@ class BridgeDialog(wx.Dialog):
                 raise ValueError('Opération inconnue.')
             # Préparer un livrable uniquement ; le RUN est lancé par l'utilisateur.
             with wx.BusyCursor():
-                self.board=pcbnew.GetBoard()
-                self.target,message=run(pcbnew,self.board,self.brd.GetPath(),self.folder.GetPath(),False)
+                self.board=self.runtime.get_board()
+                self.target,message=run(self.runtime,self.board,self.brd.GetPath(),self.folder.GetPath(),False)
             self.result.SetValue(message);self.open.Enable()
             self.command.SetValue(run_command(self.target));self.copy.Enable()
         except Exception as error:
@@ -229,18 +229,3 @@ class BridgeDialog(wx.Dialog):
             wx.TheClipboard.Close()
         if not copied:
             wx.MessageBox('Le texte n’a pas pu être copié.', 'Copie impossible', parent=self)
-
-
-class PasserelleFusion(pcbnew.ActionPlugin):
-    def defaults(self):
-        self.name='Passerelle Fusion ↔ KiCad'
-        self.category='Échange de cartes'
-        self.description='Préparation KRT et retour du routage vers Fusion'
-        self.show_toolbar_button=True
-        self.icon_file_name=str(Path(__file__).with_name('icon.png'))
-
-    def Run(self):
-        parent=next((w for w in wx.GetTopLevelWindows() if 'pcb' in w.GetName().lower()),None)
-        dialog=BridgeDialog(parent)
-        try: dialog.ShowModal()
-        finally: dialog.Destroy()

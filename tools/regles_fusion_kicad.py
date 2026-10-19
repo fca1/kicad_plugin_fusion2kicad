@@ -387,7 +387,7 @@ def transfer(brd_path, pcb_path, pro_path, output, name='carte', dru_path=None):
     rules.update(selected_rules)
     warnings.extend(['Largeur de routage = préférence moderne lorsqu’elle est traduite ; sinon minimum historique. Le minimum DRC est indiqué séparément.',
                      'Anneaux calculés pour les perçages de classe. Le cuivre existant est inchangé ; des vias redimensionnés nécessitent un nouveau contrôle.',
-                     'Dans KRT : utiliser les valeurs des classes, désactiver Clearance ceiling et choisir Escalation off ; vérifier le résumé des dimensions.',
+                     'Dans le routeur choisi : respecter les valeurs des classes et les minima DRC ; vérifier le résumé des dimensions.',
                      'Les règles non transférées sont inventoriées dans le rapport. Validation DRC et essai de routage requis.'])
     inherited = {c['name']:{k:v for k,v in c.items() if k in ('diff_pair_gap','diff_pair_width','diff_pair_via_gap','microvia_diameter','microvia_drill')} for c in generated}
     warnings.append('Paramètres différentiels conservés du projet KiCad, non traduits depuis Fusion : ne pas les considérer comme validés. Microvias interdits par la règle dédiée.')
@@ -418,7 +418,7 @@ Les bibliothèques externes et modèles 3D ne sont pas inclus ; les empreintes s
 {table}
 
 '''+'\n'.join('- '+w for w in warnings)+f'\n\n{len(unhandled)} paramètres Fusion non transférés : voir rapport_regles.json.\n'
-        +'\nSélectionner une classe dans KRT et vérifier ses valeurs avant de router. La copie ne constitue pas une validation de fabrication.\n', encoding='utf-8')
+        +'\nVérifier les valeurs des classes dans KiCad avant de router. La copie ne constitue pas une validation de fabrication.\n', encoding='utf-8')
     return report
 
 

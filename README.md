@@ -1,4 +1,4 @@
-# script_krt_fusion
+# Passerelle Fusion ↔ KiCad
 
 ## Raccords recouverts et neck-down du translator
 
@@ -28,18 +28,18 @@ Validation locale : suite de tests avec `D:/kicad/bin/python.exe -B -m unittest
 discover -s tests -v`. La compilation et le DRC dans Fusion sont des contrôles
 distincts de cette suite.
 
-Retour des pistes et vias calculés avec **KiCad Routing Tools** vers le PCB
+Retour des pistes et vias routés dans **KiCad**, manuellement ou avec l’autorouteur de votre choix, vers le PCB
 d'origine dans **Fusion Electronics**, sans modifier le schéma ou l'implantation.
 
 Projet autonome extrait du dépôt Autodesk le **11 octobre 2026**, à la demande
-de l'utilisateur. Le dépôt est local ; aucune publication distante effectuée.
+de l'utilisateur. Le développement local conserve les corrections r67 ; le dépôt public est https://github.com/fca1/kicad_plugin_fusion2kicad.
 
 ## Plugin KiCad — interface principale
 
-Le plugin autonome **Passerelle Fusion ↔ KiCad** est installé dans KiCad 10.
+Le plugin autonome **Passerelle Fusion ↔ KiCad** utilise désormais l’API IPC de KiCad 10/11. KRT est facultatif et indépendant.
 Accès : bouton **F orange / Ki bleu dans la barre supérieure**,
 ou **Tools → External Plugins → Passerelle Fusion ↔ KiCad**.
-La préparation KRT importe une carte Fusion, même si la carte KiCad ouverte
+La préparation importe une carte Fusion, même si la carte KiCad ouverte
 est vide. Le retour capture la carte KiCad ouverte, y compris ses
 modifications non enregistrées.
 
@@ -47,8 +47,8 @@ Les étapes sont disposées dans l’ordre du travail :
 
 1. **Source Fusion** : choisir un fichier `.brd` ou `.fbrd` obligatoire et le
    dossier des résultats.
-2. **Préparer vers KiCad — ouvrir KRT** : importer la source et ses règles
-   dans une copie ouverte dans un nouvel éditeur ; choisir le routage dans KRT.
+2. **Préparer vers KiCad — ouvrir la carte** : importer la source et ses règles
+   dans une copie ouverte dans un nouvel éditeur ; router séparément avec l’outil choisi.
 3. **Préparer depuis KiCad — générer le retour Fusion** : depuis l’éditeur de
    la carte routée, sélectionner la même source et préparer l’ULP.
 4. **Copier la commande RUN** : coller puis exécuter cette commande dans le PCB
@@ -60,7 +60,7 @@ copier son texte complet. Le bouton Détails a été supprimé ; les notices et
 rapports restent dans le dossier indiqué dans le résultat. Aucun accès au PCB
 actif de Fusion ni aucune application automatique par un complément n’est fourni.
 
-L'import direct utilise `kicad-cli` de KiCad 10 installé avec l'éditeur, dans un
+L'import direct utilise `kicad-cli` de la même installation que l’éditeur, identifié par IPC, dans un
 processus séparé. Le rapport de l'importeur est conservé dans `rapport_import.json`
 et son journal dans `sources/import.log`. Les erreurs bloquent la préparation ;
 les avertissements et les limites du transfert des règles restent affichés.
@@ -68,15 +68,21 @@ Référence : [import PCB KiCad 10](https://docs.kicad.org/10.0/en/cli/cli.html)
 
 Chaque opération crée un dossier neuf `fusion_<identifiant>` avec sources,
 résultats et rapport. Le projet initial n'est pas enregistré ou écrasé.
-La préparation KRT ouvre la copie du projet portant les règles importées.
+La préparation ouvre la copie du projet portant les règles importées.
 Fermer les réglages de carte après les avoir validés avant de lancer la passerelle.
 
-Paquet : `output/plugin_kicad/passerelle_fusion.zip`. Installation manuelle :
-extraire le dossier `passerelle_fusion` dans le répertoire des plugins de KiCad
-10, puis **Refresh Plugins** (ou redémarrer KiCad). Assemblage depuis les sources :
-`python tools/build_plugin.py <dossier_neuf>`.
+Assemblage : `python tools/build_plugin.py <dossier_neuf>`.
+Installer le dossier produit `passerelle_fusion` dans
+`Documents/KiCad/<version>/plugins/`, **pas** dans `3rdparty/plugins`.
+Le manifeste `plugin.json` enregistre le bouton IPC ; activer l’API dans les
+préférences KiCad. KiCad crée son environnement Python et installe
+`requirements.txt` (kicad-python, wxPython, Shapely). Archiver l’ancien paquet
+SWIG `3rdparty/plugins/passerelle_fusion` hors des dossiers de plugins pour
+éviter deux boutons. Ne pas mélanger les fichiers de deux versions.
 
-Compatible et testé avec KiCad 10.0.7 et lecteur KRT 0.23.0. PCB 2/4/6 couches,
+Validation de migration : KiCad 10.0.7 pour l’import et les tests historiques ;
+serveur IPC réel KiCad 10.99.0 pour capture et retour. Cela ne qualifie pas
+une future version finale de KiCad 11. PCB 2/4/6 couches,
 vias traversants exclusivement ; retour réel 4/6 couches encore non validé.
 Les règles personnalisées existantes non vides sont refusées. Les règles Fusion
 non transposées et les majorations conservatrices sont détaillées dans le rapport.
@@ -216,7 +222,7 @@ python -X utf8 tools/regles_fusion_kicad.py inputs/cube_pcb1/original.brd inputs
 
 La sortie doit être vide. Le vérificateur facultatif
 `tools/verifier_regles_kicad.py` s'exécute avec le Python de KiCad et l'option
-`--krt CHEMIN_DU_PLUGIN` ; il contrôle la lecture réelle sans router.
+`--socket ADRESSE_IPC` après ouverture de la copie préparée ; il contrôle les classes effectives par IPC sans router ni dépendre de KRT.
 
 ## Empilements 2, 4 et 6 couches
 
@@ -265,19 +271,12 @@ déplacement du dépôt, régénérer le rapport avant d'exécuter le vérificat
 Pour reprendre le projet, lire [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md),
 [DECISIONS](docs/DECISIONS.md), puis [STATUS](docs/STATUS.md).
 
-## Préparation KRT et retour manuel
+## Préparation indépendante et retour manuel
 
-La préparation vers KiCad crée une copie du projet et ouvre le dialogue KRT
-dans un nouvel éditeur. L’éditeur initial reste ouvert. Le plugin KiCad Routing
-Tools complet doit être installé. Si un dialogue de démarrage retarde le
-chargement plus d’une minute, ouvrir KRT avec son bouton après l’avoir fermé.
-
-La préparation depuis KiCad capture le PCB routé ouvert, y compris ses
-modifications non enregistrées, et génère un ULP. Le retour dans Fusion se fait
-uniquement par copie de la commande RUN et exécution manuelle dans le PCB cible.
-Le complément PasserelleKiCad et son client ont été retirés des sources et de
-l’assemblage. Aucune installation Fusion n’est requise pour le plugin.
-Les anciennes recettes du compagnon restent archivées dans docs/HISTORY.
+La passerelle prépare la carte et les règles, puis ouvre un nouvel éditeur.
+Elle ne cherche, n’importe et ne lance aucun autorouteur. Lancer séparément
+KRT ou un autre outil, puis ouvrir la passerelle depuis l’éditeur de la carte
+routée pour préparer le retour. Le RUN ULP reste exécuté manuellement dans Fusion.
 
 ## Import de fichiers BRD et FBRD
 
@@ -333,10 +332,9 @@ Git n'est pas nécessaire sur le poste KiCad. Hors paquet, le titre indique
 
 ## Source Fusion pendant la session
 
-Le dialogue conserve la source sélectionnée tant que le même éditeur PCB reste
-ouvert, y compris si vous fermez puis rouvrez le plugin. Effacer le champ est
-également mémorisé. Un nouvel éditeur PCB repart avec un champ vide ; aucune
-sélection n’est enregistrée sur disque.
+Le dialogue conserve la sélection pendant son ouverture. Le lancement IPC crée
+un processus indépendant : fermer puis relancer la passerelle remet les champs
+à zéro. Aucune sélection n’est enregistrée sur disque.
 
 Le retour présente un résumé et les contacts non résolus éventuels. Les notices et rapports contenant les avertissements complets se trouvent dans
 le dossier indiqué dans le résultat.
@@ -345,3 +343,32 @@ Sans source BRD/FBRD valide, les préparations sont grisées et le dossier des
 résultats est vide au départ. Choisir la source propose son dossier parent ;
 une destination choisie manuellement est conservée pendant la session. Le
 champ Dossier des résultats est juste au-dessus de Résultat et de sa copie.
+
+## Migration IPC depuis r67
+
+- IPC : identité de l’éditeur, version, chemin de ses exécutables, carte courante,
+  inventaire des empreintes et copie native incluant les changements non enregistrés.
+- CLI : import BRD traduit ; ouverture du résultat dans un éditeur séparé pour
+  ne jamais remplacer la carte courante. Le Python du plugin est indépendant
+  du Python embarqué SWIG. Aucun import `pcbnew` dans le paquet distribué.
+- Fichiers : transfert des règles vers une copie `.kicad_pro` / `.kicad_dru`,
+  conversion et relecture de l’ULP. Modèle de projet vierge explicitement issu
+  de KiCad 10.0.7 ; les règles Fusion prises en charge remplacent ses valeurs.
+- Géométrie : retrait des contours par Shapely, sans `SHAPE_POLY_SET` SWIG.
+- KiCad 10.99 : lecture TRS des empreintes à échelle unité. `flip yes` et
+  changements d’échelle refusés ; aucune transformation de cuivre implicite.
+- `tools/verifier_regles_kicad.py` relit par IPC les quatre valeurs effectives
+  de classe par net ; ce contrôle ne remplace pas le DRC personnalisé.
+
+Les anciens contrôles de zones, classes ULP nommées et conservation du cuivre
+restent en place. Les exports utilisateur et les cartes ouvertes ne sont pas
+modifiés par l’installation. Tests : environnement Python avec les dépendances,
+`python -m unittest discover -s tests -v`. Les tests historiques utilisant SWIG
+sont des oracles réservés à KiCad 10, jamais des dépendances distribuées.
+Pour le test IPC réel isolé, définir `KICAD_TEST_CLI` vers le `kicad-cli` 11/10.99
+puis lancer `python -m unittest tests.test_ipc -v` ; seul son serveur temporaire
+est arrêté après le test.
+
+Références : [migration SWIG](https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/),
+[plugins IPC](https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/),
+[format TRS](https://gitlab.com/kicad/code/kicad/-/merge_requests/2614).

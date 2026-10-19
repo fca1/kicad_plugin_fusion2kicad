@@ -20,37 +20,29 @@ def run_command(folder):
     return "RUN '" + path.replace("'", "''") + "';"
 
 
-def run(pcbnew, board, brd, destination, rules):
+def run(runtime, board, brd, destination, rules):
     brd = Path(brd).resolve()
     if not brd.is_file() or brd.suffix.lower() not in ('.brd', '.fbrd'):
         raise ValueError('Sélectionner la carte Fusion .brd ou .fbrd source.')
-    if not board or not board.GetFileName():
+    if not board or not runtime.board_path(board):
         raise ValueError('Ouvrir une carte KiCad avec un nom de fichier.')
-    if not pcbnew.GetBuildVersion().startswith('10.'):
-        raise ValueError('Cette version du plugin nécessite KiCad 10.')
-    if not any(board.GetFootprints()):
-        raise ValueError('La carte KiCad ouverte est vide. Choisir « Préparer la carte et ouvrir le dialogue KRT ».')
-    source = Path(board.GetFileName()).resolve()
+    if not any(runtime.footprints(board)):
+        raise ValueError('La carte KiCad ouverte est vide. Choisir « Préparer vers KiCad — ouvrir la carte ».')
+    source = runtime.board_path(board)
     # Un dossier neuf conserve les instantanés audités sans écraser un projet.
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
     inputs, output = job/'sources', job/'resultat'
     inputs.mkdir(parents=True)
     # Le dialogue conserve ce dossier même si la préparation échoue : les
     # diagnostics ne doivent pas dépendre de l'existence d'un livrable validé.
-    if hasattr(board,'GetFileName'):
-        run.last_job = job
+    run.last_job = job
     _, source_report = prepare_source(brd, inputs)
     snapshot = inputs/'carte.kicad_pcb'
-    # PCB_IO_MGR.Save sérialise l'état en mémoire sans SaveBoard (qui peut
-    # changer le nom de la carte). L'original, même non enregistré, reste ouvert.
-    pcbnew.PCB_IO_MGR.Save(pcbnew.PCB_IO_MGR.KICAD_SEXP, str(snapshot), board)
-    if board.GetFileName() != str(source) and Path(board.GetFileName()).resolve() != source:
-        raise RuntimeError('Le nom de la carte a changé pendant la capture.')
+    runtime.snapshot(board, snapshot, include_project=rules)
     if rules:
         if not source.with_suffix('.kicad_pro').is_file():
             raise ValueError('Enregistrer d’abord un projet KiCad (.kicad_pro) associé à cette carte.')
         project = inputs/'carte.kicad_pro'
-        pcbnew.GetSettingsManager().SaveProjectCopy(str(project), board.GetProject())
         if not project.is_file():
             raise ValueError('KiCad n’a pas produit la copie de ses paramètres de projet.')
         dru = source.with_suffix('.kicad_dru')
@@ -95,14 +87,14 @@ def run(pcbnew, board, brd, destination, rules):
         if warnings:
             message += '\nRapports : '+str(output)
     (job/'capture.json').write_text(json.dumps({'carte_ouverte':str(source),
-        'kicad':pcbnew.GetBuildVersion(),'snapshot_inclut_modifications_non_enregistrees':True,
+        'kicad':runtime.version,'snapshot_inclut_modifications_non_enregistrees':True,
         'source_originale_enregistree':False},ensure_ascii=False,indent=2),encoding='utf-8')
     return target, message+ ('\n'+'\n'.join(source_report['warnings']) if rules else '')
 
 
 def rules_message(report):
     message = (f"{len(report['classes'])} classes, {len(report['assignments'])} nets.\n"
-               'Ouvrir le résultat puis sa carte avant de router dans KRT.\n'
+               'Ouvrir le résultat puis sa carte avant de router.\n'
                'Les règles sont dans ce nouveau projet ; la carte actuellement ouverte reste inchangée.\n'
                'Les règles non traduites et les majorations sont dans le rapport.\n')
     message += '\n'.join(f"{c['class']} : piste {c['after']['track_width']:g} mm ; clearance {c['after']['clearance']:g} mm" for c in report['classes'])+'\n\n'
@@ -114,25 +106,23 @@ def rules_message(report):
     return message
 
 
-def create_from_brd(pcbnew, brd, destination):
+def create_from_brd(runtime, brd, destination):
     """Parcours autonome autorisé : BRD -> carte -> projet -> règles."""
     brd = Path(brd).resolve()
     if not brd.is_file() or brd.suffix.lower() not in ('.brd', '.fbrd'):
         raise ValueError('Sélectionner la carte Fusion .brd ou .fbrd source.')
-    if not pcbnew.GetBuildVersion().startswith('10.'):
-        raise ValueError('Cette version du plugin nécessite KiCad 10.')
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
     inputs, output = job/'sources', job/'resultat'
     inputs.mkdir(parents=True)
     source, source_report = prepare_source(brd, inputs)
-    imported = import_board(pcbnew, source, inputs)
+    imported = import_board(runtime, source, inputs)
     report = transfer(source, inputs/'carte.kicad_pcb', inputs/'carte.kicad_pro',
                       output, 'carte_fusion')
     shutil.copy2(inputs/'rapport_import.json', output/'rapport_import.json')
     shutil.copy2(inputs/'rapport_source.json', output/'rapport_source.json')
     (job/'capture.json').write_text(json.dumps({
         'operation': 'creation_depuis_brd', 'brd_source': str(brd),
-        'kicad': pcbnew.GetBuildVersion(), 'carte_ouverte_modifiee': False,
+        'kicad': runtime.version, 'carte_ouverte_modifiee': False,
         'import': imported}, ensure_ascii=False, indent=2), encoding='utf-8')
     message = 'Projet créé depuis le BRD Fusion.\n'+rules_message(report)
     message += '\n'+'\n'.join(source_report['warnings'])

@@ -16,6 +16,8 @@ from tests.junction_fixture import connected_fixture
 
 try:
     import pcbnew
+    from tests.native_runtime import NativeRuntime
+    runtime = NativeRuntime()
 except ImportError:
     pcbnew = None
 
@@ -34,7 +36,7 @@ class PluginIntegrationTests(unittest.TestCase):
             path.write_text(source.rstrip()[:-1]+ZONE+ZONE+')',encoding='utf-8')
             board=pcbnew.LoadBoard(str(path))
             before=path.read_bytes()
-            target,message=service.run(pcbnew,board,ROOT/'inputs/cube_pcb1/original.brd',folder/'jobs',False)
+            target,message=service.run(runtime,board,ROOT/'inputs/cube_pcb1/original.brd',folder/'jobs',False)
             self.assertTrue((target/'carte_fusion_pistes_vias.ulp').is_file())
             self.assertIn('zones KiCad non transférées ; zones Fusion conservées',message)
             self.assertIn('0 zone(s) transférée(s)',message)
@@ -48,8 +50,8 @@ class PluginIntegrationTests(unittest.TestCase):
             action = importlib.import_module('passerelle_fusion.action')
             app = action.wx.GetApp() or action.wx.App(False)
             source = str(ROOT/'inputs/cube_pcb1/original.brd')
-            with patch.object(action.pcbnew, 'GetBoard', return_value=None):
-                first = action.BridgeDialog(None)
+            with patch.object(runtime, 'get_board', return_value=None):
+                first = action.BridgeDialog(None, runtime)
                 self.assertEqual(first.brd.GetPath(), '')
                 first.Layout()
                 self.assertFalse(hasattr(first,'details'))
@@ -92,7 +94,7 @@ class PluginIntegrationTests(unittest.TestCase):
                 with patch.object(first, 'EndModal'):
                     first.on_close(None)
                 first.Destroy()
-                second = action.BridgeDialog(None)
+                second = action.BridgeDialog(None, runtime)
                 self.assertEqual(second.brd.GetPath(), source)
                 self.assertEqual(second.folder.GetPath(),custom)
                 # Un autre processus importe le même paquet sans sélection.
@@ -107,7 +109,7 @@ class PluginIntegrationTests(unittest.TestCase):
                 with patch.object(second, 'EndModal'):
                     second.on_close(None)
                 second.Destroy()
-                third = action.BridgeDialog(None)
+                third = action.BridgeDialog(None, runtime)
                 self.assertEqual(third.brd.GetPath(), '')
                 self.assertEqual(third.folder.GetPath(), '')
                 third.Destroy()
@@ -121,7 +123,7 @@ class PluginIntegrationTests(unittest.TestCase):
             before = source.read_bytes()
             board = pcbnew.LoadBoard(str(source))
             target, message = service.run(
-                pcbnew, board, ROOT/'inputs/cube_pcb1/original.brd', root/'jobs', False)
+                runtime, board, ROOT/'inputs/cube_pcb1/original.brd', root/'jobs', False)
             report = json.loads((target/'rapport_conversion.json').read_text(encoding='utf-8'))
             self.assertTrue(report['covered_neckdowns'] or report['unresolved_junctions'])
             self.assertTrue((target/report['ulp_filename']).is_file())
@@ -155,7 +157,7 @@ class PluginIntegrationTests(unittest.TestCase):
                 dialog.reset_mock()
                 action.BridgeDialog.prepare(dialog, None, 'from_kicad')
                 dialog.start_worker.assert_not_called()
-                prepare_return.assert_called_once_with(action.pcbnew, dialog.board, str(ROOT/'inputs/cube_pcb1/original.brd'), tmp, False)
+                prepare_return.assert_called_once_with(dialog.runtime, dialog.board, str(ROOT/'inputs/cube_pcb1/original.brd'), tmp, False)
                 dialog.command.SetValue.assert_called_once_with(action.run_command(target))
                 dialog.copy.Enable.assert_called_once()
 
@@ -203,7 +205,7 @@ class PluginIntegrationTests(unittest.TestCase):
             source = ROOT/'inputs/cube_pcb1/original.brd'
             before = source.read_bytes()
             for attempt in range(2):
-                target, message = service.create_from_brd(pcbnew, source, folder/'jobs')
+                target, message = service.create_from_brd(runtime, source, folder/'jobs')
                 self.assertTrue(target.is_file())
                 board = pcbnew.LoadBoard(str(target.with_suffix('.kicad_pcb')))
                 # Quatre empreintes supplémentaires représentent les trous libres.
@@ -233,13 +235,13 @@ class PluginIntegrationTests(unittest.TestCase):
             failure = subprocess.CompletedProcess([], 1, '', 'échec import')
             with patch.object(importer.subprocess, 'run', side_effect=[version, failure]):
                 with self.assertRaisesRegex(ValueError, 'Import BRD échoué'):
-                    service.create_from_brd(pcbnew, source, folder/'jobs')
+                    service.create_from_brd(runtime, source, folder/'jobs')
             with patch.object(importer.subprocess, 'run', side_effect=[version, subprocess.TimeoutExpired([],180)]):
                 with self.assertRaisesRegex(ValueError, '180 secondes'):
-                    service.create_from_brd(pcbnew, source, folder/'jobs')
+                    service.create_from_brd(runtime, source, folder/'jobs')
             with patch.object(importer, 'find_cli', side_effect=ValueError('kicad-cli introuvable')):
                 with self.assertRaisesRegex(ValueError, 'introuvable'):
-                    service.create_from_brd(pcbnew, source, folder/'jobs')
+                    service.create_from_brd(runtime, source, folder/'jobs')
             self.assertFalse(list((folder/'jobs').glob('*/resultat')))
 
     def test_empty_board_explains_the_new_mode(self):
@@ -247,8 +249,8 @@ class PluginIntegrationTests(unittest.TestCase):
             folder = Path(tmp)
             service = self.service(folder)
             board = pcbnew.BOARD(); board.SetFileName(str(folder/'empty.kicad_pcb'))
-            with self.assertRaisesRegex(ValueError, 'Préparer la carte et ouvrir le dialogue KRT'):
-                service.run(pcbnew, board, ROOT/'inputs/cube_pcb1/original.brd', folder/'jobs', True)
+            with self.assertRaisesRegex(ValueError, 'Préparer vers KiCad — ouvrir la carte'):
+                service.run(runtime, board, ROOT/'inputs/cube_pcb1/original.brd', folder/'jobs', True)
             self.assertFalse((folder/'jobs').exists())
 
     def test_live_snapshot_both_modes_and_original_preserved(self):
@@ -269,7 +271,7 @@ class PluginIntegrationTests(unittest.TestCase):
                 track = next(t for t in board.GetTracks() if t.GetClass()=='PCB_TRACK')
                 old_width = track.GetWidth();track.SetWidth(old_width+10000)
                 for rules in (True,False):
-                    target,message = service.run(pcbnew,board,ROOT/'inputs/cube_pcb1/original.brd',root/'jobs',rules)
+                    target,message = service.run(runtime,board,ROOT/'inputs/cube_pcb1/original.brd',root/'jobs',rules)
                     job = target.parent.parent if rules else target.parent
                     snapshot = pcbnew.LoadBoard(str(job/'sources/carte.kicad_pcb'))
                     self.assertTrue(any(t.GetWidth()==old_width+10000 for t in snapshot.GetTracks() if t.GetClass()=='PCB_TRACK'))
