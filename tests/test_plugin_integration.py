@@ -44,9 +44,9 @@ class PluginIntegrationTests(unittest.TestCase):
             self.assertTrue(service.run_command(target).startswith("RUN '"))
             self.assertEqual(path.read_bytes(),before)
 
-    def test_prepared_board_never_opens_or_changes_current_document(self):
-        # Couvrir le parcours GUI complet de fin de préparation, y compris un
-        # ancien worker qui renverrait encore open_board=True.
+    def test_prepared_board_opens_isolated_editor_without_changing_current_document(self):
+        # Une ouverture automatique puis une réouverture explicite ; le document
+        # source reste intact, même avec des modifications non enregistrées.
         for state in ('empty', 'saved', 'modified'):
             with self.subTest(state=state), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -73,16 +73,17 @@ class PluginIntegrationTests(unittest.TestCase):
                     dialog.process = MagicMock()
                     dialog.process.poll.return_value = 0
                     dialog.log = MagicMock()
-                    with patch.object(action.subprocess, 'Popen') as launch, \
+                    with patch.object(action, 'open_board') as launch, \
                          patch.object(action.wx, 'LaunchDefaultApplication') as default, \
                          patch.object(dialog, 'copy_text') as copy:
                         dialog.poll_worker(None)
-                        self.assertEqual(dialog.open.GetLabel(), 'Copier le chemin du PCB')
+                        self.assertEqual(dialog.open.GetLabel(), 'Ouvrir le PCB')
+                        launch.assert_called_once_with(runtime, target)
                         self.assertTrue(dialog.open.IsEnabled())
                         copy.assert_not_called()
                         dialog.open_result(None)
-                        copy.assert_called_once_with(str(target.resolve()))
-                        launch.assert_not_called()
+                        copy.assert_not_called()
+                        self.assertEqual(launch.call_count, 2)
                         default.assert_not_called()
                     self.assertEqual(before, (board.GetFileName(), len(list(board.GetDrawings()))))
                 finally:

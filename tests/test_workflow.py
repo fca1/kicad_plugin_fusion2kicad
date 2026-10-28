@@ -2,6 +2,8 @@
 from pathlib import Path
 import importlib
 import json
+import os
+from types import SimpleNamespace
 import sys
 import tempfile
 import unittest
@@ -42,6 +44,35 @@ class WorkflowTests(unittest.TestCase):
         self.assertLessEqual(len(result['message'].splitlines()), 3)
         self.assertIn('1 avertissement', result['message'])
         self.assertIn('README.txt', result['message'])
-        self.assertFalse(hasattr(self.workflow, 'open_board'))
         self.assertFalse(hasattr(self.workflow, 'find_krt'))
         self.assertFalse((self.root/'bundle/passerelle_fusion/krt_dialog.py').exists())
+
+
+    def test_open_board_isolates_each_editor_and_preserves_parent_environment(self):
+        executable = self.root/('pcbnew.exe' if os.name == 'nt' else 'pcbnew')
+        executable.touch()
+        board = self.root/'carte avec espaces.kicad_pcb'; board.touch()
+        runtime = SimpleNamespace(cli=self.root/'kicad-cli.exe')
+        with patch.dict(os.environ, {'KICAD_API_SOCKET':'ancien', 'KICAD_API_TOKEN':'secret'}), \
+             patch.object(self.workflow.subprocess, 'Popen') as launch:
+            self.workflow.open_board(runtime, board)
+            self.workflow.open_board(runtime, board)
+            calls = launch.call_args_list
+            self.assertEqual(calls[0].args[0], [str(executable), str(board)])
+            environments = [call.kwargs['env'] for call in calls]
+            self.assertNotEqual(environments[0]['TEMP'], environments[1]['TEMP'])
+            for env in environments:
+                self.assertNotIn('KICAD_API_SOCKET', env)
+                self.assertNotIn('KICAD_API_TOKEN', env)
+                self.assertEqual(env['TEMP'], env['TMP'])
+                self.assertTrue(Path(env['TEMP']).is_dir())
+                os.rmdir(env['TEMP'])
+            self.assertEqual(os.environ['KICAD_API_SOCKET'], 'ancien')
+
+    def test_launch_failure_removes_only_empty_session(self):
+        executable = self.root/('pcbnew.exe' if os.name == 'nt' else 'pcbnew'); executable.touch()
+        board = self.root/'carte.kicad_pcb'; board.touch()
+        with patch.object(self.workflow.subprocess, 'Popen', side_effect=OSError('refus')) as launch:
+            with self.assertRaises(OSError):
+                self.workflow.open_board(SimpleNamespace(cli=self.root/'kicad-cli.exe'), board)
+            self.assertFalse(Path(launch.call_args.kwargs['env']['TEMP']).exists())
