@@ -7,7 +7,7 @@ import shutil
 import uuid
 
 from .import_board import import_board
-from .core.fusion_source import prepare_source
+from .core.fusion_source import prepare_source, preflight_source
 from .core.regles_fusion_kicad import transfer
 from .core.kicad_routage_vers_fusion import main as convert
 from .core.verifier_script_routage import check
@@ -114,6 +114,7 @@ def create_from_brd(runtime, brd, destination):
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
     inputs, output = job/'sources', job/'resultat'
     inputs.mkdir(parents=True)
+    preflight_source(brd, inputs/'rapport_preflight.json')
     source, source_report = prepare_source(brd, inputs)
     imported = import_board(runtime, source, inputs)
     report = transfer(source, inputs/'carte.kicad_pcb', inputs/'carte.kicad_pro',

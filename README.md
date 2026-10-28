@@ -82,6 +82,19 @@ représentation non couverte reste bloquant. Le BRD interne et le FBRD source so
 conservés intégralement. Les règles de largeur acceptent également la sélection
 unique `class=<numéro>`, en complément de `classes=<numéros>`.
 
+Règle durable : les contours de la couche nommée `Milling` sont transférés sur
+`Edge.Cuts`, y compris dans les empreintes. Les lignes/arcs (`wire`) et cercles
+sont conservés géométriquement ; les autres primitives restent refusées.
+La source Fusion reste intacte et la correspondance est consignée dans le rapport.
+
+Avant l'import, `rapport_preflight.json` regroupe les incompatibilités détectées
+par la traduction source et les contrôles indépendants des règles de largeur.
+Les objets XML inconnus sont listés ensemble. Ce contrôle ne remplace ni les
+vérifications de l'importeur ni le DRC. Après import, chaque affectation de couche
+est vérifiée contre les couches déclarées, même lorsque la CLI annonce un succès.
+Une couche `UNDEFINED` ou inconnue bloque l'ouverture avec un diagnostic groupé
+par composant dans `rapport_import.json`, sans déplacement vers `User.Comments`.
+
 Assemblage : `python tools/build_plugin.py <dossier_neuf>`.
 Installer le dossier produit `passerelle_fusion` dans
 `Documents/KiCad/<version>/plugins/`, **pas** dans `3rdparty/plugins`.

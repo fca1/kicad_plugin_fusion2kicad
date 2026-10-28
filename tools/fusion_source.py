@@ -228,6 +228,19 @@ def translate(root):
     layers = root.find('./drawing/layers')
     if layers is None:
         raise ValueError('Définition des couches absente.')
+    milling_layers = {n.get('number') for n in layers if n.get('name') == 'Milling'}
+    milling = [n for n in root.iter() if n.get('layer') in milling_layers]
+    unsupported_milling = sorted({n.tag for n in milling if n.tag not in ('wire', 'circle')})
+    if unsupported_milling:
+        raise ValueError('Milling : primitives non prises en charge : ' + ', '.join(unsupported_milling))
+    if milling and layers.find("layer[@number='20']") is None:
+        raise ValueError('Milling : couche BoardOutline 20 absente.')
+    # Règle utilisateur durable : contours de fraisage -> Edge.Cuts.
+    # L'importeur Autodesk de KiCad reconnaît la couche 20, contrairement à
+    # Milling dans les empreintes. Ne changer que la couche des primitives,
+    # sans toucher leurs coordonnées, arcs, épaisseurs ou transformations.
+    for node in milling:
+        node.set('layer', '20')
     setup = board.find('./designrules/param[@name="layerSetup"]')
     if setup is None:
         raise ValueError('Empilement layerSetup absent.')
@@ -246,6 +259,8 @@ def translate(root):
     ordinal = {1:1,64:16,63:15,2:2} if copper[-1] == 64 else {x:x for x in copper}
     setup.set('value', re.sub(r'\d+', lambda m:str(ordinal[int(m[0])]), raw))
     warnings = []
+    if milling:
+        warnings.append(f'Milling : {len(milling)} primitive(s) transférée(s) vers Edge.Cuts selon la règle durable.')
     count = {'polygons':0, 'cached_fills':0, 'instance_pads':0}
     # La définition d'une couche non utilisée est omise ; une primitive sur une
     # couche cuivre non déclarée doit en revanche bloquer l'import.
@@ -285,9 +300,10 @@ def translate(root):
                 detail = ' ; empilement physique à contrôler.' if child.tag == 'layerstackup' else '.'
                 warnings.append('Métadonnée '+child.tag+' conservée dans la source, non transférée'+detail)
     allowed_tags = set('eagle drawing settings setting drillsymbolsettings drill grid layers layer board description plain libraries library packages package description wire circle rectangle hole text dimension frame polygon vertex pad smd packages3d package3d packageinstances packageinstance attributes attribute variantdefs variantdef classes class clearance designrules param rules rule rulecategory autorouter pass elements element signals signal contactref via errors approved compatibility note mfgpreviewcolors mfgpreviewcolor fusionsync fusionteam groups board_group filters filter'.split())
+    unknown_tags = sorted({node.tag for node in root.iter() if node.tag not in allowed_tags})
+    if unknown_tags:
+        raise ValueError('Objet XML non pris en charge : ' + ', '.join(unknown_tags))
     for node in root.iter():
-        if node.tag not in allowed_tags:
-            raise ValueError('Objet XML non pris en charge : '+node.tag)
         if 'layer' in node.attrib:
             number = int(node.get('layer'))
             if copper_layer(number) and number not in mapping:
@@ -318,7 +334,54 @@ def translate(root):
                  'Contours polygonaux recalculés : les détails fins des graphismes complexes peuvent différer de l’export Autodesk ; contrôler notamment les logos.']
     return root, dict(layer_mapping=mapping, counts=count, warnings=sorted(set(warnings)),
                       boardshape=boardshape,
+                      milling=dict(source_layers=sorted(milling_layers), primitives=len(milling), target='Edge.Cuts'),
                       modern_rules=len(board.findall('./designrules/rules/rule')))
+
+
+def needs_translation(root, member):
+    milling = {n.get('number') for n in root.findall('./drawing/layers/layer') if n.get('name') == 'Milling'}
+    return (member is not None or root.find('./drawing/board/boardshape') is not None
+            or any('blackcolor' in x.attrib for x in root.findall('./drawing/layers/layer'))
+            or any(n.get('layer') in milling for n in root.iter()))
+
+
+def preflight_source(source, report_path):
+    """Regrouper les diagnostics indépendants avant de lancer la CLI KiCad.
+
+    La traduction et chaque règle de largeur sont contrôlées séparément pour
+    qu'une erreur géométrique ne masque pas les erreurs de règles. Ce contrôle
+    n'est pas un DRC et ne promet pas d'anticiper toutes les limites de la CLI.
+    """
+    from .regles_fusion_kicad import modern_widths
+    issues = []
+    root, _, member = read_source(source)
+    board = root.find('./drawing/board')
+    if needs_translation(root, member):
+        try:
+            translate(root)
+        except (ValueError, TypeError, KeyError) as error:
+            issues.append(str(error))
+    classes = {c.get('number'): c.get('name') for c in board.findall('./classes/class')}
+    rules = board.findall('./designrules/rules/rule')
+    # Tester chaque règle, puis le groupe complet pour les conflits de priorité.
+    for selection in [[i] for i in range(len(rules))] + [list(range(len(rules)))]:
+        trial = copy.deepcopy(board)
+        container = trial.find('./designrules/rules')
+        if container is not None:
+            for i, rule in enumerate(container.findall('rule')):
+                if i not in selection:
+                    container.remove(rule)
+        try:
+            modern_widths(trial, classes)
+        except (ValueError, TypeError, KeyError) as error:
+            if str(error) not in issues:
+                issues.append(str(error))
+    report = dict(source=str(Path(source).resolve()), errors=issues,
+                  checks=['source_translation', 'individual_width_rules', 'width_rule_priorities'])
+    Path(report_path).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    if issues:
+        raise ValueError('Analyse préalable :\n- ' + '\n- '.join(issues) + '\nRapport : ' + str(report_path))
+    return report
 
 
 def prepare_source(source, folder):
@@ -326,8 +389,7 @@ def prepare_source(source, folder):
     source, folder = Path(source), Path(folder)
     root, data, member = read_source(source)
     # Un BRD EAGLE déjà compatible garde ses octets et son ancien comportement.
-    native = (member is not None or root.find('./drawing/board/boardshape') is not None
-              or any('blackcolor' in x.attrib for x in root.findall('./drawing/layers/layer')))
+    native = needs_translation(root, member)
     report = {'source':str(source.resolve()), 'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
               'archive_member':member, 'translated':native}
     if native:

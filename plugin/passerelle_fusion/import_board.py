@@ -8,6 +8,39 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import fnmatch
+
+
+def validate_import_layers(parsed):
+    """La CLI peut réussir tout en écrivant UNDEFINED : relire chaque objet.
+
+    Conserver les sélecteurs de couches KiCad des pads (*.Cu, F&B.Cu, etc.),
+    mais refuser tout nom sans correspondance dans les couches déclarées.
+    """
+    declared = {entry[1] for entry in field(parsed, 'layers') if isinstance(entry, list) and len(entry) > 1}
+    issues = []
+
+    def visit(node, context='carte'):
+        if not isinstance(node, list) or not node:
+            return
+        if node[0] == 'footprint':
+            context = next((p[2] for p in nodes(node, 'property') if p[1] == 'Reference'), str(node[1]))
+        if node[0] in ('layer', 'layers'):
+            for name in (node[1:2] if node[0] == 'layer' else node[1:]):
+                if isinstance(name, list):
+                    continue  # Table de déclaration, pas une affectation d'objet.
+                if name == 'F&B.Cu':
+                    valid = {'F.Cu', 'B.Cu'} <= declared
+                else:
+                    valid = any(fnmatch.fnmatchcase(layer, name) for layer in declared)
+                if not valid:
+                    issues.append(f'{context} : couche {name}')
+        for child in node[1:]:
+            if isinstance(child, list):
+                visit(child, context)
+
+    visit(parsed)
+    return sorted(set(issues))
 
 
 def find_cli(runtime):
@@ -45,6 +78,12 @@ def import_board(runtime, brd, inputs):
     elements = {e.get('name'):e for e in root.findall('./elements/element')}
     content = snapshot.read_text(encoding='utf-8')
     parsed = parse(content)
+    layer_issues = validate_import_layers(parsed)
+    report['layer_validation'] = {'errors': layer_issues}
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    if layer_issues:
+        raise ValueError('Couches KiCad non définies après import :\n- ' + '\n- '.join(layer_issues)
+                         + '\nRapport : ' + str(report_path))
     footprints = {next((p[2] for p in nodes(fp, 'property') if p[1] == 'Reference'), ''):fp
                   for fp in nodes(parsed, 'footprint')}
     renames = []

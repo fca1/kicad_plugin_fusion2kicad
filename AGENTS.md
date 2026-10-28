@@ -1,5 +1,15 @@
 # Instructions — script_krt_fusion
 
+## Règle durable Milling — 28 octobre 2026
+
+- L'utilisateur confirme la conversion des contours `Milling` Fusion vers
+  `Edge.Cuts` KiCad. Ne pas les réaffecter à `User.Comments` ni les supprimer.
+- Conserver la géométrie et les transformations des empreintes. Toute primitive
+  non prise en charge doit être signalée, sans conversion silencieuse.
+- Regrouper les incompatibilités détectables avant import ; contrôler les couches
+  du fichier KiCad produit indépendamment du statut et du rapport de la CLI.
+- Ne jamais déclarer une ouverture validée sur le seul succès de l'import CLI.
+
 - Lire `docs/PROJECT_CONTEXT.md`, `docs/DECISIONS.md` et `docs/STATUS.md` pour
   reprendre le travail. L'inventaire des sources est `docs/SOURCES.md`.
 - À la fin de chaque tâche liée à ce projet, actualiser les fichiers pertinents

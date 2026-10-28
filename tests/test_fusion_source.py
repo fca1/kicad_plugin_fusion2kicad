@@ -5,7 +5,7 @@ import unittest
 import zipfile
 import xml.etree.ElementTree as ET
 
-from tools.fusion_source import prepare_source, read_source, translate
+from tools.fusion_source import prepare_source, read_source, translate, preflight_source
 
 
 def board(setup='(1*64)'):
@@ -18,6 +18,38 @@ def board(setup='(1*64)'):
 
 
 class SourceTests(unittest.TestCase):
+    def test_milling_maps_geometry_and_keeps_source(self):
+        root = self.shape_board()
+        ET.SubElement(root.find('.//layers'), 'layer', number='46', name='Milling')
+        ET.SubElement(root.find('.//layers'), 'layer', number='20', name='BoardOutline')
+        wire = ET.SubElement(root.find('.//package'), 'wire', layer='46',
+                             x1='1', y1='2', x2='3', y2='4', curve='90', width='.127')
+        before = ET.tostring(root)
+        converted, report = translate(root)
+        self.assertEqual(ET.tostring(root), before)
+        actual = converted.find('.//package/wire')
+        self.assertEqual(actual.attrib, dict(wire.attrib, layer='20'))
+        self.assertEqual(report['milling']['primitives'], 1)
+        self.assertEqual(converted.find('.//element').get('rot'), 'MR90')
+
+    def test_preflight_groups_xml_and_multiple_rule_errors(self):
+        root = board()
+        b = root.find('.//board'); ET.SubElement(b, 'unknown_a'); ET.SubElement(b, 'unknown_b')
+        rules = root.find('.//rules'); rules.clear()
+        for i in (1, 2):
+            ET.SubElement(rules, 'rule', type='Minimum Copper Width', enabled='yes',
+                          name=f'invalid-{i}', priority=str(i), onescope='unknown',
+                          value='.2mm', preferredvalue='.3mm', check_polywidth='no')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp); source = folder/'source.fbrd'
+            with zipfile.ZipFile(source, 'w') as z:
+                z.writestr('board.brd', ET.tostring(root))
+            with self.assertRaises(ValueError) as failure:
+                preflight_source(source, folder/'report.json')
+            for text in ('unknown_a', 'unknown_b', 'invalid-1', 'invalid-2'):
+                self.assertIn(text, str(failure.exception))
+            self.assertTrue((folder/'report.json').is_file())
+
     def shape_board(self, rotation='MR90'):
         import math
         root = board()
