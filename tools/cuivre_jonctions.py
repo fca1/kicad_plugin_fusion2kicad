@@ -117,19 +117,24 @@ def ulp_pad_guard(pads, layer_names):
         for layer, (_, target) in copper.items():
             lname = json.dumps(layer_names[int(layer)])
             angle = target.get('angle', 0) % 360
+            # Comparer la géométrie, pas une représentation arbitraire de son
+            # orientation : cercle invariant, carré 90°, octogone 45°, SMD 180°.
+            period = {'circle': None, 'rect': 90, 'octagon': 45}[target['kind']] if 'diameter' in target else 180
+            member = 'C.pad.angle' if 'diameter' in target else 'C.smd.angle'
+            angles = [] if period is None else [angle % period + step for step in range(0, 360, period)]
+            angle_check = ' && '.join(f'abs({member}-{value:.9f})>0.0001' for value in angles)
+            angle_check = ' || ('+angle_check+')' if angle_check else ''
             if 'diameter' in target:
                 kind = {'circle':'ROUND','rect':'SQUARE','octagon':'OCTAGON'}[target['kind']]
                 check = (f'!C.pad || abs(u2mm(C.pad.diameter[L.number])-{target["diameter"]:.9f})>0.000002 '
-                         f'|| C.pad.shape[L.number]!=PAD_SHAPE_{kind} '
-                         f'|| abs(C.pad.angle-{angle:.9f})>0.0001')
+                         f'|| C.pad.shape[L.number]!=PAD_SHAPE_{kind}'+angle_check)
             else:
                 x, y = target['size']
                 rounding = 200*target.get('radius',0)/min(x,y)
                 check = (f'!C.smd || C.smd.layer!=L.number '
                          f'|| abs(u2mm(C.smd.dx[L.number])-{x:.9f})>0.000002 '
                          f'|| abs(u2mm(C.smd.dy[L.number])-{y:.9f})>0.000002 '
-                         f'|| abs(C.smd.roundness-{rounding:.9f})>0.0001 '
-                         f'|| abs(C.smd.angle-{angle:.9f})>0.0001')
+                         f'|| abs(C.smd.roundness-{rounding:.9f})>0.0001'+angle_check)
             lines.append(f'        B.layers(L) if (L.name=={lname}) {{ if ({check}) issue="Cuivre du pad different : " + key; }}')
         lines.append('      }')
     return lines

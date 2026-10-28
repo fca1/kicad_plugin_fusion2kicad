@@ -100,3 +100,23 @@ class JunctionTests(unittest.TestCase):
         self.assertIn('L.name=="Bottom"',lines)
         self.assertIn('C.pad.diameter[L.number]',lines)
         self.assertIn('PAD_SHAPE_ROUND',lines)
+
+
+    def test_round_pad_guard_ignores_angle_but_preserves_size_and_shape(self):
+        target=dict(kind='circle',diameter=1.65,at=[0,0],angle=90)
+        code='\n'.join(ulp_pad_guard([dict(component='J3',pad='20',junction_copper={'16':[{},target]})],{16:'Bottom'}))
+        self.assertNotIn('C.pad.angle',code)
+        self.assertIn('C.pad.diameter[L.number])-1.650000000',code)
+        self.assertIn('PAD_SHAPE_ROUND',code)
+
+    def test_angular_guards_accept_symmetries_and_reject_different_shapes(self):
+        import re
+        for target,period in ((dict(kind='rect',diameter=2,angle=17),90),
+                              (dict(kind='octagon',diameter=2,angle=17),45),
+                              (dict(kind='rect',size=[4,1],angle=17),180)):
+            code='\n'.join(ulp_pad_guard([dict(component='J',pad='1',junction_copper={'16':[{},target]})],{16:'Bottom'}))
+            expected=[float(v) for v in re.findall(r'abs\(C\.(?:pad|smd)\.angle-([0-9.]+)\)',code)]
+            self.assertEqual(len(expected),360//period)
+            for angle in range(17,360,period):
+                self.assertFalse(all(abs(angle-value)>0.0001 for value in expected))
+            self.assertTrue(all(abs(18-value)>0.0001 for value in expected))
