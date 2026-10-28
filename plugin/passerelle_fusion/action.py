@@ -156,15 +156,11 @@ class BridgeDialog(wx.Dialog):
         self.process=subprocess.Popen([str(python),'-B','-u','-X','utf8',str(Path(__file__).with_name('worker.py')),str(config_path)],
             stdout=self.log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         for control in (self.go,self.return_button,self.brd,self.folder,self.close_button): control.Disable()
-        self.result.SetValue('Opération en cours. Rapports : '+str(job))
+        self.result.SetValue('Préparation en cours…')
         self.timer.Start(500)
 
     def poll_worker(self,event):
         if self.process.poll() is None:
-            try:
-                text=(self.job/'execution.log').read_text(encoding='utf-8',errors='replace')
-                self.result.SetValue(text[-6000:] or 'Opération en cours…')
-            except OSError: pass
             return
         self.timer.Stop();self.log.close();self.process=None
         for control in (self.brd,self.folder,self.close_button): control.Enable()

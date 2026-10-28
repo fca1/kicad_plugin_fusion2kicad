@@ -30,4 +30,15 @@ def prepare_board(runtime, job, brd=''):
                 'Aucune autre fenêtre PCB n’est lancée par la passerelle.\n'
                 'Routez avec l’outil de votre choix, puis relancez la passerelle depuis la carte routée.')
     (project.parent/'README.txt').write_text(message, encoding='utf-8')
-    return dict(ok=True, target=str(board), message=message)
+    # La notice garde le détail ; le résultat utilisateur reste lisible.
+    warnings = []
+    for filename in ('rapport_regles.json', 'rapport_source.json', 'rapport_import.json'):
+        path = project.parent/filename
+        if path.is_file():
+            report = json.loads(path.read_text(encoding='utf-8'))
+            warnings.extend(report.get('warnings', []))
+    count = len(set(str(w) for w in warnings))
+    summary = 'PCB prêt.\n'+str(board)
+    if count:
+        summary += f'\n{count} avertissement(s) à consulter : '+str(project.parent/'README.txt')
+    return dict(ok=True, target=str(board), message=summary)

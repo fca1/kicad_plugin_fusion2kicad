@@ -399,3 +399,6 @@ est arrêté après le test.
 Références : [migration SWIG](https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/),
 [plugins IPC](https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/),
 [format TRS](https://gitlab.com/kicad/code/kicad/-/merge_requests/2614).
+
+Sous Windows (KiCad 10.0.7), l'installation réserve TEMP/kicad/api.sock pour forcer des canaux IPC distincts par processus. Le plugin vérifie que le canal appartient à son éditeur et conserve le contrôle du jeton. Une instance déjà en collision doit être rouverte une fois après sauvegarde. Le témoin est recréé au lancement du plugin si le dossier temporaire a été nettoyé.
+Le résultat de préparation affiche seulement l'état, le chemin du PCB et le nombre d'avertissements ; leur détail reste dans la notice README.txt du résultat.

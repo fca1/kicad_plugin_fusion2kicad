@@ -1,6 +1,7 @@
 """Préparation indépendante du routeur et isolation des éditeurs IPC."""
 from pathlib import Path
 import importlib
+import json
 import sys
 import tempfile
 import unittest
@@ -29,15 +30,18 @@ class WorkflowTests(unittest.TestCase):
         folder = self.root/'job/resultat'; folder.mkdir(parents=True)
         project = folder/'carte.kicad_pro'; project.write_text('{}')
         project.with_suffix('.kicad_pcb').write_text('(kicad_pcb)')
+        (folder/'rapport_regles.json').write_text(json.dumps({'warnings':['Règle non traduite']}))
         with patch.object(self.workflow, 'create_from_brd', return_value=(project, 'Prêt')), \
              patch('subprocess.Popen') as popen:
             result = self.workflow.prepare_board(None, self.root, str(ROOT/'inputs/cube_pcb1/original.brd'))
             popen.assert_not_called()
         self.assertNotIn('open_krt', result)
-        self.assertIn('outil de votre choix', result['message'])
+        self.assertTrue(result['message'].startswith('PCB prêt.'))
         self.assertNotIn('open_board', result)
         self.assertEqual(Path(result['target']), project.with_suffix('.kicad_pcb'))
-        self.assertIn('Fichier > Ouvrir', result['message'])
+        self.assertLessEqual(len(result['message'].splitlines()), 3)
+        self.assertIn('1 avertissement', result['message'])
+        self.assertIn('README.txt', result['message'])
         self.assertFalse(hasattr(self.workflow, 'open_board'))
         self.assertFalse(hasattr(self.workflow, 'find_krt'))
         self.assertFalse((self.root/'bundle/passerelle_fusion/krt_dialog.py').exists())

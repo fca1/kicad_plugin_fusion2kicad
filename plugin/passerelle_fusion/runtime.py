@@ -10,9 +10,13 @@ class Runtime:
         if cli is None:
             # Ne jamais deviner le socket : plusieurs éditeurs/versions peuvent
             # coexister. KiCad transmet celui de l'éditeur qui lance l'action.
+            supplied_socket = socket_path is not None
             socket_path = socket_path or os.environ.get('KICAD_API_SOCKET')
             if not socket_path:
                 raise ValueError('Lancer la passerelle depuis le bouton IPC de KiCad (API activée).')
+            if os.name == 'nt' and not supplied_socket:
+                from .windows_ipc import validate_endpoint
+                self.editor_pid = validate_endpoint(socket_path)
             from kipy import KiCad
             self.client = KiCad(socket_path=socket_path, client_name='fusion2kicad', timeout_ms=10000)
             self.version = self.client.get_version().full_version
