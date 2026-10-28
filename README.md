@@ -71,6 +71,17 @@ résultats et rapport. Le projet initial n'est pas enregistré ou écrasé.
 La préparation ouvre la copie du projet portant les règles importées.
 Fermer les réglages de carte après les avoir validés avant de lancer la passerelle.
 
+Les fichiers Fusion contenant `boardshape` sont acceptés lorsque ses contours
+segmentés correspondent aux boucles de segments de la couche Dimension et à ses
+découpes ou aux perçages `hole` de la carte/des empreintes (rotation et miroir
+compris). Le contrôle utilise une tolérance de 0,003 mm pour la discrétisation
+du cache Fusion ; les primitives exactes restent inchangées. La représentation
+redondante est omise uniquement après ce contrôle, consigné dans
+`rapport_source.json`. Un contour non représenté ailleurs, invalide ou une
+représentation non couverte reste bloquant. Le BRD interne et le FBRD source sont
+conservés intégralement. Les règles de largeur acceptent également la sélection
+unique `class=<numéro>`, en complément de `classes=<numéros>`.
+
 Assemblage : `python tools/build_plugin.py <dossier_neuf>`.
 Installer le dossier produit `passerelle_fusion` dans
 `Documents/KiCad/<version>/plugins/`, **pas** dans `3rdparty/plugins`.

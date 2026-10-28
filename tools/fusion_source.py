@@ -119,10 +119,112 @@ def _polygon(node, width):
     return poly
 
 
+def _validate_boardshape(board):
+    """Omettre uniquement un cache géométrique démontré redondant.
+
+    Fusion fournit des contours segmentés, alors que les primitives conservées
+    portent les cercles exacts. La tolérance de 3 µm couvre cette discrétisation ;
+    elle ne sert jamais à déplacer ou reconstruire une primitive utilisateur.
+    """
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import polygonize, unary_union
+
+    shapes = board.findall('boardshape')
+    if not shapes:
+        return None
+    if len(shapes) != 1:
+        raise ValueError('boardshape : plusieurs contours de carte non pris en charge.')
+    shape = shapes[0]
+    if (shape.attrib or [n.tag for n in shape].count('polygonoutlinesegments') != 1
+            or [n.tag for n in shape].count('polygonholelist') > 1
+            or any(n.tag not in ('polygonoutlinesegments', 'polygonholelist') for n in shape)):
+        raise ValueError('boardshape : structure non prise en charge.')
+
+    def number(node, key):
+        value = float(node.get(key))
+        if not math.isfinite(value):
+            raise ValueError('boardshape : coordonnée non finie.')
+        return value
+
+    def ring(node):
+        if node.attrib or any(v.tag != 'vertex' or set(v.attrib) != {'x', 'y'} or len(v) for v in node):
+            raise ValueError('boardshape : seuls les contours segmentés sont pris en charge.')
+        points = [(number(v, 'x'), number(v, 'y')) for v in node]
+        if len(points) < 4 or points[0] != points[-1]:
+            raise ValueError('boardshape : contour non fermé.')
+        poly = Polygon(points)
+        if not poly.is_valid or poly.area <= 0:
+            raise ValueError('boardshape : contour invalide.')
+        return poly.exterior
+
+    # Reconnaître des boucles complètes, jamais un simple voisinage de segments.
+    # Les arcs et autres représentations restent refusés tant que leur
+    # équivalence n'est pas établie, plutôt que d'ignorer leur géométrie.
+    lines = []
+    for node in board.findall('./plain/*'):
+        if node.get('layer') == '20':
+            if node.tag != 'wire' or float(node.get('curve', '0')) != 0:
+                raise ValueError('boardshape : contour Dimension non segmenté non pris en charge.')
+            lines.append(LineString([(number(node, 'x1'), number(node, 'y1')),
+                                     (number(node, 'x2'), number(node, 'y2'))]))
+    outlines = [p.exterior for p in polygonize(unary_union(lines))]
+    tolerance = .003
+
+    def matches(contour, candidates):
+        return any(contour.hausdorff_distance(candidate) <= tolerance for candidate in candidates)
+
+    if not matches(ring(shape.find('polygonoutlinesegments')), outlines):
+        raise ValueError('boardshape : contour extérieur sans équivalent dans Dimension.')
+
+    drills = []
+
+    def add_hole(hole, element=None):
+        x, y = number(hole, 'x'), number(hole, 'y')
+        diameter = number(hole, 'drill')
+        if diameter <= 0:
+            raise ValueError('boardshape : perçage invalide.')
+        if element is not None:
+            rot = element.get('rot', 'R0')
+            if not re.fullmatch(r'S?M?R-?\d+(?:\.\d+)?', rot):
+                raise ValueError('boardshape : rotation de composant non prise en charge.')
+            angle = math.radians(float(rot.split('R')[1]))
+            # Convention Fusion : miroir local X, puis rotation et translation.
+            if 'M' in rot:
+                x = -x
+            x, y = (x * math.cos(angle) - y * math.sin(angle),
+                    x * math.sin(angle) + y * math.cos(angle))
+            x += number(element, 'x'); y += number(element, 'y')
+        drills.append(Point(x, y).buffer(diameter / 2, quad_segs=256).exterior)
+
+    for hole in board.findall('./plain/hole'):
+        add_hole(hole)
+    packages = {(lib.get('name'), pkg.get('name')): pkg
+                for lib in board.findall('./libraries/library')
+                for pkg in lib.findall('./packages/package')}
+    for element in board.findall('./elements/element'):
+        package = packages.get((element.get('library'), element.get('package')))
+        if package is not None:
+            for hole in package.findall('hole'):
+                add_hole(hole, element)
+    holes = shape.find('polygonholelist')
+    count = 0
+    if holes is not None:
+        if holes.attrib or any(n.tag != 'polygonholesegments' for n in holes):
+            raise ValueError('boardshape : liste de découpes non prise en charge.')
+        for node in holes:
+            if not matches(ring(node), outlines + drills):
+                raise ValueError('boardshape : découpe sans équivalent dans les contours ou perçages.')
+            count += 1
+    board.remove(shape)
+    return dict(outlines=1, holes=count, tolerance_mm=tolerance,
+                handling='validated_redundant_geometry')
+
+
 def translate(root):
     """Retourner un nouvel arbre et un rapport, sans modifier l'arbre source."""
     root = copy.deepcopy(root)
     board = root.find('./drawing/board')
+    boardshape = _validate_boardshape(board)
     layers = root.find('./drawing/layers')
     if layers is None:
         raise ValueError('Définition des couches absente.')
@@ -215,6 +317,7 @@ def translate(root):
                  'Remplissages cuivre recalculables ; caches de remplissage Fusion non importés.',
                  'Contours polygonaux recalculés : les détails fins des graphismes complexes peuvent différer de l’export Autodesk ; contrôler notamment les logos.']
     return root, dict(layer_mapping=mapping, counts=count, warnings=sorted(set(warnings)),
+                      boardshape=boardshape,
                       modern_rules=len(board.findall('./designrules/rules/rule')))
 
 
@@ -223,7 +326,8 @@ def prepare_source(source, folder):
     source, folder = Path(source), Path(folder)
     root, data, member = read_source(source)
     # Un BRD EAGLE déjà compatible garde ses octets et son ancien comportement.
-    native = member is not None or any('blackcolor' in x.attrib for x in root.findall('./drawing/layers/layer'))
+    native = (member is not None or root.find('./drawing/board/boardshape') is not None
+              or any('blackcolor' in x.attrib for x in root.findall('./drawing/layers/layer')))
     report = {'source':str(source.resolve()), 'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
               'archive_member':member, 'translated':native}
     if native:

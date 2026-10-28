@@ -18,6 +18,63 @@ def board(setup='(1*64)'):
 
 
 class SourceTests(unittest.TestCase):
+    def shape_board(self, rotation='MR90'):
+        import math
+        root = board()
+        b = root.find('.//board')
+        plain = ET.SubElement(b, 'plain')
+        points = [(0, 0), (20, 0), (20, 20), (0, 20), (0, 0)]
+        for a, z in zip(points, points[1:]):
+            ET.SubElement(plain, 'wire', x1=str(a[0]), y1=str(a[1]),
+                          x2=str(z[0]), y2=str(z[1]), layer='20', width='0')
+        shape = ET.SubElement(b, 'boardshape')
+        outline = ET.SubElement(shape, 'polygonoutlinesegments')
+        for x, y in points:
+            ET.SubElement(outline, 'vertex', x=str(x), y=str(y))
+        holes = ET.SubElement(shape, 'polygonholelist')
+        # Le trou local (2, 3), miroité puis tourné de 90°, arrive en (7, 8).
+        contour = ET.SubElement(holes, 'polygonholesegments')
+        circle = [(7+math.cos(i*math.tau/128), 8+math.sin(i*math.tau/128)) for i in range(128)]
+        for x, y in circle + circle[:1]:
+            ET.SubElement(contour, 'vertex', x=str(x), y=str(y))
+        lib = ET.SubElement(ET.SubElement(b, 'libraries'), 'library', name='Test')
+        pkg = ET.SubElement(ET.SubElement(lib, 'packages'), 'package', name='Support')
+        ET.SubElement(pkg, 'hole', x='2', y='3', drill='2')
+        ET.SubElement(ET.SubElement(b, 'elements'), 'element', name='MP1',
+                      library='Test', package='Support', x='10', y='10', rot=rotation)
+        return root
+
+    def test_boardshape_preserves_primitives_and_source(self):
+        root = self.shape_board(); before = ET.tostring(root)
+        converted, report = translate(root)
+        self.assertEqual(ET.tostring(root), before)
+        self.assertIsNone(converted.find('.//boardshape'))
+        for path in ('.//plain', './/packages', './/elements'):
+            self.assertEqual(ET.tostring(root.find(path)), ET.tostring(converted.find(path)))
+        self.assertEqual(report['boardshape']['holes'], 1)
+
+    def test_boardshape_mismatch_and_unknown_geometry_refused(self):
+        for change, message in [
+            (lambda r: r.find('.//hole').set('drill', '1.9'), 'découpe'),
+            (lambda r: r.find('.//element').set('rot', 'R90'), 'découpe'),
+            (lambda r: r.find('.//wire').set('x1', '1'), 'extérieur'),
+            (lambda r: r.find('.//polygonoutlinesegments/vertex').set('curve', '90'), 'segmentés'),
+            (lambda r: ET.SubElement(r.find('.//boardshape'), 'unknown'), 'structure'),
+            (lambda r: r.find('.//polygonholesegments').remove(r.find('.//polygonholesegments')[-1]), 'fermé'),
+        ]:
+            with self.subTest(message=message):
+                root = self.shape_board(); change(root)
+                with self.assertRaisesRegex(ValueError, message):
+                    translate(root)
+
+    def test_xml_brd_with_boardshape_is_translated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp); source = p/'modern.brd'
+            source.write_bytes(ET.tostring(self.shape_board()))
+            result, report = prepare_source(source, p/'out')
+            self.assertTrue(report['translated'])
+            self.assertIsNone(ET.parse(result).find('.//boardshape'))
+
     def test_inset_concave_matches_native_geometry(self):
         try:
             import pcbnew

@@ -143,15 +143,18 @@ def modern_widths(board, class_names):
         scope = rule.get('onescope', '')
         if not scope:
             targets = set(class_names) | set(net_targets)
-        elif re.fullmatch(r'classes=\d+(?:,\d+)*', scope):
-            targets = set(scope[8:].split(','))
+        elif re.fullmatch(r'classes=\d+(?:,\d+)*|class=\d+', scope):
+            # Le FBRD Fusion peut écrire une sélection unique « class=2 ».
+            # Ne normaliser que cette syntaxe précise : les expressions ou
+            # sélections inconnues restent bloquantes, comme une classe absente.
+            targets = set(scope.split('=', 1)[1].split(','))
             if not targets <= class_names.keys():
                 reject('classe inconnue')
             targets |= {n for n,c in net_targets.items() if c in targets}
         elif scope.startswith('signal=') and scope[7:] in net_classes:
             targets = {'@net:'+scope[7:]}
         else:
-            reject('seuls les scopes global, classes=... et signal=<nom exact existant> sont pris en charge')
+            reject('seuls les scopes global, class=<numéro>, classes=... et signal=<nom exact existant> sont pris en charge')
         try:
             minimum, preferred = mm(rule.get('value')), mm(rule.get('preferredvalue'))
         except ValueError:

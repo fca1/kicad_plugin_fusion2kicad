@@ -212,6 +212,22 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), before)
         self.assertEqual((self.folder/'out/test.kicad_pcb').read_bytes(), self.pcb.read_bytes())
 
+    def test_singular_class_scope_preserves_priority_and_inventory(self):
+        path = self.modern_board([self.width_rule('0', 'class=2', '.4mm', '.4mm'),
+                                 self.width_rule('1', '', '6mil', '6mil')])
+        before = path.read_bytes()
+        report = self.run_transfer(brd_path=path)
+        classes = {c['class']: c for c in report['classes']}
+        self.assertEqual(classes['POWER']['track_width_minimum'], .4)
+        self.assertEqual(classes['POWER']['after']['track_width'], .4)
+        self.assertEqual(classes['Default']['after']['track_width'], .1524)
+        self.assertEqual(report['modern_rules']['rules'][0]['source']['onescope'], 'class=2')
+        self.assertEqual(path.read_bytes(), before)
+        for scope in ('class=99', 'class=1,2', 'class=POWER', 'class=2 or class=3'):
+            path = self.modern_board([self.width_rule(scope=scope)])
+            with self.assertRaisesRegex(ValueError, 'non traduisible'):
+                self.run_transfer(brd_path=path, output=self.folder/'refused')
+
     def test_modern_exception_can_lower_global_minimum(self):
         path = self.modern_board([self.width_rule('0', 'classes=1', '0.1mm', '0.12mm')])
         report = self.run_transfer(brd_path=path)
