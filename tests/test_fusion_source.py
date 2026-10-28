@@ -64,9 +64,9 @@ class SourceTests(unittest.TestCase):
         for x, y in points:
             ET.SubElement(outline, 'vertex', x=str(x), y=str(y))
         holes = ET.SubElement(shape, 'polygonholelist')
-        # Le trou local (2, 3), miroité puis tourné de 90°, arrive en (7, 8).
+        # Le trou local (2, 3), tourné de 90° puis miroité, arrive en (13, 12).
         contour = ET.SubElement(holes, 'polygonholesegments')
-        circle = [(7+math.cos(i*math.tau/128), 8+math.sin(i*math.tau/128)) for i in range(128)]
+        circle = [(13+math.cos(i*math.tau/128), 12+math.sin(i*math.tau/128)) for i in range(128)]
         for x, y in circle + circle[:1]:
             ET.SubElement(contour, 'vertex', x=str(x), y=str(y))
         lib = ET.SubElement(ET.SubElement(b, 'libraries'), 'library', name='Test')

@@ -34,7 +34,7 @@ def build(destination, version_repo=None):
     (package/'_version.json').write_text(json.dumps(version, indent=2)+'\n', encoding='utf-8')
     core=package/'core';core.mkdir()
     (core/'__init__.py').write_text('',encoding='utf-8')
-    for name in ('regles_fusion_kicad.py','kicad_routage_vers_fusion.py','verifier_script_routage.py','jonctions_fusion.py','cuivre_jonctions.py','fusion_source.py','polygon_replacement.py'):
+    for name in ('regles_fusion_kicad.py','kicad_routage_vers_fusion.py','verifier_script_routage.py','jonctions_fusion.py','cuivre_jonctions.py','fusion_source.py','fusion_geometry.py','polygon_replacement.py'):
         shutil.copy2(ROOT/'tools'/name,core/name)
     with zipfile.ZipFile(Path(destination)/'passerelle_fusion.zip','w',zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(package.rglob('*')):

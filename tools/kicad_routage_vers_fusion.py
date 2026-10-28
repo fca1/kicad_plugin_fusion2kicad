@@ -14,6 +14,11 @@ import re
 import statistics
 import xml.etree.ElementTree as ET
 
+try:
+    from .fusion_geometry import element_point, copper_angle
+except ImportError:
+    from fusion_geometry import element_point, copper_angle
+
 
 def parse(text):
     tokens = re.findall(r'"(?:\\.|[^"\\])*"|[()]|[^\s()]+', text)
@@ -252,7 +257,6 @@ def main(argv=None):
             errors.append(f'{ref}: origine déplacée de {distance} mm')
         rot = e.get('rot', 'R0')
         assert field(fp, 'layer') == (['B.Cu'] if 'M' in rot else ['F.Cu'])
-        er = math.radians(float(rot.replace('S', '').replace('M', '').replace('R', '')))
         kr = math.radians(at[2] if len(at) > 2 else 0)
         package = packages[(e.get('library'), e.get('package'))]
         epads = {p.get('name'): p for p in package if p.tag in ('pad', 'smd')}
@@ -262,9 +266,7 @@ def main(argv=None):
         for number, ep in epads.items():
             kp = kpads[number]
             px, py = float(ep.get('x')), float(ep.get('y'))
-            if 'M' in rot:
-                px = -px
-            eagle_xy = [ex+px*math.cos(er)-py*math.sin(er), ey+px*math.sin(er)+py*math.cos(er)]
+            eagle_xy = element_point(e, px, py)
             px, py = map(float, field(kp, 'at')[:2])
             kxy = [at[0]+px*math.cos(kr)+py*math.sin(kr), at[1]-px*math.sin(kr)+py*math.cos(kr)]
             err = math.dist(eagle_xy, transform(kxy))
@@ -329,7 +331,7 @@ def main(argv=None):
                                             radius=min(float(ep.get('dx')),float(ep.get('dy')))*float(ep.get('roundness','0'))/200,
                                             at=eagle_xy)
                     pad_angle = float(ep.get('rot','R0').replace('R',''))
-                    target_shape['angle'] = math.degrees(er) + (-pad_angle if 'M' in rot else pad_angle)
+                    target_shape['angle'] = copper_angle(e, pad_angle)
                     copper[str(layer)] = [source_shape,target_shape]
                 anchors.append(dict(net=en, at=eagle_xy, radius=radius, layers=layers,
                                     copper=copper, source=f'{ref}.{number}'))

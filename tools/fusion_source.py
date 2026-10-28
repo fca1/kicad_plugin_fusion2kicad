@@ -12,6 +12,11 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
+try:
+    from .fusion_geometry import element_point
+except ImportError:
+    from fusion_geometry import element_point
+
 MAX_BYTES = 128 * 1024 * 1024
 
 
@@ -187,13 +192,7 @@ def _validate_boardshape(board):
             rot = element.get('rot', 'R0')
             if not re.fullmatch(r'S?M?R-?\d+(?:\.\d+)?', rot):
                 raise ValueError('boardshape : rotation de composant non prise en charge.')
-            angle = math.radians(float(rot.split('R')[1]))
-            # Convention Fusion : miroir local X, puis rotation et translation.
-            if 'M' in rot:
-                x = -x
-            x, y = (x * math.cos(angle) - y * math.sin(angle),
-                    x * math.sin(angle) + y * math.cos(angle))
-            x += number(element, 'x'); y += number(element, 'y')
+            x, y = element_point(element, x, y)
         drills.append(Point(x, y).buffer(diameter / 2, quad_segs=256).exterior)
 
     for hole in board.findall('./plain/hole'):
