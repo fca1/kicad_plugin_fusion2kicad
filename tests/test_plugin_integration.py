@@ -44,6 +44,51 @@ class PluginIntegrationTests(unittest.TestCase):
             self.assertTrue(service.run_command(target).startswith("RUN '"))
             self.assertEqual(path.read_bytes(),before)
 
+    def test_prepared_board_never_opens_or_changes_current_document(self):
+        # Couvrir le parcours GUI complet de fin de préparation, y compris un
+        # ancien worker qui renverrait encore open_board=True.
+        for state in ('empty', 'saved', 'modified'):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.service(root)
+                action = importlib.import_module('passerelle_fusion.action')
+                app = action.wx.GetApp() or action.wx.App(False)
+                board = pcbnew.BOARD() if state == 'empty' else pcbnew.LoadBoard(
+                    str(ROOT/'inputs/cube_pcb1/route.kicad_pcb'))
+                if state == 'modified':
+                    text = pcbnew.PCB_TEXT(board)
+                    text.SetText('Modification non enregistrée')
+                    board.Add(text)
+                before = (board.GetFileName(), len(list(board.GetDrawings())))
+                target = root/'résultat préparé.kicad_pcb'
+                target.write_text('(kicad_pcb)', encoding='utf-8')
+                (root/'result.json').write_text(json.dumps(dict(
+                    ok=True, target=str(target), message='Prêt', open_board=True)), encoding='utf-8')
+                with patch.object(runtime, 'get_board', return_value=board):
+                    dialog = action.BridgeDialog(None, runtime)
+                try:
+                    dialog.brd.SetPath(str(ROOT/'inputs/cube_pcb1/original.brd'))
+                    dialog.folder.SetPath(str(root))
+                    dialog.job = root
+                    dialog.process = MagicMock()
+                    dialog.process.poll.return_value = 0
+                    dialog.log = MagicMock()
+                    with patch.object(action.subprocess, 'Popen') as launch, \
+                         patch.object(action.wx, 'LaunchDefaultApplication') as default, \
+                         patch.object(dialog, 'copy_text') as copy:
+                        dialog.poll_worker(None)
+                        self.assertEqual(dialog.open.GetLabel(), 'Copier le chemin du PCB')
+                        self.assertTrue(dialog.open.IsEnabled())
+                        copy.assert_not_called()
+                        dialog.open_result(None)
+                        copy.assert_called_once_with(str(target.resolve()))
+                        launch.assert_not_called()
+                        default.assert_not_called()
+                    self.assertEqual(before, (board.GetFileName(), len(list(board.GetDrawings()))))
+                finally:
+                    dialog.Destroy()
+                app.ProcessPendingEvents()
+
     def test_source_survives_dialog_reopening_but_not_new_process(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.service(Path(tmp))
@@ -249,7 +294,7 @@ class PluginIntegrationTests(unittest.TestCase):
             folder = Path(tmp)
             service = self.service(folder)
             board = pcbnew.BOARD(); board.SetFileName(str(folder/'empty.kicad_pcb'))
-            with self.assertRaisesRegex(ValueError, 'Préparer vers KiCad — ouvrir la carte'):
+            with self.assertRaisesRegex(ValueError, 'Préparer vers KiCad'):
                 service.run(runtime, board, ROOT/'inputs/cube_pcb1/original.brd', folder/'jobs', True)
             self.assertFalse((folder/'jobs').exists())
 

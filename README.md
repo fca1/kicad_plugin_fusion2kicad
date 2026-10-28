@@ -47,8 +47,11 @@ Les étapes sont disposées dans l’ordre du travail :
 
 1. **Source Fusion** : choisir un fichier `.brd` ou `.fbrd` obligatoire et le
    dossier des résultats.
-2. **Préparer vers KiCad — ouvrir la carte** : importer la source et ses règles
-   dans une copie ouverte dans un nouvel éditeur ; router séparément avec l’outil choisi.
+2. **Préparer vers KiCad** : importer la source et ses règles dans une copie.
+   Cliquer sur **Copier le chemin du PCB**, fermer le dialogue, puis utiliser
+   **Fichier > Ouvrir** dans l’éditeur courant lorsque cette commande est disponible.
+   Répondre à la demande native d’enregistrement si la carte courante est modifiée.
+   La passerelle ne lance plus de second éditeur. Router ensuite avec l’outil choisi.
 3. **Préparer depuis KiCad — générer le retour Fusion** : depuis l’éditeur de
    la carte routée, sélectionner la même source et préparer l’ULP.
 4. **Copier la commande RUN** : coller puis exécuter cette commande dans le PCB

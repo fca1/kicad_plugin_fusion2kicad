@@ -7,7 +7,6 @@ import uuid
 import sys
 import wx
 from .service import run, run_command
-from .workflow import open_board
 from .version import display_version
 
 
@@ -35,9 +34,9 @@ class BridgeDialog(wx.Dialog):
         layout.Add(wx.StaticText(panel,label='1. Source Fusion (.brd ou .fbrd obligatoire)'),0,wx.LEFT|wx.TOP,10)
         self.brd = wx.FilePickerCtrl(panel,path=_session_source,message='Choisir la carte Fusion',wildcard='Cartes Fusion (*.brd;*.fbrd)|*.brd;*.fbrd',style=wx.FLP_OPEN|wx.FLP_FILE_MUST_EXIST|wx.FLP_USE_TEXTCTRL)
         layout.Add(self.brd,0,wx.EXPAND|wx.ALL,10)
-        self.go=wx.Button(panel,label='2. Préparer vers KiCad — ouvrir la carte')
+        self.go=wx.Button(panel,label='2. Préparer vers KiCad')
         layout.Add(self.go,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
-        layout.Add(wx.StaticText(panel,label='Importer la source dans une copie ; router ensuite avec l’outil de votre choix.'),0,wx.LEFT|wx.BOTTOM,10)
+        layout.Add(wx.StaticText(panel,label='Créer le PCB, puis copier son chemin pour l’ouvrir dans l’éditeur courant.'),0,wx.LEFT|wx.BOTTOM,10)
         self.return_button=wx.Button(panel,label='3. Préparer depuis KiCad — générer le retour Fusion')
         layout.Add(self.return_button,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
         layout.Add(wx.StaticText(panel,label='Utiliser la carte routée ouverte dans cet éditeur PCB.'),0,wx.LEFT|wx.BOTTOM,10)
@@ -131,12 +130,15 @@ class BridgeDialog(wx.Dialog):
         self.return_button.Enable(ready)
         self.copy.Enable(ready and bool(self.command.GetValue()))
         self.command.Enable(ready and bool(self.command.GetValue()))
+        is_board = self.target is not None and self.target.suffix in ('.kicad_pcb', '.kicad_pro')
+        self.open.SetLabel('Copier le chemin du PCB' if is_board else 'Ouvrir le résultat')
         self.open.Enable(ready and self.target is not None)
         self.copy_result.Enable(bool(self.result.GetValue()))
 
     def open_result(self,event=None):
-        if self.target and self.target.suffix=='.kicad_pro':
-            open_board(self.runtime,self.target)
+        if self.target and self.target.suffix in ('.kicad_pcb', '.kicad_pro'):
+            # Même les anciens résultats PRO ne doivent pas ouvrir un autre éditeur.
+            self.copy_text(str(self.target.with_suffix('.kicad_pcb').resolve()))
         elif self.target:
             wx.LaunchDefaultApplication(str(self.target))
 
@@ -171,8 +173,6 @@ class BridgeDialog(wx.Dialog):
             self.result.SetValue(result['message'])
             if result['ok']:
                 self.target=Path(result['target']);self.open.Enable()
-                if result.get('open_board'):
-                    open_board(self.runtime,self.target)
         except Exception as error:
             self.result.AppendText('\n'+str(error)+'\nConsulter '+str(self.job/'execution.log'))
         self.update_actions()

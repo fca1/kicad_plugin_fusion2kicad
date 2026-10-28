@@ -1,10 +1,6 @@
-"""Préparation par fichiers et ouverture indépendante, sans autorouteur imposé."""
+"""Préparation par fichiers ; ouverture manuelle dans l’éditeur choisi."""
 from pathlib import Path
 import json
-import os
-import subprocess
-import sys
-from .import_board import find_cli
 from .service import create_from_brd
 
 
@@ -22,20 +18,16 @@ def prepare_board(runtime, job, brd=''):
                 'source_input': str(brd.resolve())}
     project.with_suffix('.fusion.json').write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8')
-    message += '\nRoutez avec l’outil de votre choix, puis ouvrez la passerelle dans l’éditeur de la carte routée.'
+    board = project.with_suffix('.kicad_pcb').resolve()
+    if not board.is_file():
+        raise ValueError('Carte préparée introuvable : '+str(board))
+    # IPC ne sait pas ouvrir un autre document dans le GUI de KiCad 10.
+    # Laisser le menu natif gérer le remplacement et les changements non enregistrés.
+    message += ('\nPCB à ouvrir : '+str(board)+'\n'
+                'Copiez le chemin du PCB, fermez ce dialogue, puis utilisez Fichier > Ouvrir '
+                'dans l’éditeur courant si cette commande est disponible.\n'
+                'Si KiCad demande d’enregistrer la carte courante, choisissez selon votre travail.\n'
+                'Aucune autre fenêtre PCB n’est lancée par la passerelle.\n'
+                'Routez avec l’outil de votre choix, puis relancez la passerelle depuis la carte routée.')
     (project.parent/'README.txt').write_text(message, encoding='utf-8')
-    return dict(ok=True, target=str(project), message=message, open_board=True)
-
-
-def open_board(runtime, project):
-    board = Path(project).with_suffix('.kicad_pcb')
-    editor = find_cli(runtime).with_name('pcbnew.exe' if sys.platform == 'win32' else 'pcbnew')
-    if not board.is_file() or not editor.is_file():
-        raise ValueError('Carte ou éditeur introuvable pour l’ouverture automatique.')
-    # KiCad 10 ne permet pas d'ouvrir une autre carte par IPC. Un nouvel éditeur
-    # protège la carte courante. Ne pas propager l'identité IPC du parent.
-    environment = os.environ.copy()
-    for key in ('KICAD_API_SOCKET', 'KICAD_API_TOKEN', 'PASSERELLE_FUSION_KRT_BOARD'):
-        environment.pop(key, None)
-    return subprocess.Popen([str(editor), str(board)], env=environment,
-        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    return dict(ok=True, target=str(board), message=message)

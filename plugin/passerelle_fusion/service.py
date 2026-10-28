@@ -27,7 +27,7 @@ def run(runtime, board, brd, destination, rules):
     if not board or not runtime.board_path(board):
         raise ValueError('Ouvrir une carte KiCad avec un nom de fichier.')
     if not any(runtime.footprints(board)):
-        raise ValueError('La carte KiCad ouverte est vide. Choisir « Préparer vers KiCad — ouvrir la carte ».')
+        raise ValueError('La carte KiCad ouverte est vide. Choisir « Préparer vers KiCad ».')
     source = runtime.board_path(board)
     # Un dossier neuf conserve les instantanés audités sans écraser un projet.
     job = Path(destination).resolve()/('fusion_'+uuid.uuid4().hex[:12])
@@ -94,7 +94,7 @@ def run(runtime, board, brd, destination, rules):
 
 def rules_message(report):
     message = (f"{len(report['classes'])} classes, {len(report['assignments'])} nets.\n"
-               'Ouvrir le résultat puis sa carte avant de router.\n'
+               'Ouvrir le PCB préparé avant de router.\n'
                'Les règles sont dans ce nouveau projet ; la carte actuellement ouverte reste inchangée.\n'
                'Les règles non traduites et les majorations sont dans le rapport.\n')
     message += '\n'.join(f"{c['class']} : piste {c['after']['track_width']:g} mm ; clearance {c['after']['clearance']:g} mm" for c in report['classes'])+'\n\n'
