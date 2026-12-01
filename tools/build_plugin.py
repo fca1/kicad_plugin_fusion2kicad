@@ -22,7 +22,7 @@ def version_metadata(version_repo=None):
     revision = int(git('rev-list', '--count', commit))
     # Les changements de documentation ne changent pas le code embarqué.
     dirty = not is_archive and bool(git('status', '--porcelain', '--',
-        'plugin', 'tools', '.gitattributes', 'plugin-version-archive.txt'))
+        'plugin', 'fusion', 'tools', '.gitattributes', 'plugin-version-archive.txt'))
     return dict(revision=revision, commit=commit, dirty=dirty)
 
 
