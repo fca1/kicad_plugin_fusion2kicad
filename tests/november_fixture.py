@@ -10,7 +10,7 @@ from tools.kicad_routage_vers_fusion import main
 from tools.verifier_script_routage import check
 
 
-def prepare(folder):
+def prepare(folder, zone=False):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[1]
@@ -50,6 +50,16 @@ def prepare(folder):
     via.SetPosition(mid); via.SetWidth(pcbnew.FromMM(.8)); via.SetDrill(pcbnew.FromMM(.4))
     via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); via.SetNetCode(pads[0].GetNetCode()); pcb.Add(via)
     pcbnew.SaveBoard(str(target), pcb)
+    if zone:
+        x1,y1 = pcbnew.ToMM(a)
+        x2,y2 = pcbnew.ToMM(b)
+        points = [(x1-2,y1-3),(x2+2,y1-3),(x2+2,y2+3),(x1-2,y2+3)]
+        polygon = ' '.join(f'(xy {x} {y})' for x,y in points)
+        text = target.read_text(encoding='utf-8')
+        target.write_text(text.rstrip()[:-1]+f'''(zone (net "N") (layer "B.Cu")
+ (connect_pads yes (clearance 0.2)) (min_thickness 0.1)
+ (fill yes (thermal_gap 0.2) (thermal_bridge_width 0.2) (island_removal_mode 0))
+ (polygon (pts {polygon})))\n)''', encoding='utf-8')
     with contextlib.redirect_stdout(io.StringIO()):
         main([str(target), str(source), '--output', str(folder/'resultat'), '--name', 'november'])
         check(folder/'resultat')
@@ -57,4 +67,4 @@ def prepare(folder):
 
 
 if __name__ == '__main__':
-    print(prepare(sys.argv[1]))
+    print(prepare(sys.argv[1], '--zone' in sys.argv))
