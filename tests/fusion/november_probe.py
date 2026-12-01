@@ -41,8 +41,17 @@ def run(_context: str):
         print(json.dumps(dict(ulp_rejection_success=result.success,
                               rolledBack=result.rolledBack,
                               messages=[result.messages.item(i).text for i in range(result.messages.count)])))
+        # Comportement observé : success=True malgré exit(1). Consigner ce cas,
+        # sans considérer l'ULP comme un garde transactionnel.
+        batch = board.createCommandInput()
+        batch.stopOnError = True
+        batch.rollbackOnError = True
+        batch.add('GRID MM;\nLAYER 21;\nLINE 0.1 (0 0) (1 0);\nNOVEMBER_INVALID_COMMAND;')
+        result = board.executeCommands(batch)
+        print(json.dumps(dict(combined_success=result.success, rolledBack=result.rolledBack,
+                              messages=[result.messages.item(i).text for i in range(result.messages.count)])))
         if result.success or not result.rolledBack:
-            raise RuntimeError('Refus ULP non propagé au lot')
+            raise RuntimeError('Lot regroupé non transactionnel')
     finally:
         # Seule la copie créée par cette sonde est abandonnée.
         doc.close(False)
