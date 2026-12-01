@@ -25,11 +25,11 @@ def prepare(folder):
     for a,b in zip(corners, corners[1:]+corners[:1]):
         ET.SubElement(plain, 'wire', x1=str(a[0]), y1=str(a[1]), x2=str(b[0]), y2=str(b[1]), width='0', layer='20')
     lib = ET.SubElement(ET.SubElement(board, 'libraries'), 'library', name='November')
-    pkg = ET.SubElement(ET.SubElement(lib, 'packages'), 'package', name='DeuxPads')
+    pkg = ET.SubElement(ET.SubElement(lib, 'packages'), 'package', name='DEUXPADS')
     for name,x in [('1', '0'), ('2', '10')]:
         ET.SubElement(pkg, 'pad', name=name, x=x, y='0', drill='0.8', diameter='1.5')
     ET.SubElement(ET.SubElement(board, 'elements'), 'element', name='J1', library='November',
-                  package='DeuxPads', value='TEST', x='5', y='10', rot='R0')
+                  package='DEUXPADS', value='TEST', x='5', y='10', rot='R0')
     sig = ET.SubElement(ET.SubElement(board, 'signals'), 'signal', name='N')
     for name in ('1', '2'):
         ET.SubElement(sig, 'contactref', element='J1', pad=name)
