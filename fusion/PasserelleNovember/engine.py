@@ -35,6 +35,8 @@ def run_batch(board, commands):
 def layer_tokens(board):
     layers = {}
     for layer in items(board.layers):
+        if layer.name not in ('Top', 'Bottom', 'Pads', 'Vias'):
+            continue
         if layer.name in layers:
             raise ValueError('Couche ambiguë : '+layer.name)
         layers[layer.name] = layer.number
