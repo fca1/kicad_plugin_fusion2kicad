@@ -17,6 +17,19 @@ def run(_context: str):
     if _context == 'november_grouped':
         original_batch = engine.run_batch
         engine.run_batch = lambda board, commands: original_batch(board, ['\n'.join(commands)])
+    elif _context == 'november_command_probe':
+        # Diagnostic sur copie seulement : les transactions sont séparées pour
+        # identifier la commande lente. Ne jamais utiliser ce mode en production.
+        original_batch = engine.run_batch
+        def traced_batch(board, commands):
+            for index, command in enumerate(commands):
+                (folder/'single_command.json').write_text(json.dumps(dict(index=index, command=command, state='started')))
+                result = original_batch(board, [command])
+                (folder/'single_command.json').write_text(json.dumps(dict(index=index, command=command, state='finished', result=result)))
+                if not result['success']:
+                    return result
+            return result
+        engine.run_batch = traced_batch
     app = adsk.core.Application.get()
     previous = app.activeDocument
     doc = app.importManager.importToNewDocument(app.importManager.createElectronicsImportOptions(
