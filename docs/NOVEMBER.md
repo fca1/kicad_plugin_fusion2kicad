@@ -1,6 +1,6 @@
 # Branche november — retour Fusion par Python
 
-Développement local pour Fusion 2707.1.23. Les méthodes Electronics de novembre
+Développement local pour Fusion 2707.1.23, Python natif 3.14.7. Les méthodes Electronics de novembre
 sont en préversion ; cette branche ne constitue pas une version de production.
 Le plugin R76 installé n'est pas remplacé par ce travail.
 
@@ -30,14 +30,41 @@ d'un lot. En revanche, `RUN` d'un ULP contenant `exit(1)` retourne `success=true
 et `rolledBack=false`. Le code de sortie ULP n'est donc jamais traité comme un
 certificat de validation du lot. Les sondes committées sont dans `tests/fusion/`.
 
-L'essai complet du fixture cube_pcb1 a produit le reçu OK, puis dépassé le délai
-MCP de 300 secondes. Fusion est resté occupé, avec consommation CPU, sans rapport
-final disponible au moment de ce relevé. La phase exacte du ralentissement n'est
-pas encore établie : application native ou collecte/relecture après application.
-Une journalisation par phase a été ajoutée pour le prochain essai.
-Ne pas répéter automatiquement un appel après délai dépassé : il peut continuer
-dans Fusion. Ne pas utiliser cette branche sur une carte de travail avant levée
-de ce blocage et validation des zones sur copie.
+Les essais natifs sur copies minimales ont validé deux pistes et un via
+(14 commandes), puis une zone ajoutée (22 commandes), avec relecture des objets
+réels. Une commande volontairement inconnue en fin de lot provoque un rollback ;
+le relevé du cuivre après annulation est identique au relevé initial.
+
+La suite automatisée avant le dernier ajustement compte 103 tests : 102 réussis
+et un ignoré. Les cinq contrôles propres à novembre ont ensuite été relancés avec
+succès, dont la précision native, l'absence de reçu et le cycle de vie réel de la
+mémoire interprocessus. Le remplacement d'une zone existante a réussi avec 23
+commandes et relecture native après le dernier changement.
+
+Le fixture complet cube_pcb1 contient 608 segments et 117 vias. L'essai en lot
+unique a été interrompu après une longue attente, sans résultat final. Le mode
+diagnostic commande par commande a terminé les 1 174 commandes générées, plus la
+confirmation initiale, en 1 944 secondes environ. Toutes les commandes ont réussi,
+mais la relecture a refusé la largeur 1,388001 mm du raccord N$18. Une sonde isolée
+sur copie a établi que Fusion la représente par 1,388 mm : `Units.u2mm(1)` vaut
+0,000003125 mm et `Units.mm2u(1.388001)` vaut 444160. La comparaison décimale à six
+chiffres était donc incorrecte. Les clés de largeur utilisent désormais les unités
+natives. Le rejeu du net N$18 avec ses 16 pistes résultantes passe ; le test
+unitaire refuse toujours un écart d'une unité native.
+
+Le parcours complet n'a pas été rejoué après cet ajustement : la carte complète
+n'est pas déclarée validée. Le diagnostic utilise des transactions séparées ; il
+ne valide pas l'atomicité du lot complet et n'est jamais utilisé par le complément
+produit. La lenteur de l'application native est observée, sa cause interne reste
+indéterminée. Ne pas répéter automatiquement un appel après délai MCP dépassé :
+il peut continuer dans Fusion. Les copies de test ont été fermées sans sauvegarde ;
+le document vide initial a été réactivé.
+
+Un paquet local est assemblé depuis l'archive Git du commit `bc4781a`, dans
+`.local/november-bc4781a-package`. Il contient le plugin KiCad et le complément
+Fusion. Aucun remplacement du plugin installé ni publication n'a été effectué.
+La fenêtre du complément et le parcours complet via le bouton KiCad ne sont pas
+validés par ces essais du moteur. La branche reste expérimentale.
 
 ## Vérification et limites
 
