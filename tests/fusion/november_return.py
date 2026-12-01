@@ -1,0 +1,32 @@
+"""Validation du retour sur copie locale importée ; abandon en fin de test."""
+import importlib.util
+import json
+from pathlib import Path
+import adsk.core
+import adsk.electron
+
+
+def run(_context: str):
+    root = Path(__file__).resolve().parents[2]
+    folder = root/'.local/november_validation'
+    manifest = folder/'resultat/retour_fusion.json'
+    spec = importlib.util.spec_from_file_location('november_engine_test', root/'fusion/PasserelleNovember/engine.py')
+    engine = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(engine)
+    app = adsk.core.Application.get()
+    previous = app.activeDocument
+    doc = app.importManager.importToNewDocument(app.importManager.createElectronicsImportOptions(
+        str(folder/'original.brd')))
+    if doc is None:
+        raise RuntimeError('Copie de validation non ouverte')
+    try:
+        board = adsk.electron.Board.cast(app.activeProduct)
+        result = engine.apply_return(board, manifest, adsk.electron.Units)
+        (folder/'native_result.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+        print(json.dumps(result))
+        if not result['success'] or not result['verified']:
+            raise RuntimeError('Retour natif non validé, consulter native_result.json')
+    finally:
+        doc.close(False)
+        if previous:
+            previous.activate()

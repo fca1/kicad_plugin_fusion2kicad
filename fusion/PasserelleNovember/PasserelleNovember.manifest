@@ -1,0 +1,10 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "addin",
+  "id": "4e8cf578-b0db-4c72-9972-b0f57de31cae",
+  "author": "EPI",
+  "description": {"": "Retour KiCad vers Fusion par l’API Electronics novembre (expérimental local)."},
+  "version": "0.1.0",
+  "runOnStartup": false,
+  "supportedOS": "windows"
+}

@@ -591,6 +591,11 @@ def main(argv=None):
         (args.output/'commandes_audit.txt').write_text('\n'.join(lines)+'\n', encoding='ascii')
         report['replaced_nets'] = involved
         (args.output/'rapport_conversion.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        try:
+            from .november_bundle import write_bundle
+        except ImportError:
+            from november_bundle import write_bundle
+        write_bundle(args.output, ulp, lines, report)
 
 
 if __name__ == '__main__':
