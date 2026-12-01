@@ -24,7 +24,10 @@ def run(_context: str):
         result = engine.run_batch(board, commands)
         actual = [w for w in engine.routing_snapshot(board, adsk.electron.Units)['wires'] if w['net']=='N$18']
         (folder/'precision_result.json').write_text(json.dumps(dict(batch=result, actual=actual), indent=2))
-        print(json.dumps(dict(success=result['success'], actual=actual)))
+        report = dict(data['report'], fusion_segments=[w for w in data['report']['fusion_segments'] if w['net']=='N$18'], vias=[], zones=[])
+        snapshot = dict(wires=actual, vias=[], zones=[])
+        engine.verify_routing(report, snapshot, snapshot, adsk.electron.Units)
+        print(json.dumps(dict(success=result['success'], verified=True, wires=len(actual))))
     finally:
         doc.close(False)
         if previous:

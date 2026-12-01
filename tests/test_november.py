@@ -25,6 +25,18 @@ class GeometryTests(unittest.TestCase):
         self.assertFalse(engine.covered(whole, parts[:1]))
         self.assertFalse(engine.covered(whole, [dict(start=[0, .1], end=[3, .1])]))
 
+    def test_width_at_native_precision_and_one_unit_difference(self):
+        from types import SimpleNamespace
+        units = SimpleNamespace(mm2u=lambda value: round(value/0.000003125))
+        wire = dict(net='N$18', layer=1, width=1.388001, start=[0, 0], end=[0, .006])
+        report = dict(source_layer_names={'1':'Top'}, fusion_segments=[wire], vias=[], zones=[])
+        actual = dict(wire, layer='Top', width=1.388, curve=0)
+        snapshot = dict(wires=[actual], vias=[], zones=[])
+        engine.verify_routing(report, snapshot, snapshot, units)
+        actual['width'] += 0.000003125
+        with self.assertRaisesRegex(ValueError, 'Routage non conforme'):
+            engine.verify_routing(report, snapshot, snapshot, units)
+
     def test_modified_guard_fails_before_batch(self):
         import tempfile
         from unittest.mock import Mock

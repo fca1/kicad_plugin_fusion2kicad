@@ -112,14 +112,16 @@ def covered(segment, candidates, tolerance=0.00001):
     return False
 
 
-def verify_routing(report, snapshot, before):
+def verify_routing(report, snapshot, before, units):
     names = report['source_layer_names']
     expected = [dict(w, layer=names[str(w['layer'])]) for w in report['fusion_segments']]
     actual = snapshot['wires']
     if any(w['curve'] != 0 for w in actual):
         raise ValueError('Arc inattendu après import')
     def key(w):
-        return w['net'], w['layer'], round(w['width'], 6)
+        # Le pas réel vaut 3,125 nm sur la version auditée. Une largeur
+        # décimale du fichier KiCad peut se situer entre deux unités Fusion.
+        return w['net'], w['layer'], units.mm2u(w['width'])
     # Vérification dans les deux sens : aucune perte ni cuivre supplémentaire.
     for source, target in ((expected, actual), (actual, expected)):
         groups = {}
@@ -210,7 +212,7 @@ def apply_return(board, manifest, units):
         try:
             if identity_snapshot(board) != identity:
                 raise ValueError('Composants, contacts ou nets modifiés après import')
-            verify_routing(report, after, before)
+            verify_routing(report, after, before, units)
             result['verified'] = True
         except ValueError as error:
             # Ne jamais annoncer une annulation pour un contrôle postérieur au lot.

@@ -46,6 +46,7 @@ def run(_context: str):
         board = adsk.electron.Board.cast(app.activeProduct)
         before = engine.routing_snapshot(board, adsk.electron.Units)
         result = engine.apply_return(board, manifest, adsk.electron.Units)
+        (folder/'native_snapshot.json').write_text(json.dumps(engine.routing_snapshot(board, adsk.electron.Units), indent=2), encoding='utf-8')
         (folder/'native_result.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
         print(json.dumps({k:v for k,v in result.items() if k != 'results'}))
         if _context == 'november_rollback':
