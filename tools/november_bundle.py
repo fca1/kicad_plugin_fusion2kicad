@@ -18,7 +18,7 @@ def write_bundle(folder, ulp, commands, report):
     filename = 'controle_november.ulp'
     (folder/filename).write_text(guard, encoding='ascii')
     payload = dict(schema=1, guard=filename,
-                   guard_sha256=hashlib.sha256(guard.encode('ascii')).hexdigest(),
+                   guard_sha256=hashlib.sha256((folder/filename).read_bytes()).hexdigest(),
                    commands=[line for line in commands if not line.startswith('#')],
                    report=report)
     (folder/'retour_fusion.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
