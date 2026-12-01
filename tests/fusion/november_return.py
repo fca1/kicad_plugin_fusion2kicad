@@ -8,7 +8,7 @@ import adsk.electron
 
 def run(_context: str):
     root = Path(__file__).resolve().parents[2]
-    case = _context if _context in ('november_tiny', 'november_tiny_zone') else 'november_validation'
+    case = _context if _context in ('november_tiny', 'november_tiny_zone', 'november_tiny_replace') else 'november_validation'
     if _context == 'november_rollback':
         case = 'november_tiny'
     folder = root/'.local'/case

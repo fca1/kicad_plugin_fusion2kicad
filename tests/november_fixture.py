@@ -10,7 +10,7 @@ from tools.kicad_routage_vers_fusion import main
 from tools.verifier_script_routage import check
 
 
-def prepare(folder, zone=False):
+def prepare(folder, zone=False, replace=False):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[1]
@@ -33,12 +33,18 @@ def prepare(folder, zone=False):
     sig = ET.SubElement(ET.SubElement(board, 'signals'), 'signal', name='N')
     for name in ('1', '2'):
         ET.SubElement(sig, 'contactref', element='J1', pad=name)
+    if replace:
+        polygon = ET.SubElement(sig, 'polygon', layer='16', width='0.1')
+        for x,y in [(2,5),(18,5),(18,15),(2,15)]:
+            ET.SubElement(polygon, 'vertex', x=str(x), y=str(y))
     source = folder/'original.brd'
     tree.write(source, encoding='utf-8', xml_declaration=True)
     target = folder/'route.kicad_pcb'
     subprocess.run([str(Path(sys.executable).with_name('kicad-cli.exe')), 'pcb', 'import',
                     '--format', 'eagle', '-o', str(target), str(source)], check=True, capture_output=True)
     pcb = pcbnew.LoadBoard(str(target))
+    for imported_zone in list(pcb.Zones()):
+        pcb.Remove(imported_zone)
     pads = sorted(next(iter(pcb.GetFootprints())).Pads(), key=lambda p:p.GetNumber())
     a,b = [p.GetPosition() for p in pads]
     mid = pcbnew.VECTOR2I((a.x+b.x)//2, a.y)
@@ -50,7 +56,7 @@ def prepare(folder, zone=False):
     via.SetPosition(mid); via.SetWidth(pcbnew.FromMM(.8)); via.SetDrill(pcbnew.FromMM(.4))
     via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); via.SetNetCode(pads[0].GetNetCode()); pcb.Add(via)
     pcbnew.SaveBoard(str(target), pcb)
-    if zone:
+    if zone or replace:
         x1,y1 = pcbnew.ToMM(a)
         x2,y2 = pcbnew.ToMM(b)
         points = [(x1-2,y1-3),(x2+2,y1-3),(x2+2,y2+3),(x1-2,y2+3)]
@@ -67,4 +73,4 @@ def prepare(folder, zone=False):
 
 
 if __name__ == '__main__':
-    print(prepare(sys.argv[1], '--zone' in sys.argv))
+    print(prepare(sys.argv[1], '--zone' in sys.argv, '--replace' in sys.argv))
