@@ -3,8 +3,10 @@ from collections import Counter
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import tempfile
+import time
 
 
 def items(collection):
@@ -68,6 +70,21 @@ def routing_snapshot(board, units):
                               edges=[[units.u2mm(w.x1), units.u2mm(w.y1), units.u2mm(w.x2),
                                       units.u2mm(w.y2), w.curve] for w in items(p.wires)]))
     return dict(wires=wires, vias=vias, zones=zones)
+
+
+def identity_snapshot(board):
+    """Implantation, connexions et cuivre des contacts doivent rester intacts."""
+    result = []
+    for element in items(board.elements):
+        contacts = []
+        for contact in items(element.package.contacts):
+            pad, smd = contact.pad, contact.smd
+            geometry = (('pad', pad.diameter, pad.drill, int(pad.shape), pad.angle) if pad else
+                        ('smd', smd.dx, smd.dy, smd.layer, smd.roundness, smd.angle) if smd else ())
+            contacts.append((contact.name, contact.signal, contact.x, contact.y, geometry))
+        result.append((element.name, element.package.name, element.x, element.y,
+                       element.angle, element.mirror, sorted(contacts)))
+    return sorted(result)
 
 
 def covered(segment, candidates, tolerance=0.00001):
@@ -141,6 +158,11 @@ def verify_routing(report, snapshot, before):
 def apply_return(board, manifest, units):
     """Appelé sur le thread Fusion. Aucun callback UI entre garde et application."""
     manifest = Path(manifest).resolve()
+    journal = manifest.parent/'application_november.json'
+    started = time.monotonic()
+    def stage(name, **details):
+        journal.write_text(json.dumps(dict(stage=name, elapsed_seconds=time.monotonic()-started,
+                                           **details), ensure_ascii=False, indent=2), encoding='utf-8')
     data = json.loads(manifest.read_text(encoding='utf-8'))
     if data.get('schema') != 1:
         raise ValueError('Format de retour inconnu')
@@ -157,23 +179,41 @@ def apply_return(board, manifest, units):
             line = line.replace('@'+name+'@', value)
         if '@' in line:
             raise ValueError('Couche non résolue')
+        # Le fichier de données ne donne pas accès aux commandes générales
+        # (RUN, SCRIPT, WRITE…). Chaque entrée est une unique commande de cuivre.
+        if line.count(';') != 1 or not line.endswith(';') or '\n' in line or '\r' in line:
+            raise ValueError('Commande multiple ou mal formée')
+        if not re.match(r'^(GRID MM;|DISPLAY (?:ct|1) |SET (?:WIRE_BEND 2|POLYGON_RATSNEST ON);|CHANGE (?:STYLE Continuous|STOP OFF|DRILL [0-9.]+'
+                        r'|POUR SOLID|THERMALS OFF|ORPHANS (?:ON|OFF)|RANK 1|ISOLATE [0-9.]+);|'
+                        r'RIPUP \'[^\'\\;]+\';|LAYER (?:ct|cb|1|16);|(?:LINE|VIA|POLYGON) \'[^\'\\;]+\' |RATSNEST;|DELETE \(>0 0\);)', line):
+            raise ValueError('Commande hors périmètre : '+line)
+        if line == 'DELETE (>0 0);' and not report.get('replaced_polygons'):
+            raise ValueError('Suppression sans polygones contrôlés')
         commands.append(line)
     before = routing_snapshot(board, units)
+    identity = identity_snapshot(board)
+    stage('controle_preliminaire')
     with tempfile.TemporaryDirectory(prefix='fusion-november-') as tmp:
         receipt = Path(tmp)/'controle.txt'
         preflight = run_batch(board, ['RUN '+quoted_path(guard)+' '+quoted_path(receipt)+';'])
         # Un reçu absent, ancien ou non OK ne donne jamais permission d'écrire.
         if not preflight['success'] or not receipt.is_file() or receipt.read_text(encoding='utf-8') != 'OK':
             detail = receipt.read_text(encoding='utf-8') if receipt.is_file() else 'Aucun reçu de validation produit'
+            stage('refuse', error=detail)
             raise ValueError('Import annulé : '+detail)
+        stage('application', commands=len(commands))
         result = run_batch(board, ['SET CONFIRM YES;']+commands)
+    stage('relecture', batch_success=result['success'], rolled_back=result['rolled_back'])
     result['verified'] = False
     if result['success']:
         after = routing_snapshot(board, units)
         try:
+            if identity_snapshot(board) != identity:
+                raise ValueError('Composants, contacts ou nets modifiés après import')
             verify_routing(report, after, before)
             result['verified'] = True
         except ValueError as error:
             # Ne jamais annoncer une annulation pour un contrôle postérieur au lot.
             result['verification_error'] = str(error)
+    stage('termine', result=result)
     return result

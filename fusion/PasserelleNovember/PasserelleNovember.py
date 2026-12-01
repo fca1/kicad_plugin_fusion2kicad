@@ -20,7 +20,7 @@ class Execute(adsk.core.CommandEventHandler):
                 raise ValueError('Ouvrir un PCB dans Fusion novembre 2707.1.23 ou ultérieur.')
             picker = ui.createFileDialog()
             picker.title = 'Choisir le retour préparé dans KiCad'
-            picker.filter = 'Retour Fusion (retour_fusion.json)'
+            picker.filter = 'Retour Fusion (*.json)'
             if picker.showOpen() != adsk.core.DialogResults.DialogOK:
                 return
             path = Path(picker.filename)

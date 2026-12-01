@@ -1,0 +1,94 @@
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+def load(name, file):
+    spec = importlib.util.spec_from_file_location(name, ROOT/file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+engine = load('november_engine', 'fusion/PasserelleNovember/engine.py')
+
+
+class GeometryTests(unittest.TestCase):
+    def test_collinear_splits_and_extra_copper(self):
+        whole = dict(start=[0, 0], end=[3, 0])
+        parts = [dict(start=[0, 0], end=[1, 0]), dict(start=[3, 0], end=[1, 0])]
+        self.assertTrue(engine.covered(whole, parts))
+        self.assertFalse(engine.covered(whole, parts[:1]))
+        self.assertFalse(engine.covered(whole, [dict(start=[0, .1], end=[3, .1])]))
+
+    def test_modified_guard_fails_before_batch(self):
+        import tempfile
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'retour_fusion.json'
+            (path.parent/'guard.ulp').write_text('exit(0);')
+            path.write_text(json.dumps(dict(schema=1, guard='guard.ulp', guard_sha256='wrong',
+                                           report=dict(layer_mapping={'F.Cu':1, 'B.Cu':16}))))
+            board = Mock()
+            with self.assertRaisesRegex(ValueError, 'altéré'):
+                engine.apply_return(board, path, Mock())
+            board.executeCommands.assert_not_called()
+
+    def test_api_success_without_guard_receipt_never_applies(self):
+        import tempfile
+        import hashlib
+        from unittest.mock import Mock, patch
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'retour_fusion.json'
+            guard = path.parent/'guard.ulp'
+            guard.write_text('exit(1);')
+            path.write_text(json.dumps(dict(schema=1, guard='guard.ulp',
+                guard_sha256=hashlib.sha256(guard.read_bytes()).hexdigest(), commands=['RATSNEST;'],
+                report=dict(layer_mapping={'F.Cu':1, 'B.Cu':16}))))
+            with patch.object(engine, 'layer_tokens', return_value={}), \
+                 patch.object(engine, 'routing_snapshot', return_value={}), \
+                 patch.object(engine, 'identity_snapshot', return_value=[]), \
+                 patch.object(engine, 'run_batch', return_value={'success':True}) as batch:
+                with self.assertRaisesRegex(ValueError, 'Aucun reçu'):
+                    engine.apply_return(Mock(), path, Mock())
+                self.assertEqual(batch.call_count, 1)
+                self.assertTrue(batch.call_args.args[1][0].startswith('RUN '))
+
+
+@unittest.skipUnless(os.name == 'nt', 'Mémoire de session Windows')
+class SessionTests(unittest.TestCase):
+    def test_two_editors_reopening_clearing_and_exit(self):
+        memory = load('session_memory_test', 'plugin/passerelle_fusion/session_memory.py')
+        editors = [subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'],
+                                   creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) for _ in range(2)]
+        token = 'session-test-only'
+        try:
+            first, second = [memory.SessionMemory(p.pid, token) for p in editors]
+            self.assertEqual(first.load(), ('', ''))
+            self.assertEqual(second.load(), ('', ''))
+            first.save('source.fbrd', 'destination')
+            again = memory.SessionMemory(editors[0].pid, token)
+            self.assertEqual(again.load(), ('source.fbrd', 'destination'))
+            self.assertEqual(second.load(), ('', ''))
+            first.save('', 'ignored')
+            self.assertEqual(again.load(), ('', ''))
+            editors[0].terminate(); editors[0].wait(timeout=5)
+            for _ in range(30):
+                try:
+                    again.request('get')
+                except (OSError, EOFError):
+                    break
+                time.sleep(.05)
+            else:
+                self.fail('La mémoire survit à la fermeture de l’éditeur')
+        finally:
+            for process in editors:
+                if process.poll() is None:
+                    process.terminate()
+                process.wait(timeout=5)
+            for helper in memory._helpers:
+                helper.wait(timeout=5)

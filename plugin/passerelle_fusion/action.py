@@ -5,21 +5,33 @@ import json
 import subprocess
 import uuid
 import sys
+import os
 import wx
 from .service import run, run_command
 from .version import display_version
 from .workflow import open_board
 
 
-# La sélection appartient à la session de cet éditeur, pas à une carte ni à
-# une configuration persistante. Un nouveau processus repart donc vide.
+# Repli pour le runtime embarqué/tests. En IPC Windows, session_memory garde
+# ces valeurs en RAM pendant la vie de l'éditeur, au-delà de celle du dialogue.
 _session_source = ''
 _session_folder = ''
 
 
 class BridgeDialog(wx.Dialog):
     def __init__(self, parent, runtime):
+        global _session_source, _session_folder
         self.runtime = runtime
+        self.session_memory = None
+        self.session_warning = ''
+        if os.name == 'nt' and getattr(runtime, 'editor_pid', None):
+            from .session_memory import SessionMemory
+            try:
+                self.session_memory = SessionMemory(runtime.editor_pid, os.environ.get('KICAD_API_TOKEN', ''))
+                _session_source, _session_folder = self.session_memory.load()
+            except (OSError, ValueError, TimeoutError) as error:
+                self.session_memory = None
+                self.session_warning = 'Mémoire de session indisponible : '+str(error)
         super().__init__(parent, title='Passerelle Fusion ↔ KiCad — '+display_version(), size=(740,700),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.target = None
@@ -41,10 +53,10 @@ class BridgeDialog(wx.Dialog):
         self.return_button=wx.Button(panel,label='3. Préparer depuis KiCad — générer le retour Fusion')
         layout.Add(self.return_button,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
         layout.Add(wx.StaticText(panel,label='Utiliser la carte routée ouverte dans cet éditeur PCB.'),0,wx.LEFT|wx.BOTTOM,10)
-        layout.Add(wx.StaticText(panel,label='4. Copier le RUN et le lancer dans le PCB cible Fusion'),0,wx.LEFT|wx.TOP,10)
+        layout.Add(wx.StaticText(panel,label='4. Dans Fusion : PasserelleNovember, puis choisir retour_fusion.json'),0,wx.LEFT|wx.TOP,10)
         self.command = wx.TextCtrl(panel,style=wx.TE_READONLY)
         layout.Add(self.command,0,wx.EXPAND|wx.ALL,10)
-        self.copy = wx.Button(panel,label='Copier la commande RUN');self.copy.Disable()
+        self.copy = wx.Button(panel,label='Copier le RUN de secours');self.copy.Disable()
         layout.Add(self.copy,0,wx.LEFT|wx.BOTTOM,10)
         self.copy.Bind(wx.EVT_BUTTON,self.copy_command)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -65,6 +77,8 @@ class BridgeDialog(wx.Dialog):
         result_heading.Add(self.copy_result,0)
         layout.Add(result_heading,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
         self.result = wx.TextCtrl(panel,style=wx.TE_MULTILINE|wx.TE_READONLY)
+        if self.session_warning:
+            self.result.SetValue(self.session_warning)
         layout.Add(self.result,1,wx.EXPAND|wx.ALL,10)
         self.copy_result.Bind(wx.EVT_BUTTON,self.copy_result_text)
         self.result.Bind(wx.EVT_TEXT,self.on_result_changed)
@@ -99,6 +113,11 @@ class BridgeDialog(wx.Dialog):
         # Mémoriser aussi le champ vide : l'effacement volontaire doit rester.
         _session_source = self.brd.GetPath()
         _session_folder = self.folder.GetPath() if _session_source else ''
+        if self.session_memory:
+            try:
+                self.session_memory.save(_session_source, _session_folder)
+            except (OSError, EOFError, TimeoutError) as error:
+                self.result.SetValue('Mémoire de session indisponible : '+str(error))
 
     def on_source_changed(self,event):
         source = self.brd.GetPath()

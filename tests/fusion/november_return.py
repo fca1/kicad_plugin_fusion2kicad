@@ -8,7 +8,8 @@ import adsk.electron
 
 def run(_context: str):
     root = Path(__file__).resolve().parents[2]
-    folder = root/'.local/november_validation'
+    case = _context if _context in ('november_tiny', 'november_tiny_zone') else 'november_validation'
+    folder = root/'.local'/case
     manifest = folder/'resultat/retour_fusion.json'
     spec = importlib.util.spec_from_file_location('november_engine_test', root/'fusion/PasserelleNovember/engine.py')
     engine = importlib.util.module_from_spec(spec)
@@ -23,7 +24,7 @@ def run(_context: str):
         board = adsk.electron.Board.cast(app.activeProduct)
         result = engine.apply_return(board, manifest, adsk.electron.Units)
         (folder/'native_result.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
-        print(json.dumps(result))
+        print(json.dumps({k:v for k,v in result.items() if k != 'results'}))
         if not result['success'] or not result['verified']:
             raise RuntimeError('Retour natif non validé, consulter native_result.json')
     finally:
