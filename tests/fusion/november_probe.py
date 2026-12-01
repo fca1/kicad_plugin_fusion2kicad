@@ -30,6 +30,19 @@ def run(_context: str):
         print(json.dumps(report))
         if result.success or not result.rolledBack:
             raise RuntimeError('Annulation du lot non démontrée')
+        # Un refus du contrôle ULP doit également annuler le lot entier.
+        batch = board.createCommandInput()
+        batch.stopOnError = True
+        batch.rollbackOnError = True
+        path = (root/'tests/fusion/november_reject.ulp').as_posix()
+        batch.addRange(['GRID MM;', 'LAYER 21;', 'LINE 0.1 (0 0) (1 0);',
+                        "RUN '"+path+"';"])
+        result = board.executeCommands(batch)
+        print(json.dumps(dict(ulp_rejection_success=result.success,
+                              rolledBack=result.rolledBack,
+                              messages=[result.messages.item(i).text for i in range(result.messages.count)])))
+        if result.success or not result.rolledBack:
+            raise RuntimeError('Refus ULP non propagé au lot')
     finally:
         # Seule la copie créée par cette sonde est abandonnée.
         doc.close(False)

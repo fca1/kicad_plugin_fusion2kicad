@@ -1,0 +1,2 @@
+// Refus volontaire pour tester l'annulation native ; aucune écriture.
+exit(1);
