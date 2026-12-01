@@ -14,6 +14,9 @@ def run(_context: str):
     spec = importlib.util.spec_from_file_location('november_engine_test', root/'fusion/PasserelleNovember/engine.py')
     engine = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(engine)
+    if _context == 'november_grouped':
+        original_batch = engine.run_batch
+        engine.run_batch = lambda board, commands: original_batch(board, ['\n'.join(commands)])
     app = adsk.core.Application.get()
     previous = app.activeDocument
     doc = app.importManager.importToNewDocument(app.importManager.createElectronicsImportOptions(
