@@ -36,6 +36,8 @@ def run(_context: str):
                     return result
             return result
         engine.run_batch = traced_batch
+    if _context in ('november_grouped', 'november_rollback', 'november_command_probe'):
+        engine.run_script = lambda board, commands, folder: engine.run_batch(board, commands)
     app = adsk.core.Application.get()
     previous = app.activeDocument
     doc = app.importManager.importToNewDocument(app.importManager.createElectronicsImportOptions(

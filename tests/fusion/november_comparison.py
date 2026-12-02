@@ -81,6 +81,7 @@ def run(_context: str):
             dump(folder/('guard_result.json' if is_guard else 'batch_result.json'), result)
             return result
         engine.run_batch = measured_batch
+        engine.run_script = lambda target, commands, folder: measured_batch(target, commands)
         result = engine.apply_return(board, folder/'retour_fusion.json', adsk.electron.Units)
         after = engine.routing_snapshot(board, adsk.electron.Units)
         identity_after = engine.identity_snapshot(board)

@@ -71,6 +71,53 @@ class GeometryTests(unittest.TestCase):
                 self.assertTrue(batch.call_args.args[1][0].startswith('RUN '))
 
 
+class ScriptReturnTests(unittest.TestCase):
+    def test_receipt_script_and_independent_geometry_verdicts(self):
+        import hashlib
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        wire = dict(net='N', layer=1, width=.4, start=[0, 0], end=[1, 0])
+        before = dict(wires=[], vias=[], zones=[])
+        routed = dict(wires=[dict(wire, layer='Top', curve=0)], vias=[], zones=[])
+        units = SimpleNamespace(mm2u=lambda v: round(v/.000003125))
+        for success, after, verified, restored in (
+                (True, routed, True, False), (True, before, False, False),
+                (False, before, False, True), (False, routed, False, False)):
+            with self.subTest(success=success, verified=verified, restored=restored), tempfile.TemporaryDirectory() as tmp:
+                manifest = Path(tmp)/'retour_fusion.json'
+                guard = Path(tmp)/'guard.ulp'
+                guard.write_text('exit(0);')
+                manifest.write_text(json.dumps(dict(schema=1, guard='guard.ulp',
+                    guard_sha256=hashlib.sha256(guard.read_bytes()).hexdigest(),
+                    commands=["LINE 'N' 0.4 (0 0) (1 0);"], report=dict(
+                        layer_mapping={'F.Cu':1,'B.Cu':16}, source_layer_names={'1':'Top'},
+                        fusion_segments=[wire], vias=[], zones=[]))))
+                paths = []
+                def native(board, commands):
+                    self.assertEqual(len(commands), 1)
+                    if commands[0].startswith('RUN '):
+                        Path(commands[0].split("'")[3]).write_text('OK')
+                        return dict(success=True)
+                    self.assertTrue(commands[0].startswith('SCRIPT '))
+                    script = Path(commands[0].split("'")[1])
+                    paths.append(script)
+                    self.assertEqual(script.read_text(), "SET CONFIRM YES;\nLINE 'N' 0.4 (0 0) (1 0);\n")
+                    return dict(success=success, rolled_back=not success, messages=[])
+                with patch.object(engine, 'layer_tokens', return_value={}), \
+                     patch.object(engine, 'routing_snapshot', side_effect=[before, after]), \
+                     patch.object(engine, 'identity_snapshot', return_value=[]), \
+                     patch.object(engine, 'run_batch', side_effect=native) as batch:
+                    result = engine.apply_return(Mock(), manifest, units)
+                self.assertEqual(batch.call_count, 2)
+                self.assertEqual(result['verified'], verified)
+                self.assertEqual(result['rollback_verified'], restored)
+                self.assertEqual(result['execution_mode'], 'scr')
+                self.assertFalse(paths[0].exists())
+                journal = json.loads((Path(tmp)/'application_november.json').read_text(encoding='utf-8'))
+                self.assertEqual(journal['result'], result)
+
+
 @unittest.skipUnless(os.name == 'nt', 'Mémoire de session Windows')
 class SessionTests(unittest.TestCase):
     def test_two_editors_reopening_clearing_and_exit(self):

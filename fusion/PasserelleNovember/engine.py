@@ -34,6 +34,18 @@ def run_batch(board, commands):
                           for m in items(result.messages)])
 
 
+def run_script(board, commands, folder):
+    """Un seul SCRIPT dans le lot natif conserve le rollback sans le coût par ligne."""
+    script = Path(folder)/'application.scr'
+    script.write_text('\n'.join(commands)+'\n', encoding='utf-8')
+    digest = hashlib.sha256(script.read_bytes()).hexdigest()
+    started = time.monotonic()
+    result = run_batch(board, ['SCRIPT '+quoted_path(script)+';'])
+    result.update(execution_mode='scr', script_sha256=digest, script_commands=len(commands),
+                  application_seconds=time.monotonic()-started)
+    return result
+
+
 def layer_tokens(board):
     layers = {}
     for layer in items(board.layers):
@@ -203,19 +215,27 @@ def apply_return(board, manifest, units):
             detail = receipt.read_text(encoding='utf-8') if receipt.is_file() else 'Aucun reçu de validation produit'
             stage('refuse', error=detail)
             raise ValueError('Import annulé : '+detail)
-        stage('application', commands=len(commands))
-        result = run_batch(board, ['SET CONFIRM YES;']+commands)
+        stage('application', mode='scr', commands=len(commands)+1)
+        # Le fichier n'existe qu'après validation ; il reste vivant jusqu'au
+        # retour synchrone de SCRIPT, puis le répertoire temporaire est nettoyé.
+        result = run_script(board, ['SET CONFIRM YES;']+commands, tmp)
     stage('relecture', batch_success=result['success'], rolled_back=result['rolled_back'])
     result['verified'] = False
+    result['rollback_verified'] = False
+    after = routing_snapshot(board, units)
+    identity_after = identity_snapshot(board)
     if result['success']:
-        after = routing_snapshot(board, units)
         try:
-            if identity_snapshot(board) != identity:
+            if identity_after != identity:
                 raise ValueError('Composants, contacts ou nets modifiés après import')
             verify_routing(report, after, before, units)
             result['verified'] = True
         except ValueError as error:
             # Ne jamais annoncer une annulation pour un contrôle postérieur au lot.
             result['verification_error'] = str(error)
+    elif result['rolled_back']:
+        result['rollback_verified'] = after == before and identity_after == identity
+        if not result['rollback_verified']:
+            result['verification_error'] = 'Rollback annoncé mais cuivre ou contacts différents du relevé initial'
     stage('termine', result=result)
     return result

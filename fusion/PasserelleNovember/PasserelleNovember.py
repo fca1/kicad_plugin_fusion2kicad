@@ -1,6 +1,5 @@
 """Commande Fusion locale : choisir un retour préparé puis l'appliquer au PCB actif."""
 from pathlib import Path
-import json
 import traceback
 import adsk.core
 import adsk.electron
@@ -31,11 +30,10 @@ class Execute(adsk.core.CommandEventHandler):
             if answer != adsk.core.DialogResults.DialogYes:
                 return
             result = apply_return(board, path, adsk.electron.Units)
-            (path.parent/'application_november.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
             if result['success'] and result['verified']:
                 ui.messageBox('Routage appliqué et relu. Contrôler le DRC Fusion.\nLe document reste non sauvegardé.')
-            elif result['rolled_back']:
-                ui.messageBox('Import annulé par Fusion ; le lot a été restauré.\n'+str(result['messages']))
+            elif result['rolled_back'] and result['rollback_verified']:
+                ui.messageBox('Import annulé par Fusion ; cuivre et contacts initiaux vérifiés.\n'+str(result['messages']))
             else:
                 ui.messageBox('Résultat à contrôler : '+str(result.get('verification_error', result['messages']))+
                               '\nNe pas considérer cet import comme validé. Voir application_november.json.')
