@@ -10,6 +10,7 @@ import wx
 from .service import run, run_command
 from .version import display_version
 from .workflow import open_board
+from . import direct_link
 
 
 # Repli pour le runtime embarqué/tests. En IPC Windows, session_memory garde
@@ -37,6 +38,7 @@ class BridgeDialog(wx.Dialog):
         self.target = None
         self.diagnostic_folder = None
         self.process = None
+        self.pending_return = None
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)
         self.board = self.runtime.get_board()
@@ -53,7 +55,9 @@ class BridgeDialog(wx.Dialog):
         self.return_button=wx.Button(panel,label='3. Préparer depuis KiCad — générer le retour Fusion')
         layout.Add(self.return_button,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
         layout.Add(wx.StaticText(panel,label='Utiliser la carte routée ouverte dans cet éditeur PCB.'),0,wx.LEFT|wx.BOTTOM,10)
-        layout.Add(wx.StaticText(panel,label='4. Dans Fusion : PasserelleNovember, puis choisir retour_fusion.json'),0,wx.LEFT|wx.TOP,10)
+        self.send = wx.Button(panel,label='4. Envoyer le retour vers Fusion')
+        layout.Add(self.send,0,wx.EXPAND|wx.LEFT|wx.RIGHT|wx.TOP,10)
+        self.send.Bind(wx.EVT_BUTTON,self.send_return)
         self.command = wx.TextCtrl(panel,style=wx.TE_READONLY)
         layout.Add(self.command,0,wx.EXPAND|wx.ALL,10)
         self.copy = wx.Button(panel,label='Copier le RUN de secours');self.copy.Disable()
@@ -98,11 +102,13 @@ class BridgeDialog(wx.Dialog):
         self.brd.GetTextCtrl().Bind(wx.EVT_TEXT,self.on_source_changed)
         self.folder.Bind(wx.EVT_DIRPICKER_CHANGED,self.on_folder_changed)
         self.folder.GetTextCtrl().Bind(wx.EVT_TEXT,self.on_folder_changed)
+        self.return_timer=wx.Timer(self)
+        self.Bind(wx.EVT_TIMER,self.poll_return,self.return_timer)
         self.update_actions()
         self.CentreOnParent()
 
     def on_close(self,event):
-        if self.process is not None:
+        if self.process is not None or self.pending_return is not None:
             if isinstance(event,wx.CloseEvent): event.Veto()
             return
         self.remember_source()
@@ -144,8 +150,9 @@ class BridgeDialog(wx.Dialog):
 
     def update_actions(self):
         source=Path(self.brd.GetPath())
-        ready=(self.process is None and source.is_file()
+        ready=(self.process is None and self.pending_return is None and source.is_file()
                and source.suffix.lower() in ('.brd','.fbrd') and bool(self.folder.GetPath()))
+        self.send.Enable(ready and self.target is not None and (self.target/'retour_fusion.json').is_file())
         self.go.Enable(ready)
         self.return_button.Enable(ready)
         self.copy.Enable(ready and bool(self.command.GetValue()))
@@ -198,7 +205,7 @@ class BridgeDialog(wx.Dialog):
 
     def prepare(self,event,operation):
         self.remember_source()
-        self.go.Disable();self.return_button.Disable();self.open.Disable();self.target=None
+        self.go.Disable();self.return_button.Disable();self.send.Disable();self.open.Disable();self.target=None
         self.diagnostic_folder=None
         run.last_job=None
         self.command.Clear();self.copy.Disable()
@@ -213,7 +220,7 @@ class BridgeDialog(wx.Dialog):
                 return
             if operation!='from_kicad':
                 raise ValueError('Opération inconnue.')
-            # Préparer un livrable uniquement ; le RUN est lancé par l'utilisateur.
+            # Préparer le livrable ; le bouton suivant envoie la demande à Fusion.
             with wx.BusyCursor():
                 self.board=self.runtime.get_board()
                 self.target,message=run(self.runtime,self.board,self.brd.GetPath(),self.folder.GetPath(),False)
@@ -228,6 +235,34 @@ class BridgeDialog(wx.Dialog):
         finally:
             if self.process is None:
                 self.update_actions()
+
+    def send_return(self,event):
+        if self.pending_return is not None or self.target is None:
+            return
+        try:
+            self.pending_return = direct_link.submit(self.target/'retour_fusion.json')
+            for control in (self.brd,self.folder,self.close_button): control.Disable()
+            self.result.SetValue('Demande envoyée. Confirmer le PCB cible dans Fusion…')
+            self.return_timer.Start(500)
+        except Exception as error:
+            self.result.SetValue(str(error))
+        self.update_actions()
+
+    def poll_return(self,event):
+        if self.pending_return is None:
+            return
+        try:
+            result = direct_link.response(self.pending_return)
+        except (OSError, ValueError):
+            # Une réponse momentanément inaccessible n’autorise pas un renvoi.
+            return
+        if result is None:
+            return
+        self.return_timer.Stop()
+        self.pending_return = None
+        self.result.SetValue(result['message'])
+        for control in (self.brd,self.folder,self.close_button): control.Enable()
+        self.update_actions()
 
     def copy_command(self,event):
         self.copy_text(self.command.GetValue())

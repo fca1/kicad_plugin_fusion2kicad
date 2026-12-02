@@ -41,6 +41,7 @@ def build(destination, version_repo=None):
             if path.is_file(): archive.write(path,path.relative_to(destination))
     companion = Path(destination)/'PasserelleNovember'
     shutil.copytree(ROOT/'fusion/PasserelleNovember', companion, ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copy2(ROOT/'plugin/passerelle_fusion/direct_link.py', companion/'direct_link.py')
     (companion/'_version.json').write_text(json.dumps(version, indent=2)+'\n', encoding='utf-8')
     return package
 

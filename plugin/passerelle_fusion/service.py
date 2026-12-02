@@ -77,7 +77,7 @@ def run(runtime, board, brd, destination, rules):
         warning_text = '\n'.join('Avertissement : '+warning for warning in warnings)
         (output/'README.txt').write_text(message+'\n'+warning_text, encoding='utf-8')
         message = (f"Prêt : {report['segments_kicad']} segments, {report['vias_kicad']} vias, {report.get('zones_transferred', report['zones_kicad'])} zone(s) transférée(s).\n"
-                   'Dans Fusion, lancez PasserelleNovember et choisissez retour_fusion.json dans le résultat.\n'
+                   'Cliquer sur « Envoyer le retour vers Fusion », puis confirmer le PCB cible dans Fusion.\n'
                    'Le routage concerné sera remplacé. Vérifiez le remplissage et le DRC.')
         unresolved = len(report.get('unresolved_junctions', []))
         if report.get('preserve_fusion_zones'):

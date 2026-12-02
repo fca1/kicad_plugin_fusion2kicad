@@ -5,6 +5,6 @@
   "author": "EPI",
   "description": {"": "Retour KiCad vers Fusion par l’API Electronics novembre (expérimental local)."},
   "version": "0.1.0",
-  "runOnStartup": false,
+  "runOnStartup": true,
   "supportedOS": "windows"
 }
