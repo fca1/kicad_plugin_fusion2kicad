@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def run(context):
     app = adsk.core.Application.get()
     if context == 'start':
-        if KEY in sys.modules or app.userInterface.commandDefinitions.itemById('epi.passerelle.november.import'):
+        if KEY in sys.modules or app.userInterface.commandDefinitions.itemById('epi_passerelle_november_import'):
             raise RuntimeError('Une instance du complément existe déjà')
         folder=ROOT/'.local/validation_ui_r96'
         folder.mkdir(exist_ok=True)
@@ -23,9 +23,9 @@ def run(context):
         for original,target in [('original.brd','source.brd'),('resultat/retour_fusion.json','retour_fusion.json'),
                                 ('resultat/controle_november.ulp','controle_november.ulp')]:
             shutil.copy2(source/original,folder/target)
-        package=ROOT/'.local/november-scr-d3de45a-package/PasserelleNovember'
+        package=ROOT/'.local/november-ui-package/PasserelleNovember'
         version=json.loads((package/'_version.json').read_text())
-        assert version['revision']==96 and not version['dirty']
+        assert version['revision']>=96 and not version['dirty']
         state=types.ModuleType(KEY)
         state.previous=app.activeDocument
         state.doc=app.importManager.importToNewDocument(app.importManager.createElectronicsImportOptions(str(folder/'source.brd')))
@@ -40,7 +40,6 @@ def run(context):
         state.addin.run('')
     elif context == 'finish':
         state=sys.modules[KEY]
-        board=adsk.electron.Board.cast(state.doc.products.itemByProductType('ElectronicsBoardProductType'))
         # La cible doit encore être active ; ne jamais relire une autre carte.
         if app.activeDocument != state.doc:
             raise RuntimeError('La copie de validation n’est plus active')

@@ -5,7 +5,8 @@ import adsk.core
 import adsk.electron
 from .engine import apply_return
 
-ID = 'epi.passerelle.november.import'
+# Fusion refuse les points dans cet identifiant (constaté en 2707.1.23).
+ID = 'epi_passerelle_november_import'
 handlers = []
 
 
