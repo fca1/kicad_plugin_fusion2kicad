@@ -16,12 +16,12 @@
       "scopes": [
         "pcb"
       ],
-      "entrypoint": "launcher.py",
+      "entrypoint": "passerelle_fusion/launcher.py",
       "icons-light": [
-        "icon.png"
+        "passerelle_fusion/icon.png"
       ],
       "icons-dark": [
-        "icon.png"
+        "passerelle_fusion/icon.png"
       ]
     }
   ]
