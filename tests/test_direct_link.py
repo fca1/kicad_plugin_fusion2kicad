@@ -79,7 +79,8 @@ class DirectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'PCB actif'):r.handle(self.request())
         self.assertEqual(self.applied,[])
     def test_success_and_duplicate_apply_once(self):
-        r=self.receiver();req=self.request();self.assertTrue(r.handle(req)['ok'])
+        r=self.receiver();self.ui.activeCommand='Electron::Group'
+        req=self.request();self.assertTrue(r.handle(req)['ok'])
         with self.assertRaisesRegex(ValueError,'double'):r.handle(req)
         self.assertEqual(len(self.applied),1)
     def test_busy_expired_and_modified_refused(self):

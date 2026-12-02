@@ -62,7 +62,8 @@ class Receiver:
             if board is None or not hasattr(board, 'executeCommands'):
                 raise ValueError('Activer le PCB cible dans Fusion, pas le schéma ou la vue 3D.')
             # Ne pas interrompre une commande utilisateur pour appliquer du cuivre.
-            if app.userInterface.activeCommand not in ('', 'SelectCommand'):
+            # Electron::Group est le mode de sélection au repos observé en 2707.1.23.
+            if app.userInterface.activeCommand not in ('', 'SelectCommand', 'Electron::Group'):
                 raise ValueError('Terminer la commande active dans Fusion avant le retour.')
             answer = app.userInterface.messageBox(
                 'Appliquer le retour KiCad à « '+doc.name+' » ?\n'
