@@ -126,3 +126,12 @@ Le lot API complet a été interrompu avec fermeture de Fusion après non-répon
 Le rollback provoqué est vérifié dans les deux modes. Voir
 [le comparatif détaillé](COMPARATIF_NOVEMBER.md). Le complément était encore inchangé à l'issue de ce comparatif ;
 l'intégration R96 décrite plus haut est postérieure.
+
+## Validation graphique du 2 décembre 2026
+
+R96 nécessitait une correction de l’identifiant de commande. Le paquet R99 (5652319)
+a validé le retour complet via les fenêtres KiCad 10.99.0-7102 et Fusion 2707.1.23
+sur copies, avec reçu ULP et relecture conforme en 9,572 s. Source mémorisée dans
+la même session, effacée après redémarrage de KiCad. R76 reste installé.
+Voir [le compte rendu](HISTORY/2026-12-02_validation_ui_november.md).
+
