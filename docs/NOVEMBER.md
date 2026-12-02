@@ -4,7 +4,7 @@ Développement local pour Fusion 2707.1.23, Python natif 3.14.7. Les méthodes E
 sont en préversion ; cette branche ne constitue pas une version de production.
 Le plugin R76 installé n'est pas remplacé par ce travail.
 
-## Parcours prévu
+## Parcours intégré — R96
 
 1. Assembler le dépôt avec `tools/build_plugin.py` : le paquet KiCad et le
    complément Fusion `PasserelleNovember` sont produits ensemble.
@@ -12,8 +12,11 @@ Le plugin R76 installé n'est pas remplacé par ce travail.
    `controle_november.ulp` accompagnent le rapport et le RUN de secours.
 3. Dans le PCB cible de Fusion, lancer le complément `PasserelleNovember`,
    choisir `retour_fusion.json` et confirmer la cible affichée.
-4. Le complément contrôle la carte, applique le lot, relit la géométrie et
-   écrit `application_november.json`. Il ne sauvegarde pas le document.
+4. Le complément exige le reçu ULP OK, génère un SCR temporaire puis le lance
+   par un seul `SCRIPT` dans un lot API avec arrêt/rollback activés. Il relit
+   ensuite la géométrie et écrit `application_november.json`, sans sauvegarder.
+   Après une erreur avec rollback annoncé, il relit également le cuivre et
+   les contacts initiaux avant de confirmer leur restauration.
 5. Vérifier le DRC natif ; la relecture géométrique ne le remplace pas.
 
 La lecture du cuivre effectif par couche reste faite par l'ULP : les propriétés
@@ -22,7 +25,30 @@ règles. L'utilisateur n'a plus de commande RUN à copier dans le parcours Pytho
 Le complément vérifie un reçu dans un répertoire temporaire neuf et le détruit
 après usage. Un reçu absent, altéré ou non OK interdit toute application.
 
-## Résultats réellement constatés
+## Intégration du 2 décembre 2026
+
+Le moteur du complément utilise maintenant le SCR automatique par défaut.
+Commit code `d3de45a`, paquet R96 construit depuis son archive Git (dirty=false).
+Le SCR n'est créé qu'après le reçu ULP OK dans un répertoire temporaire neuf ;
+il est supprimé après retour de l'appel natif. Aucun repli automatique vers le
+lot API détaillé lent. Le journal conserve mode, nombre de commandes, empreinte
+SHA-256 du SCR, durée d'application et verdict de relecture ; l'interface ne
+l'écrase plus avec un résultat incomplet.
+
+Validation réelle du moteur intégré sur copies : refus ULP sans mutation,
+application et rollback sur petit cas avec remplacement de zone, application
+complète en **8,603 s** (9,421 s avec garde et relecture), puis rollback complet
+provoqué et relu en **8,287 s**. Composants, contacts et nets intacts. Le contrôle
+postérieur à une application réussie ne prétend pas annuler rétroactivement
+celle-ci ; un écart donne un résultat non validé.
+
+Paquet local : `.local/november-scr-d3de45a-package/november_scr_bundle.zip`.
+Il contient `passerelle_fusion` (KiCad) et `PasserelleNovember` (Fusion).
+L'installation R76 n'a pas été remplacée. La fenêtre du complément et le DRC
+restent distincts des essais automatisés du moteur. Suite générale : 105 tests
+en 146,125 s, 104 réussis et un ignoré ; six tests ciblés novembre réussis.
+
+## Historique des validations précédentes
 
 Sur une copie importée avec `createElectronicsImportOptions`, Fusion 2707.1.23
 retourne `success=false`, `rolledBack=true` pour une commande inconnue au milieu
@@ -93,9 +119,10 @@ exercent réouverture, effacement volontaire, isolation et fin du processus.
   https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-ULP-VIA.htm
 
 
-## Mise à jour du 2 décembre 2026
+## Comparatif préalable du 2 décembre 2026
 
 Le SCR automatique a validé la carte complète en 8–9 secondes sur deux copies.
 Le lot API complet a été interrompu avec fermeture de Fusion après non-réponse.
 Le rollback provoqué est vérifié dans les deux modes. Voir
-[le comparatif détaillé](COMPARATIF_NOVEMBER.md). Le complément produit reste inchangé.
+[le comparatif détaillé](COMPARATIF_NOVEMBER.md). Le complément était encore inchangé à l'issue de ce comparatif ;
+l'intégration R96 décrite plus haut est postérieure.
