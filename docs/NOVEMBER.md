@@ -91,3 +91,11 @@ exercent réouverture, effacement volontaire, isolation et fin du processus.
   de Fusion 2707.1.23 réellement installé, session native confirmée par MCP.
 - UL_VIA, diamètre effectif et brut :
   https://help.autodesk.com/cloudhelp/ENU/Fusion-ECAD/files/ECD-ULP-VIA.htm
+
+
+## Mise à jour du 2 décembre 2026
+
+Le SCR automatique a validé la carte complète en 8–9 secondes sur deux copies.
+Le lot API complet a été interrompu avec fermeture de Fusion après non-réponse.
+Le rollback provoqué est vérifié dans les deux modes. Voir
+[le comparatif détaillé](COMPARATIF_NOVEMBER.md). Le complément produit reste inchangé.
