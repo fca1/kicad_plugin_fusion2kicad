@@ -450,3 +450,18 @@ Limites prouvées : quatre pads Tubescreamer ont solderMaskOffset=0,05 mm, perdu
 Installation prévue après commit depuis son archive Git ; le complément Fusion n'est pas modifié.
 
 Installation réalisée depuis le commit `493dcba`, assemblé exclusivement depuis son archive Git. Les 16 fichiers installés ont les mêmes SHA-256 que le paquet. Sauvegarde de l'ancienne installation et manifeste : `script_krt_fusion/.local/deploy_translator_493dcba/`. Vérification après installation avec le plugin installé : les quatre FBRD sont importés et les min/opt des 214 nets sont lus correctement par KRT ; hashes des sources inchangés. Aucun éditeur existant fermé, aucun routage démarré, aucune application Fusion. Recharger les plugins ou relancer l'éditeur KiCad pour activer le code dans les sessions déjà ouvertes.
+
+
+## 3 décembre 2026 — test IPC sans interface corrigé sur november
+
+Le test héritait des préférences KiCad utilisateur : le chargement des compléments
+activé par api.enable_server=true provoquait ici une expiration, même sur des ping.
+Correction limitée au banc de test : KICAD_CONFIG_HOME temporaire partagé par ses
+processus CLI, environnement restauré à la fin ; délais et assertions conservés.
+Les 5 tests IPC passent ; trois parcours réels supplémentaires réussissent avec
+contrôle de restauration de l'environnement. Aucun déploiement : R105 inchangé.
+Le point de blocage interne KiCad reste non démontré. Détails et sources :
+docs/HISTORY/2026-12-03_test_ipc_sans_interface.md.
+
+Suite générale : 112 réussites et 1 test IPC ignoré dans cet environnement ;
+ce test IPC réel a réussi séparément sous KiCad 10.99.

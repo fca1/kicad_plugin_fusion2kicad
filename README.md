@@ -394,7 +394,9 @@ modifiés par l’installation. Tests : environnement Python avec les dépendanc
 sont des oracles réservés à KiCad 10, jamais des dépendances distribuées.
 Pour le test IPC réel isolé, définir `KICAD_TEST_CLI` vers le `kicad-cli` 11/10.99
 puis lancer `python -m unittest tests.test_ipc -v` ; seul son serveur temporaire
-est arrêté après le test.
+est arrêté après le test. Le parcours utilise un `KICAD_CONFIG_HOME` temporaire
+pour ne pas hériter des préférences et du chargement des compléments de la session
+utilisateur ; la variable d'environnement précédente est restaurée à la fin.
 
 Références : [migration SWIG](https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/),
 [plugins IPC](https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/),

@@ -84,6 +84,18 @@ assert 'pcbnew' not in sys.modules
 
     @unittest.skipUnless(os.environ.get('KICAD_TEST_CLI'), 'KICAD_TEST_CLI vers KiCad 11/10.99 requis')
     def test_real_headless_roundtrip_and_unsaved_snapshot(self):
+        # Le socket privé ne suffit pas à isoler le serveur : les préférences
+        # utilisateur peuvent activer le chargement des compléments au démarrage.
+        # Sur 10.99-7102, cela bloque même une suite de ping sans accès au PCB.
+        # Un profil vierge conserve api.enable_server à sa valeur par défaut
+        # (false) ; la commande api-server démarre néanmoins son serveur dédié.
+        # Tous les enfants CLI du parcours héritent de ce profil, puis le patch
+        # restaure l'environnement avant la suppression du répertoire temporaire.
+        config_home = self.root/'kicad-config'
+        config_home.mkdir()
+        environment = patch.dict(os.environ, {'KICAD_CONFIG_HOME': str(config_home)})
+        environment.start()
+        self.addCleanup(environment.stop)
         from kipy import KiCad
         from kipy.board_types import BoardText
         from kipy.geometry import Vector2
