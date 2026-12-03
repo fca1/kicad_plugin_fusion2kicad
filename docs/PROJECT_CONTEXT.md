@@ -503,3 +503,14 @@ docs/HISTORY/2026-12-03_kicad_stable_1008_r105.md.
 
 Bilan de tests combiné : 112 tests applicables réussis ; oracle de géométrie
 relancé avec le Python natif, test sans interface réservé à 10.99.
+
+
+## 3 décembre 2026 — correction MP2/1 sur november
+
+Cause reproduite dans Fusion 2707.1.23 : deux noms Bottom (16 vide et 304 physique)
+faussaient le garde SMD et bloquaient les contrôles globaux. Correction 9e72474 /
+69099da : sélectionner la couche SMD réelle ; tolérer seulement l'homonyme 16 vide.
+Retour SCR validé sur copie en 2,443 s, cuivre relu et identité conservée ; rollback
+provoqué vérifié par égalité avant/après. Six altérations du garde restent refusées.
+Compléments installés inchangés (R105) ; pas de déploiement de cette correction.
+Détails, preuves et limites : docs/HISTORY/2026-12-03_mp2_couches_bottom.md.
