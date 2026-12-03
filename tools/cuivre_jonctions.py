@@ -135,6 +135,18 @@ def ulp_pad_guard(pads, layer_names):
                          f'|| abs(u2mm(C.smd.dx[L.number])-{x:.9f})>0.000002 '
                          f'|| abs(u2mm(C.smd.dy[L.number])-{y:.9f})>0.000002 '
                          f'|| abs(C.smd.roundness-{rounding:.9f})>0.0001'+angle_check)
-            lines.append(f'        B.layers(L) if (L.name=={lname}) {{ if ({check}) issue="Cuivre du pad different : " + key; }}')
+                # Fusion V2 peut exposer Bottom:16 et Bottom:304 ensemble.
+                # Seule la couche portée par le SMD est physique pour ce contact ;
+                # lire dx/dy sur son homonyme peut aussi lever Invalid layer.
+                lines.extend([
+                    '        int copperLayerFound=0;',
+                    f'        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=={lname}) {{',
+                    '          copperLayerFound=1;',
+                    f'          if ({check}) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);',
+                    '        }',
+                    f'        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + {lname} + ")";',
+                ])
+            if 'diameter' in target:
+                lines.append(f'        B.layers(L) if (L.name=={lname}) {{ if ({check}) issue="Cuivre du pad different : " + key; }}')
         lines.append('      }')
     return lines

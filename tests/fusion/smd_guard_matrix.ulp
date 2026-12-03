@@ -1,0 +1,112 @@
+// Matrice native en lecture seule : ancien faux rejet et protections conservees.
+if (!board) exit(1);
+output(filesetext(argv[0], ".result.txt"), "wt") {
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        B.layers(L) if (L.name=="Bottom") { if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) issue="Cuivre du pad different : " + key; }
+      }
+}
+printf("ancien: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Bottom") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Bottom" + ")";
+      }
+}
+printf("corrige: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Bottom") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.410000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Bottom" + ")";
+      }
+}
+printf("largeur: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Bottom") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.410000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Bottom" + ")";
+      }
+}
+printf("hauteur: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Bottom") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-97.297297297)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Bottom" + ")";
+      }
+}
+printf("arrondi: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Bottom") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-17.000000000)>0.0001 && abs(C.smd.angle-197.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Bottom" + ")";
+      }
+}
+printf("angle: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Top") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Top" + ")";
+      }
+}
+printf("face: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="MP2/1") found++;
+      if (key=="MP2/1") {
+        int copperLayerFound=0;
+        if (C.smd) B.layers(L) if (L.number==C.smd.layer && L.name=="Inexistante") {
+          copperLayerFound=1;
+          if (!C.smd || C.smd.layer!=L.number || abs(u2mm(C.smd.dx[L.number])-7.400000000)>0.000002 || abs(u2mm(C.smd.dy[L.number])-7.400000000)>0.000002 || abs(C.smd.roundness-100.000000000)>0.0001 || (abs(C.smd.angle-0.000000000)>0.0001 && abs(C.smd.angle-180.000000000)>0.0001)) sprintf(issue, "Cuivre du pad different : %s (couche %d, dx=%.9f, dy=%.9f, arrondi=%d, angle=%.9f)", key, L.number, u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]), C.smd.roundness, C.smd.angle);
+        }
+        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + "Inexistante" + ")";
+      }
+}
+printf("absente: found=%d issue=[%s]\n", found, issue);
+}
+}
+exit(0);
