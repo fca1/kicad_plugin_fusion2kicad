@@ -1,0 +1,17 @@
+// Lecture seule : relever les valeurs effectives par couche sans commande SCR.
+// Le rapport accompagne le script afin de pouvoir comparer une copie native.
+if (!board) exit(1);
+output(filesetext(argv[0], ".result.txt"), "wt") {
+  board(B) {
+    printf("board=%s\n", B.name);
+    B.elements(E) E.contacts(C) if (C.smd) {
+      B.layers(L) if (L.name=="Top" || L.name=="Bottom") {
+        printf("%s/%s layer=%d lookup=%s:%d dx=%.9f dy=%.9f roundness=%d angle=%.9f x=%.9f y=%.9f\n",
+          E.name, C.name, C.smd.layer, L.name, L.number,
+          u2mm(C.smd.dx[L.number]), u2mm(C.smd.dy[L.number]),
+          C.smd.roundness, C.smd.angle, u2mm(C.smd.x), u2mm(C.smd.y));
+      }
+    }
+  }
+}
+exit(0);
