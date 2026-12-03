@@ -18,6 +18,24 @@ engine = load('november_engine', 'fusion/PasserelleNovember/engine.py')
 
 
 class GeometryTests(unittest.TestCase):
+    def test_bottom_legacy_alias_empty_only(self):
+        from types import SimpleNamespace as NS
+        def board(*layers):
+            return NS(layers=NS(count=len(layers), item=lambda i: layers[i]))
+        top = NS(name='Top', number=1, code='ct', used=True)
+        bottom = NS(name='Bottom', number=304, code='cb', used=True)
+        alias = NS(name='Bottom', number=16, code='c16', used=False)
+        for layers in ((top, alias, bottom), (bottom, top, alias), (top, bottom)):
+            self.assertEqual(engine.layer_tokens(board(*layers))['BOTTOM'], 'cb')
+        self.assertEqual(engine.layer_tokens(board(top, alias))['BOTTOM'], '16')
+        alias.used = True
+        with self.assertRaisesRegex(ValueError, 'ambigu'):
+            engine.layer_tokens(board(top, alias, bottom))
+        alias.used = False
+        alias.code = 'inconnu'
+        with self.assertRaisesRegex(ValueError, 'ambigu'):
+            engine.layer_tokens(board(top, alias, bottom))
+
     def test_collinear_splits_and_extra_copper(self):
         whole = dict(start=[0, 0], end=[3, 0])
         parts = [dict(start=[0, 0], end=[1, 0]), dict(start=[3, 0], end=[1, 0])]

@@ -48,8 +48,17 @@ def run_script(board, commands, folder):
 
 def layer_tokens(board):
     layers = {}
-    for layer in items(board.layers):
+    board_layers = items(board.layers)
+    # Fusion V2 conserve parfois un ancien nom Bottom sur c16, vide,
+    # en plus de la face physique cb:304. Ne pas confondre cet alias avec
+    # deux couches cuivre utilisees : ce dernier cas reste un refus.
+    native_bottom = any(l.name == 'Bottom' and l.number == 304 and
+                        getattr(l, 'code', None) == 'cb' for l in board_layers)
+    for layer in board_layers:
         if layer.name not in ('Top', 'Bottom', 'Pads', 'Vias'):
+            continue
+        if (native_bottom and layer.name == 'Bottom' and layer.number == 16
+                and getattr(layer, 'code', None) == 'c16' and not layer.used):
             continue
         if layer.name in layers:
             raise ValueError('Couche ambiguë : '+layer.name)

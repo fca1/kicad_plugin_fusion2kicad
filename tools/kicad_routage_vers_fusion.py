@@ -484,7 +484,7 @@ def main(argv=None):
                'real ex[], ey[], angles[], px[], py[];', 'int mirrors[];',
                'string issue = "";', 'int ec = 0, pc = 0;',
                'string top = "1", bottom = "16", padsLayer = "17", viasLayer = "18";',
-               'int viaBottom = 16, bottomFound = 0;',
+               'int viaBottom = 16, bottomFound = 0, legacyBottomEmpty = 0;',
                'string scriptPath = filesetext(argv[0], ".scr");']
         q = lambda value: json.dumps(value, ensure_ascii=True)
         for i, (ref, e) in enumerate(elements.items()):
@@ -503,11 +503,13 @@ def main(argv=None):
             'board(B) { B.layers(L) {',
             '  if (L.name == "Bottom") {',
             '    bottomFound++;',
+            '    if (L.number == 16 && !L.used) legacyBottomEmpty=1;',
             '    if (L.number == 304) { top="ct"; bottom="cb"; padsLayer="cp"; viasLayer="cv"; viaBottom=64; }',
             '    else if (L.number != 16) issue="Numerotation Bottom non prise en charge.";',
             '  }',
             '} }',
-            'if (bottomFound != 1) issue="Couche Bottom absente ou ambigue.";',
+            '// Seul le doublon historique vide 16/304 est admissible.',
+            'if (bottomFound != 1 && !(bottomFound==2 && viaBottom==64 && legacyBottomEmpty)) issue="Couche Bottom absente ou ambigue.";',
             '// Les controles sont effectues AVANT toute commande de modification.',
             'board(B) {',
             *(['  B.signals(S) { S.polyPours(P) { issue="Polygone deja present : source sans polygone."; } }'] if zones and not replacements else []),
