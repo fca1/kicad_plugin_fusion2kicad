@@ -493,3 +493,14 @@ Retour SCR validé sur copie en 2,443 s, cuivre relu et identité conservée ; r
 provoqué vérifié par égalité avant/après. Six altérations du garde restent refusées.
 Compléments installés inchangés (R105) ; pas de déploiement de cette correction.
 Détails, preuves et limites : docs/HISTORY/2026-12-03_mp2_couches_bottom.md.
+
+
+## Déploiement R117 — 3 décembre 2026
+
+Sur accord explicite, R117 du commit 2fc326437f7196633296914c87cc49eadda25061
+installé dans KiCad 10.0, 10.99 et Fusion ; 28/28/6 fichiers vérifiés par SHA256.
+Sauvegardes R105 dans .local/deploiement_mp2_20261203/sauvegarde.
+Récepteur Fusion rechargé et actif, carte utilisateur non modifiée. Fermer puis
+rouvrir les fenêtres du plugin KiCad et régénérer les anciens retours.
+Publication de november sur origin autorisée. Détails :
+docs/HISTORY/2026-12-03_deploiement_mp2_r117.md.
