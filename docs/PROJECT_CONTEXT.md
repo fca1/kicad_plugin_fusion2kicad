@@ -486,3 +486,20 @@ docs/HISTORY/2026-12-03_test_ipc_sans_interface.md.
 
 Suite générale : 112 réussites et 1 test IPC ignoré dans cet environnement ;
 ce test IPC réel a réussi séparément sous KiCad 10.99.
+
+
+## 3 décembre 2026 — KiCad stable 10.0.8 et R105 installés
+
+Accord utilisateur explicite. KiCad stable mis à jour vers 10.0.8 ; KiCad 10.99
+conservé. Paquet IPC R105 (2af015809820109069a999f4ebe3650258ba5ee4) installé
+à la place de R76 dans Documents/KiCad/10.0/plugins, 28 fichiers vérifiés.
+Sauvegardes application 10.0.7, préférences et R76 conservées dans
+.local/kicad_stable_20261203/backup du dépôt script_krt_fusion.
+Validation native sur copie : capture non enregistrée, 608 segments/117 vias,
+import 4 classes/51 nets ; sources inchangées. Pilotage UI sans effet observable :
+le bouton et l'envoi direct complet ne sont pas déclarés validés sur 10.0.8.
+Compagnon Fusion R105 conservé, document utilisateur intact. Détails :
+docs/HISTORY/2026-12-03_kicad_stable_1008_r105.md.
+
+Bilan de tests combiné : 112 tests applicables réussis ; oracle de géométrie
+relancé avec le Python natif, test sans interface réservé à 10.99.
