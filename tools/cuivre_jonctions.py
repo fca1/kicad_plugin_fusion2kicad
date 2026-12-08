@@ -147,6 +147,19 @@ def ulp_pad_guard(pads, layer_names):
                     f'        if (!copperLayerFound) issue="Couche cuivre SMD absente ou differente : " + key + " (attendue " + {lname} + ")";',
                 ])
             if 'diameter' in target:
-                lines.append(f'        B.layers(L) if (L.name=={lname}) {{ if ({check}) issue="Cuivre du pad different : " + key; }}')
+                # Un traversant n'a pas de couche unique comme un SMD. Fusion
+                # peut calculer un diametre interieur sur l'ancien Bottom:16.
+                # Exclure uniquement cet homonyme vide si Bottom:304 existe ;
+                # compter les autres candidats pour refuser toute ambiguite.
+                lines.extend([
+                    '        { int padLayerCount=0; int nativeBottom=0;',
+                    '          B.layers(L) if (L.name=="Bottom" && L.number==304) nativeBottom=1;',
+                    f'          B.layers(L) if (L.name=={lname} && !(nativeBottom && L.name=="Bottom" && L.number==16 && !L.used)) {{',
+                    '            padLayerCount++;',
+                    f'            if ({check}) issue="Cuivre du pad different : " + key;',
+                    '          }',
+                    f'          if (padLayerCount!=1) issue="Couche cuivre traversante absente ou ambigue : " + key + " (" + {lname} + ")";',
+                    '        }',
+                ])
         lines.append('      }')
     return lines

@@ -1,0 +1,94 @@
+// Matrice native sans modification de carte.
+if (!board) exit(1);
+output(filesetext(argv[0], ".result.txt"), "wt") {
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="U$10/P$1") found++;
+      if (key=="U$10/P$1") {
+        B.layers(L) if (L.name=="Bottom") { if (!C.pad || abs(u2mm(C.pad.diameter[L.number])-3.810000000)>0.000002 || C.pad.shape[L.number]!=PAD_SHAPE_ROUND) issue="Cuivre du pad different : " + key; }
+      }
+}
+printf("ancien: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="U$10/P$1") found++;
+      if (key=="U$10/P$1") {
+        { int padLayerCount=0; int nativeBottom=0;
+          B.layers(L) if (L.name=="Bottom" && L.number==304) nativeBottom=1;
+          B.layers(L) if (L.name=="Bottom" && !(nativeBottom && L.name=="Bottom" && L.number==16 && !L.used)) {
+            padLayerCount++;
+            if (!C.pad || abs(u2mm(C.pad.diameter[L.number])-3.810000000)>0.000002 || C.pad.shape[L.number]!=PAD_SHAPE_ROUND) issue="Cuivre du pad different : " + key;
+          }
+          if (padLayerCount!=1) issue="Couche cuivre traversante absente ou ambigue : " + key + " (" + "Bottom" + ")";
+        }
+      }
+}
+printf("corrige: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="U$10/P$1") found++;
+      if (key=="U$10/P$1") {
+        { int padLayerCount=0; int nativeBottom=0;
+          B.layers(L) if (L.name=="Bottom" && L.number==304) nativeBottom=1;
+          B.layers(L) if (L.name=="Bottom" && !(nativeBottom && L.name=="Bottom" && L.number==16 && !L.used)) {
+            padLayerCount++;
+            if (!C.pad || abs(u2mm(C.pad.diameter[L.number])-3.800000000)>0.000002 || C.pad.shape[L.number]!=PAD_SHAPE_ROUND) issue="Cuivre du pad different : " + key;
+          }
+          if (padLayerCount!=1) issue="Couche cuivre traversante absente ou ambigue : " + key + " (" + "Bottom" + ")";
+        }
+      }
+}
+printf("diametre: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="U$10/P$1") found++;
+      if (key=="U$10/P$1") {
+        { int padLayerCount=0; int nativeBottom=0;
+          B.layers(L) if (L.name=="Bottom" && L.number==304) nativeBottom=1;
+          B.layers(L) if (L.name=="Bottom" && !(nativeBottom && L.name=="Bottom" && L.number==16 && !L.used)) {
+            padLayerCount++;
+            if (!C.pad || abs(u2mm(C.pad.diameter[L.number])-3.810000000)>0.000002 || C.pad.shape[L.number]!=PAD_SHAPE_SQUARE || (abs(C.pad.angle-0.000000000)>0.0001 && abs(C.pad.angle-90.000000000)>0.0001 && abs(C.pad.angle-180.000000000)>0.0001 && abs(C.pad.angle-270.000000000)>0.0001)) issue="Cuivre du pad different : " + key;
+          }
+          if (padLayerCount!=1) issue="Couche cuivre traversante absente ou ambigue : " + key + " (" + "Bottom" + ")";
+        }
+      }
+}
+printf("forme: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="U$10/P$1") found++;
+      if (key=="U$10/P$1") {
+        { int padLayerCount=0; int nativeBottom=0;
+          B.layers(L) if (L.name=="Bottom" && L.number==304) nativeBottom=1;
+          B.layers(L) if (L.name=="Absent" && !(nativeBottom && L.name=="Bottom" && L.number==16 && !L.used)) {
+            padLayerCount++;
+            if (!C.pad || abs(u2mm(C.pad.diameter[L.number])-3.810000000)>0.000002 || C.pad.shape[L.number]!=PAD_SHAPE_ROUND) issue="Cuivre du pad different : " + key;
+          }
+          if (padLayerCount!=1) issue="Couche cuivre traversante absente ou ambigue : " + key + " (" + "Absent" + ")";
+        }
+      }
+}
+printf("absente: found=%d issue=[%s]\n", found, issue);
+}
+{ string issue=""; int found=0;
+board(B) B.elements(E) E.footprint.contacts(C) { string key=E.name+"/"+C.name;
+if (key=="U$10/P$1") found++;
+      if (key=="U$10/P$1") {
+        { int padLayerCount=0; int nativeBottom=0;
+          B.layers(L) if (L.name=="Bottom" && L.number==304) nativeBottom=1;
+          B.layers(L) if (L.name=="Top" && !(nativeBottom && L.name=="Bottom" && L.number==16 && !L.used)) {
+            padLayerCount++;
+            if (!C.pad || abs(u2mm(C.pad.diameter[L.number])-3.810000000)>0.000002 || C.pad.shape[L.number]!=PAD_SHAPE_ROUND) issue="Cuivre du pad different : " + key;
+          }
+          if (padLayerCount!=1) issue="Couche cuivre traversante absente ou ambigue : " + key + " (" + "Top" + ")";
+        }
+      }
+}
+printf("top: found=%d issue=[%s]\n", found, issue);
+}
+}
+exit(0);
