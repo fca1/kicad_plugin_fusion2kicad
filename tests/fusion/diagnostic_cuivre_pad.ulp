@@ -1,0 +1,12 @@
+// Lecture seule : cuivre effectif traversant, y compris les couches homonymes.
+if (!board) exit(1);
+output(filesetext(argv[0], ".result.txt"), "wt") {
+  board(B) B.elements(E) E.footprint.contacts(C) if (C.pad) {
+    B.layers(L) if (L.name=="Top" || L.name=="Bottom") {
+      printf("%s/%s layer=%s:%d used=%d diameter=%.9f shape=%d round=%d drill=%.9f\n",
+        E.name, C.name, L.name, L.number, L.used,
+        u2mm(C.pad.diameter[L.number]), C.pad.shape[L.number], PAD_SHAPE_ROUND, u2mm(C.pad.drill));
+    }
+  }
+}
+exit(0);
