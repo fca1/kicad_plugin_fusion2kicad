@@ -504,3 +504,13 @@ Récepteur Fusion rechargé et actif, carte utilisateur non modifiée. Fermer pu
 rouvrir les fenêtres du plugin KiCad et régénérer les anciens retours.
 Publication de november sur origin autorisée. Détails :
 docs/HISTORY/2026-12-03_deploiement_mp2_r117.md.
+
+
+## 8 décembre 2026 — contrôle traversant corrigé sur november
+
+Cause U$10/P$1 reproduite : 3,00 mm sur Bottom:16 inactive contre 3,81 mm sur
+Bottom:304 physique. Correctif 7e7ed97 committé, matrice native validée ; retour
+complet sur copie accepté et relu (281 segments, 52 vias, 2,088 s), identité
+conservée. 30 tests ciblés réussis. Aucun déploiement des compléments ni push.
+64 contacts sans raccord explicite sûr restent à contrôler ; DRC non exécuté.
+Détails : docs/HISTORY/2026-12-08_cuivre_traversant.md.
