@@ -535,3 +535,14 @@ complet sur copie accepté et relu (281 segments, 52 vias, 2,088 s), identité
 conservée. 30 tests ciblés réussis. Aucun déploiement des compléments ni push.
 64 contacts sans raccord explicite sûr restent à contrôler ; DRC non exécuté.
 Détails : docs/HISTORY/2026-12-08_cuivre_traversant.md.
+
+
+## Déploiement R121 — 8 décembre 2026
+
+Sur accord explicite, correctif traversant installé dans KiCad 10.0, 10.99 et
+Fusion depuis 5c5c2aae9d10bb5b5f406600464a9c0e893e5612 (R121). 28/28/6 fichiers
+vérifiés, sauvegardes R117 conservées dans
+.local/deploiement_traversants_20261208/sauvegarde_R117. Récepteur Fusion actif,
+carte utilisateur non modifiée. Rouvrir les fenêtres du plugin KiCad avant
+régénération. Commit et push november autorisés.
+Détails : docs/HISTORY/2026-12-08_deploiement_traversants_r121.md.
