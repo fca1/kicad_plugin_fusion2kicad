@@ -200,6 +200,14 @@ def check(folder):
                 commands.extend(json.loads(rest).splitlines())
             else:
                 commands.extend((form % tuple(constants[v.strip()] for v in rest.split(','))).splitlines())
+        if report.get('labels'):
+            try:
+                from .labels_fusion import label_commands
+            except ImportError:
+                from labels_fusion import label_commands
+            block = label_commands(report['labels'], report['label_stage'])
+            assert commands[-len(block)-1:-1] == block, 'Bloc de textes différent du plan'
+            del commands[-len(block)-1:-1]
         actual_wires, actual_vias = collections.Counter(), collections.Counter()
         actual_zones, polygon_settings = collections.Counter(), {}
         layer, drill = None, None

@@ -54,9 +54,12 @@ def run(runtime, board, brd, destination, rules):
         message = rules_message(report)
     else:
         # En préparation : le clic dans KiCad ne déclenche aucune action Fusion.
+        baseline = inputs/'import_temoin'
+        baseline.mkdir()
+        import_board(runtime, inputs/'original.brd', baseline)
         with contextlib.redirect_stdout(io.StringIO()):
             convert([str(snapshot),str(inputs/'original.brd'),'--output',str(output),
-                     '--name','carte_fusion'])
+                     '--name','carte_fusion','--label-baseline',str(baseline/'carte.kicad_pcb')])
             check(output)
         report = json.loads((output/'rapport_conversion.json').read_text(encoding='utf-8'))
         target = output
@@ -79,6 +82,8 @@ def run(runtime, board, brd, destination, rules):
         message = (f"Prêt : {report['segments_kicad']} segments, {report['vias_kicad']} vias, {report.get('zones_transferred', report['zones_kicad'])} zone(s) transférée(s).\n"
                    'Cliquer sur « Envoyer le retour vers Fusion », puis confirmer le PCB cible dans Fusion.\n'
                    'Le routage concerné sera remplacé. Vérifiez le remplissage et le DRC.')
+        if report.get('labels'):
+            message += f"\n{len(report['labels'])} référence(s) ou valeur(s) repositionnée(s) ou redimensionnée(s)."
         unresolved = len(report.get('unresolved_junctions', []))
         if report.get('preserve_fusion_zones'):
             message += '\nAttention : zones KiCad non transférées ; zones Fusion conservées.'

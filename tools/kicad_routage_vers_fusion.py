@@ -180,6 +180,7 @@ def main(argv=None):
     ap.add_argument('original', type=Path)
     ap.add_argument('--output', type=Path)
     ap.add_argument('--name', default='cube_pcb1', help='Nom du livrable (lettres, chiffres, _ et -)')
+    ap.add_argument('--label-baseline', type=Path, help='Import KiCad témoin de la même source Fusion')
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument('--prepare-only', action='store_true', help="L'ULP génère le SCR sans l'exécuter")
     ap.add_argument('--quiet-prepare', action='store_true', help='Sans dialogue de succès ; exige --prepare-only pour le compagnon Fusion')
@@ -404,6 +405,24 @@ def main(argv=None):
               'unresolved_junctions': unresolved,
               'layer_mapping':layer_map, 'source_layer_names':layer_names,
               'fusion_layer_mapping_verified':False}
+    if args.label_baseline:
+        try:
+            from .labels_fusion import label_plan, label_commands
+        except ImportError:
+            from labels_fusion import label_plan, label_commands
+        baseline = parse(args.label_baseline.read_text(encoding='utf-8-sig'))
+        report['labels'] = label_plan(footprints, baseline, elements, packages)
+        if report['labels']:
+            # Écarter le point de sélection des objets source et de la boîte
+            # conservatrice de chaque texte après son déplacement.
+            extents = [float(v) for node in b.iter() for k,v in node.attrib.items()
+                       if k in ('x','x1','x2','y','y1','y2') and re.fullmatch(r'-?[0-9.]+', v)]
+            for row in report['labels']:
+                value = elements[row['ref']].get('value','') if row['name']=='VALUE' else row['ref']
+                extents.append(max(row['xy']) + 4*(len(value)+1)*row['size'])
+            report['label_stage'] = math.ceil(max(extents))+50
+            if report['label_stage'] > 6500:
+                raise ValueError('Point isolé hors de la plage de coordonnées Fusion')
     report['ulp_filename'] = args.name + '_pistes_vias.ulp'
     report['options'] = {'name': args.name, 'prepare_only': args.prepare_only or bool(inner_layers),
                          'confirm_apply': args.confirm_apply and not bool(inner_layers),
@@ -473,6 +492,8 @@ def main(argv=None):
             lines.append(f"POLYGON {quoted(z['net'])} {fmt(z['width'])} "+' '.join(point(p) for p in z['vertices']+[z['vertices'][0]])+';')
         if zones:
             lines.append('SET POLYGON_RATSNEST ON;')
+        if report.get('labels'):
+            lines.extend(label_commands(report['labels'], report['label_stage']))
         lines.append('RATSNEST;')
         args.output.mkdir(parents=True, exist_ok=True)
         # Les numéros EAGLE exportés ne sont pas ceux de toutes les versions Fusion.
@@ -536,6 +557,14 @@ def main(argv=None):
             'if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }',
             '// Generation du SCR. La compatibilite CLI des constantes reste a valider dans Fusion.',
             'output(scriptPath, "wt") {'])
+        if report.get('labels'):
+            index = ulp.index('if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }')
+            for row in report['labels']:
+                ref, kind = q(row['ref']), q(row['name'])
+                missing = f'E.smashed && !E.smashed[{kind}]' if row['detach'] else f'!E.smashed[{kind}]'
+                ulp.insert(index, f'board(B) {{ B.elements(E) if (E.name == {ref} && (E.locked || ({missing}))) issue="Texte absent ou composant verrouille : " + E.name + ">" + {kind}; }}')
+            stage = report['label_stage']
+            ulp.insert(index, f'board(B) {{ if (u2mm(B.area.x2) >= {stage}-1 || u2mm(B.area.y2) >= {stage}-1) issue="Point de selection des textes non isole."; }}')
         if replacements:
             validation = guard(replacements)
             idx = ulp.index('if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }')

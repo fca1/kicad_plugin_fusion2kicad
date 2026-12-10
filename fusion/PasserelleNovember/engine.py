@@ -187,7 +187,7 @@ def apply_return(board, manifest, units):
         journal.write_text(json.dumps(dict(stage=name, elapsed_seconds=time.monotonic()-started,
                                            **details), ensure_ascii=False, indent=2), encoding='utf-8')
     data = json.loads(manifest.read_text(encoding='utf-8'))
-    if data.get('schema') != 1:
+    if data.get('schema') not in (1, 2):
         raise ValueError('Format de retour inconnu')
     report = data['report']
     if set(report['layer_mapping']) != {'F.Cu', 'B.Cu'}:
@@ -197,7 +197,19 @@ def apply_return(board, manifest, units):
         raise ValueError('Contrôle préalable absent ou altéré')
     tokens = layer_tokens(board)
     commands = []
-    for line in data['commands']:
+    copper = list(data['commands'])
+    labels = report.get('labels', [])
+    block = []
+    if labels:
+        try:
+            from .labels_fusion import label_commands, ALIGNMENTS
+        except ImportError:
+            from tools.labels_fusion import label_commands, ALIGNMENTS
+        block = label_commands(labels, report['label_stage'])
+        if data['schema'] != 2 or copper[-len(block)-1:] != block+['RATSNEST;']:
+            raise ValueError('Bloc de commandes de textes incohérent')
+        del copper[-len(block)-1:-1]
+    for line in copper:
         for name, value in tokens.items():
             line = line.replace('@'+name+'@', value)
         if '@' in line:
@@ -213,6 +225,16 @@ def apply_return(board, manifest, units):
         if line == 'DELETE (>0 0);' and not report.get('replaced_polygons'):
             raise ValueError('Suppression sans polygones contrôlés')
         commands.append(line)
+    if block:
+        commands[-1:-1] = block
+    def label_snapshot():
+        # Inclure les deux attributs, même si seul l'un est détaché par REPOSITION.
+        refs = {row['ref'] for row in labels}
+        return {(el.name, a.name):(a.text.x, a.text.y, a.text.size, a.text.angle,
+                                    a.text.align, a.text.mirror, a.text.spin, a.text.layer)
+                for el in items(board.elements) if el.name in refs for a in items(el.attributes)
+                if a.name in ('NAME', 'VALUE') and a.text}
+    initial_labels = label_snapshot() if labels else {}
     before = routing_snapshot(board, units)
     identity = identity_snapshot(board)
     stage('controle_preliminaire')
@@ -238,12 +260,23 @@ def apply_return(board, manifest, units):
             if identity_after != identity:
                 raise ValueError('Composants, contacts ou nets modifiés après import')
             verify_routing(report, after, before, units)
+            if labels:
+                elements = {el.name:el for el in items(board.elements)}
+                for row in labels:
+                    text = next((a.text for a in items(elements[row['ref']].attributes)
+                                 if a.name == row['name']), None)
+                    if text is None or any(abs(actual-units.mm2u(mm)) > 1 for actual,mm in
+                            zip((text.x,text.y,text.size), (*row['xy'],row['size']))) or (
+                            abs((text.angle-row['angle']+180)%360-180) > .001 or
+                            text.align != ALIGNMENTS.index(row['align']) or text.mirror != row['mirror'] or text.spin != row['spin']):
+                        raise ValueError(f"Texte non conforme après relecture : {row['ref']}>{row['name']}")
+                result['labels_verified'] = len(labels)
             result['verified'] = True
         except ValueError as error:
             # Ne jamais annoncer une annulation pour un contrôle postérieur au lot.
             result['verification_error'] = str(error)
     elif result['rolled_back']:
-        result['rollback_verified'] = after == before and identity_after == identity
+        result['rollback_verified'] = after == before and identity_after == identity and (not labels or label_snapshot() == initial_labels)
         if not result['rollback_verified']:
             result['verification_error'] = 'Rollback annoncé mais cuivre ou contacts différents du relevé initial'
     stage('termine', result=result)
