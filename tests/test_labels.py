@@ -34,6 +34,12 @@ class LabelTests(unittest.TestCase):
         self.assertIn("ROTATE =SMR312 'C1>NAME';",commands)
         self.assertIn("MOVE 'C1>NAME' (196 11);",commands)
 
+    def test_alignements_intermediaires_explicites(self):
+        for justify, expected in [('bottom','BOTTOM-CENTER'), ('top','TOP-CENTER'),
+                                  ('left','CENTER-LEFT'), ('right','CENTER-RIGHT')]:
+            rows = self.plan(board('198 -5','-6 2',1.5,48,justify))
+            self.assertIn(f'CHANGE ALIGN {expected} (310 310);', label_commands(rows,310))
+
     def test_texte_absent_signale(self):
         self.element.remove(self.element.find('attribute'))
         with self.assertRaisesRegex(ValueError,'C1>NAME'):

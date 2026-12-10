@@ -19,7 +19,7 @@ def label_plan(current, baseline, elements, packages):
         justify = field(effects, 'justify', [])
         horizontal = next((v for v in justify if v in ('left', 'right')), 'center')
         vertical = next((v for v in justify if v in ('top', 'bottom')), 'center')
-        align = '-'.join(v for v in (vertical, horizontal) if v != 'center') or 'center'
+        align = 'center' if horizontal == vertical == 'center' else f'{vertical}-{horizontal}'
         mirrored = 'mirror' in justify
         # La carte KiCad peut avoir été translatée après import. L'implantation
         # est contrôlée par le générateur ; partir de l'origine Fusion du boîtier.
@@ -65,7 +65,7 @@ def label_plan(current, baseline, elements, packages):
     return changes
 
 # L’alignement est ordonné comme adsk.electron.TextAlignments.
-ALIGNMENTS = ('bottom-left','bottom','bottom-right','left','center','right','top-left','top','top-right')
+ALIGNMENTS = ('bottom-left','bottom-center','bottom-right','center-left','center','center-right','top-left','top-center','top-right')
 
 
 def label_commands(labels, stage):
