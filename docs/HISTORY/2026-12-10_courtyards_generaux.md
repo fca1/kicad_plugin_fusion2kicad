@@ -1,0 +1,5 @@
+# Import général des contours de placement — 10 décembre 2026
+
+La génération des couches F.CrtYd et B.CrtYd utilise désormais les objets locaux effectivement importés dans KiCad, après application des transformations. La règle spécifique au connecteur HTST de R126 a été retirée. Le contour existant sur la face du composant est prioritaire. À défaut, la passerelle recherche un contour extérieur fermé sur Fab puis sur la sérigraphie. Elle tient compte des traits et des repères graphiques de sérigraphie, largeur comprise. Une courbe ou un débordement conduit à une enveloppe rectangulaire englobante. Les géométries absentes, ambiguës ou non reconnues sont détaillées dans courtyards_skipped du rapport d’import.
+
+Sur une copie du PCB Bertin, 24 contours ajoutés et trois cas signalés (D1, TP1, TP8). KiCad 10.0.8 et le KRT installé ont relu les copies. Beautify Labels a placé IC1, J7 et C1 à l’extérieur sur Top, puis sur Bottom à 37°. Distance des traits du texte IC1 au repère de broche 1 : 0,306 mm sur Top et 1,802 mm sur Bottom. Les 24 tests de génération, de retour et d’intégration ont réussi. Mesures et rapports locaux dans .local/courtyards_generaux.

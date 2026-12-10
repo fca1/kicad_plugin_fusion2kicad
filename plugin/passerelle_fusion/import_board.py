@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import re
 
-from .courtyard_htst import import_source, verify_import
+from .courtyard import add_courtyards
 from .core.kicad_routage_vers_fusion import parse, nodes, field
 import shutil
 import subprocess
@@ -62,9 +62,8 @@ def import_board(runtime, brd, inputs):
         raise ValueError('L’import automatique nécessite kicad-cli version 10 ou 11.')
     snapshot = inputs/'carte.kicad_pcb'
     report_path = inputs/'rapport_import.json'
-    import_brd, courtyards = import_source(tree, brd, inputs)
     command = [str(cli), 'pcb', 'import', '--format', 'eagle', '--report-format', 'json',
-               '--report-file', str(report_path), '-o', str(snapshot), str(import_brd)]
+               '--report-file', str(report_path), '-o', str(snapshot), str(brd)]
     try:
         result = subprocess.run(command, timeout=180, **options)
     except subprocess.TimeoutExpired as error:
@@ -89,10 +88,6 @@ def import_board(runtime, brd, inputs):
                          + '\nRapport : ' + str(report_path))
     footprints = {next((p[2] for p in nodes(fp, 'property') if p[1] == 'Reference'), ''):fp
                   for fp in nodes(parsed, 'footprint')}
-    verify_import(footprints, courtyards)
-    if courtyards:
-        report['courtyards_added'] = {ref: side+'.CrtYd' for ref, side in courtyards.items()}
-        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     renames = []
     for name, element in elements.items():
         if name in footprints:
@@ -103,15 +98,22 @@ def import_board(runtime, brd, inputs):
         pos = field(candidate, 'at')
         if abs(float(pos[0])-float(element.get('x')))>1e-5 or abs(float(pos[1])+float(element.get('y')))>1e-5:
             raise ValueError('Position incohérente pour la référence réannotée : '+name)
+        footprints[name] = footprints.pop(name+'0')
         renames.append({'imported':name+'0', 'source':name})
         pattern = r'(\(property\s+"Reference"\s+)' + re.escape(json.dumps(name+'0', ensure_ascii=False))
         content, count = re.subn(pattern, lambda m:m[1]+json.dumps(name,ensure_ascii=False), content)
         if count != 1:
             raise ValueError('Référence réannotée ambiguë : '+name)
-    if renames:
+    content, added, skipped = add_courtyards(content, footprints, elements)
+    if added or renames:
         snapshot.write_text(content, encoding='utf-8')
+    report['courtyards_added'] = added
+    report['courtyards_skipped'] = skipped
+    if skipped:
+        report.setdefault('warnings', []).append(f'Courtyard non déduit pour {len(skipped)} empreinte(s) ; détails par référence dans rapport_import.json.')
+    if renames:
         report['reference_restorations'] = renames
-        report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 
     # Modèle vierge explicite : aucune dépendance aux réglages du projet ouvert.
     # Les règles Fusion remplacent ensuite les valeurs prises en charge.

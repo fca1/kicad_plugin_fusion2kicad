@@ -1,5 +1,7 @@
 # Décisions et corrections
 
+La règle HTST est remplacée par une détection géométrique des contours sur les deux faces. Voir [la validation des courtyards et du repère de broche 1](HISTORY/2026-12-10_courtyards_generaux.md).
+
 Import Fusion vers KiCad du connecteur HTST sur Top et Bottom : [règle du courtyard et validation KRT](HISTORY/2026-12-10_import_courtyard_htst.md).
 
 Le 10 décembre 2026, R124 a été installé dans KiCad 10.0, KiCad 10.99 et Fusion pour le retour des références et valeurs. Voir [le relevé du déploiement](HISTORY/2026-12-10_deploiement_labels_r124.md).
