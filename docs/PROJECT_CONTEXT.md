@@ -1,5 +1,7 @@
 # Contexte du projet
 
+Le 10 décembre 2026, R124 a été installé dans KiCad 10.0, KiCad 10.99 et Fusion pour le retour des références et valeurs. Voir [le relevé du déploiement](HISTORY/2026-12-10_deploiement_labels_r124.md).
+
 Mise à jour : 11 octobre 2026.
 
 ## Objet et exigences
