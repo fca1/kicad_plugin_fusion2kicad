@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import re
 
+from .courtyard_htst import import_source, verify_import
 from .core.kicad_routage_vers_fusion import parse, nodes, field
 import shutil
 import subprocess
@@ -49,7 +50,8 @@ def find_cli(runtime):
 
 def import_board(runtime, brd, inputs):
     """Créer une carte et un projet neuf, avec rapports conservés en cas d'échec."""
-    root = ET.parse(brd).find('./drawing/board')
+    tree = ET.parse(brd)
+    root = tree.find('./drawing/board')
     if root is None or not root.findall('./elements/element'):
         raise ValueError('Sélectionner un BRD XML EAGLE contenant une carte et des composants.')
     cli = find_cli(runtime)
@@ -60,8 +62,9 @@ def import_board(runtime, brd, inputs):
         raise ValueError('L’import automatique nécessite kicad-cli version 10 ou 11.')
     snapshot = inputs/'carte.kicad_pcb'
     report_path = inputs/'rapport_import.json'
+    import_brd, courtyards = import_source(tree, brd, inputs)
     command = [str(cli), 'pcb', 'import', '--format', 'eagle', '--report-format', 'json',
-               '--report-file', str(report_path), '-o', str(snapshot), str(brd)]
+               '--report-file', str(report_path), '-o', str(snapshot), str(import_brd)]
     try:
         result = subprocess.run(command, timeout=180, **options)
     except subprocess.TimeoutExpired as error:
@@ -86,6 +89,10 @@ def import_board(runtime, brd, inputs):
                          + '\nRapport : ' + str(report_path))
     footprints = {next((p[2] for p in nodes(fp, 'property') if p[1] == 'Reference'), ''):fp
                   for fp in nodes(parsed, 'footprint')}
+    verify_import(footprints, courtyards)
+    if courtyards:
+        report['courtyards_added'] = {ref: side+'.CrtYd' for ref, side in courtyards.items()}
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     renames = []
     for name, element in elements.items():
         if name in footprints:
