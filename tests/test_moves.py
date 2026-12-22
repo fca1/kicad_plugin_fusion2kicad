@@ -49,6 +49,13 @@ class Moves(unittest.TestCase):
         self.assertEqual(data['report']['labels'], [])
         self.assertEqual(self.generate(BASE)['report']['moves'], [])
 
+    def test_translation_carte_et_composant(self):
+        def outline(pcb, x, y):
+            return pcb[:-1]+f' (gr_line (start {x} {y}) (end {x+50} {y}) (layer "Edge.Cuts")))'
+        base = outline(BASE,0,0)
+        pcb = outline(MOVED.replace('44.6 -19.8','54.6 0.2'),10,20)
+        self.assertEqual(self.generate(pcb, base=base)['report']['moves'][0]['target'], [44.6,19.8])
+
     def test_refus(self):
         for pcb, brd, diagnostic in [
             (MOVED, BRD.replace('rot="MR180"', 'locked="yes" rot="MR180"'), 'verrouillé'),

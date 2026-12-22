@@ -174,6 +174,26 @@ def zone_transfer_plan(k, board, layer_map, net_map, transform, layer_names):
     return zones, replacements, None
 
 
+def outline_shift(baseline, current):
+    """Reconnaître une translation commune du contour hors empreintes."""
+    def points(board):
+        return sorted((item[0], key, round(float(pt[1]),6), round(float(pt[2]),6))
+                      for item in board if isinstance(item,list) and item[0].startswith('gr_')
+                      and field(item,'layer') == ['Edge.Cuts']
+                      for key in ('start','mid','end','center') for pt in nodes(item,key))
+    old, new = points(baseline), points(current)
+    if not old or old == new:
+        return 0., 0.
+    # Une découpe ajoutée ne doit pas à elle seule décaler le repère.
+    if len(old) != len(new):
+        return 0., 0.
+    shifts = {(round(b[2]-a[2],6), round(b[3]-a[3],6))
+              for a,b in zip(old,new) if a[:2] == b[:2]}
+    if len(shifts) == 1 and all(a[:2] == b[:2] for a,b in zip(old,new)):
+        return shifts.pop()
+    return 0., 0.
+
+
 def pad_period(pad):
     """Période en degrés, zéro si toute orientation est équivalente."""
     w, h = map(float, field(pad, 'size'))
@@ -259,6 +279,12 @@ def main(argv=None):
     dx = statistics.median(float(field(reference[r], 'at')[0])-float(e.get('x')) for r, e in elements.items())
     sy = statistics.median(float(field(reference[r], 'at')[1])+float(e.get('y')) for r, e in elements.items())
 
+    base_dx, base_sy = dx, sy
+    if baseline is not None:
+        shift_x, shift_y = outline_shift(baseline, k)
+        dx += shift_x
+        sy += shift_y
+
     def transform(xy):
         return [round(float(xy[0])-dx, 6), round(sy-float(xy[1]), 6)]
 
@@ -282,7 +308,7 @@ def main(argv=None):
         distance = math.dist(target, [ex, ey])
         if baseline is not None:
             old = list(map(float, field(reference[ref], 'at')))
-            assert math.dist(transform(old), [ex, ey]) <= 0.000002, f'{ref}: origine témoin incohérente'
+            assert math.dist([old[0]-base_dx,base_sy-old[1]], [ex, ey]) <= 0.000002, f'{ref}: origine témoin incohérente'
             angle = (at[2:] or [0])[0] - (old[2:] or [0])[0]
             assert abs(math.remainder(angle, 360)) < 0.000001, f'{ref}: rotation modifiée'
         if distance > 0.000002:
