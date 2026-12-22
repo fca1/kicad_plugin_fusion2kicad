@@ -120,6 +120,10 @@ def ulp_pad_guard(pads, layer_names):
             # Comparer la géométrie, pas une représentation arbitraire de son
             # orientation : cercle invariant, carré 90°, octogone 45°, SMD 180°.
             period = {'circle': None, 'rect': 90, 'octagon': 45}[target['kind']] if 'diameter' in target else 180
+            # Un SMD Fusion de rapport 1 et d'arrondi 100 % est un disque,
+            # y compris quand KiCad le sérialise comme un carré arrondi.
+            if 'diameter' not in target and target['size'][0] == target['size'][1]:
+                period = None if target.get('radius',0)*2 == target['size'][0] else 90
             member = 'C.pad.angle' if 'diameter' in target else 'C.smd.angle'
             angles = [] if period is None else [angle % period + step for step in range(0, 360, period)]
             angle_check = ' && '.join(f'abs({member}-{value:.9f})>0.0001' for value in angles)

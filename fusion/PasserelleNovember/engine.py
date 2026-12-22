@@ -187,7 +187,7 @@ def apply_return(board, manifest, units):
         journal.write_text(json.dumps(dict(stage=name, elapsed_seconds=time.monotonic()-started,
                                            **details), ensure_ascii=False, indent=2), encoding='utf-8')
     data = json.loads(manifest.read_text(encoding='utf-8'))
-    if data.get('schema') not in (1, 2):
+    if data.get('schema') not in (1, 2, 3):
         raise ValueError('Format de retour inconnu')
     report = data['report']
     if set(report['layer_mapping']) != {'F.Cu', 'B.Cu'}:
@@ -206,9 +206,25 @@ def apply_return(board, manifest, units):
         except ImportError:
             from tools.labels_fusion import label_commands, ALIGNMENTS
         block = label_commands(labels, report['label_stage'])
-        if data['schema'] != 2 or copper[-len(block)-1:] != block+['RATSNEST;']:
+        if data['schema'] not in (2, 3) or copper[-len(block)-1:] != block+['RATSNEST;']:
             raise ValueError('Bloc de commandes de textes incohérent')
         del copper[-len(block)-1:-1]
+    moves = report.get('moves', [])
+    if bool(moves) != (data['schema'] == 3):
+        raise ValueError('Version du plan de déplacement incohérente')
+    if moves:
+        try:
+            from .labels_fusion import move_commands
+        except ImportError:
+            from tools.labels_fusion import move_commands
+        expected = move_commands(moves)
+        # Après RIPUP et avant le nouveau cuivre. Ne jamais étendre la liste
+        # générale des commandes à un MOVE arbitraire du manifeste.
+        pos = next(i for i,line in enumerate(copper) if line.startswith(('LAYER ', 'RATSNEST;', 'SET POLYGON_')))
+        start = pos-len(expected)
+        if start < 1 or copper[start:pos] != expected or 'GRID MM;' not in copper[:start]:
+            raise ValueError('Bloc de déplacements incohérent')
+        del copper[start:pos]
     for line in copper:
         for name, value in tokens.items():
             line = line.replace('@'+name+'@', value)
@@ -225,6 +241,8 @@ def apply_return(board, manifest, units):
         if line == 'DELETE (>0 0);' and not report.get('replaced_polygons'):
             raise ValueError('Suppression sans polygones contrôlés')
         commands.append(line)
+    if moves:
+        commands[start:start] = expected
     if block:
         commands[-1:-1] = block
     def label_snapshot():
@@ -237,6 +255,20 @@ def apply_return(board, manifest, units):
     initial_labels = label_snapshot() if labels else {}
     before = routing_snapshot(board, units)
     identity = identity_snapshot(board)
+    # Les contacts du package sont locaux dans adsk.electron. Seule
+    # l'origine de l'élément doit changer dans le relevé d'identité.
+    planned = {m['ref']:m for m in moves}
+    expected_identity = []
+    for ref, package, x, y, *rest in identity:
+        if ref in planned:
+            plan = planned.pop(ref)
+            if any(abs(v-units.mm2u(mm)) > 1 for v,mm in zip((x,y),plan['origin'])):
+                raise ValueError('Origine différente : '+ref)
+            x, y = map(units.mm2u, plan['target'])
+        expected_identity.append((ref, package, x, y, *rest))
+    moved_refs = {m['ref'] for m in moves}
+    if planned or (moves and any(el.locked for el in items(board.elements) if el.name in moved_refs)):
+        raise ValueError('Composant absent ou verrouillé')
     stage('controle_preliminaire')
     with tempfile.TemporaryDirectory(prefix='fusion-november-') as tmp:
         receipt = Path(tmp)/'controle.txt'
@@ -257,8 +289,9 @@ def apply_return(board, manifest, units):
     identity_after = identity_snapshot(board)
     if result['success']:
         try:
-            if identity_after != identity:
+            if identity_after != expected_identity:
                 raise ValueError('Composants, contacts ou nets modifiés après import')
+            result['moves_verified'] = len(moves)
             verify_routing(report, after, before, units)
             if labels:
                 elements = {el.name:el for el in items(board.elements)}

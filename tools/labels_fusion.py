@@ -96,3 +96,20 @@ def label_commands(labels, stage):
                       f"CHANGE ALIGN {row['align'].upper()} {tmp};", f'ROTATE ={orientation} {target};',
                       f'MOVE {target} ({x} {y});'])
     return lines+['DISPLAY LAST;']
+
+
+def move_commands(moves):
+    """Reconstruire les seules commandes MOVE autorisées dans les deux plugins."""
+    import re
+    lines, seen = [], set()
+    for move in moves:
+        ref = move['ref']
+        if not ref or ref in seen or re.search(r"[';>\\\x00-\x1f*?\[\]@]", ref):
+            raise ValueError('Référence de déplacement ambiguë')
+        seen.add(ref)
+        for xy in (move['origin'], move['target']):
+            if len(xy) != 2 or not all(type(v) in (float,int) and math.isfinite(v) for v in xy):
+                raise ValueError('Position de composant invalide')
+        x, y = (f'{v:.6f}'.rstrip('0').rstrip('.') for v in move['target'])
+        lines.append(f"MOVE '{ref}' ({x} {y});")
+    return lines

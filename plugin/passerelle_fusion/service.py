@@ -78,10 +78,14 @@ def run(runtime, board, brd, destination, rules):
         # Conserver la notice complète sans la répéter dans le petit dialogue.
         warnings = report.get('warnings', []) + source_report['warnings']
         warning_text = '\n'.join('Avertissement : '+warning for warning in warnings)
+        if report.get('moves'):
+            message += f"\n{len(report['moves'])} composant(s) à déplacer dans Fusion."
         (output/'README.txt').write_text(message+'\n'+warning_text, encoding='utf-8')
         message = (f"Prêt : {report['segments_kicad']} segments, {report['vias_kicad']} vias, {report.get('zones_transferred', report['zones_kicad'])} zone(s) transférée(s).\n"
                    'Cliquer sur « Envoyer le retour vers Fusion », puis confirmer le PCB cible dans Fusion.\n'
                    'Le routage concerné sera remplacé. Vérifiez le remplissage et le DRC.')
+        if report.get('moves'):
+            message += f"\n{len(report['moves'])} composant(s) à déplacer dans Fusion."
         if report.get('labels'):
             message += f"\n{len(report['labels'])} référence(s) ou valeur(s) repositionnée(s) ou redimensionnée(s)."
         unresolved = len(report.get('unresolved_junctions', []))

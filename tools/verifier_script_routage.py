@@ -208,6 +208,24 @@ def check(folder):
             block = label_commands(report['labels'], report['label_stage'])
             assert commands[-len(block)-1:-1] == block, 'Bloc de textes différent du plan'
             del commands[-len(block)-1:-1]
+        if report.get('moves'):
+            try:
+                from .labels_fusion import move_commands
+            except ImportError:
+                from labels_fusion import move_commands
+            block = move_commands(report['moves'])
+            start = commands.index(block[0])
+            assert commands[start:start+len(block)] == block, 'Déplacements différents du plan'
+            assert not any(line.startswith(('LINE ', 'VIA ', 'POLYGON ')) for line in commands[:start])
+            assert not any(line.startswith('RIPUP ') for line in commands[start:])
+            for row in report['moves']:
+                ref = row['ref']
+                fp, = [fp for fp in nodes(source, 'footprint') if any(
+                    p[1:3] == ['Reference',ref] for p in nodes(fp,'property'))]
+                x, y = map(float, field(fp,'at')[:2])
+                assert row['target'] == [round(x-dx,6), round(sy-y,6)], 'Destination différente du PCB'
+                assert f'E.name=={json.dumps(ref)} && E.locked' in code, 'Garde de verrouillage absente'
+            del commands[start:start+len(block)]
         actual_wires, actual_vias = collections.Counter(), collections.Counter()
         actual_zones, polygon_settings = collections.Counter(), {}
         layer, drill = None, None

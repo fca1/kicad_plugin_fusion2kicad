@@ -65,9 +65,11 @@ class Receiver:
             # Electron::Group est le mode de sélection au repos observé en 2707.1.23.
             if app.userInterface.activeCommand not in ('', 'SelectCommand', 'Electron::Group'):
                 raise ValueError('Terminer la commande active dans Fusion avant le retour.')
+            moves = json.loads(manifest.read_text(encoding='utf-8')).get('report', {}).get('moves', [])
+            notice = f'{len(moves)} composant(s) seront déplacés.\n' if moves else ''
             answer = app.userInterface.messageBox(
                 'Appliquer le retour KiCad à « '+doc.name+' » ?\n'
-                'Le routage des nets concernés sera remplacé.\n\n'+str(manifest),
+                + notice + 'Le routage des nets concernés sera remplacé.\n\n'+str(manifest),
                 'Retour direct KiCad — confirmer le PCB cible',
                 adsk.core.MessageBoxButtonTypes.YesNoButtonType)
             if answer != adsk.core.DialogResults.DialogYes:

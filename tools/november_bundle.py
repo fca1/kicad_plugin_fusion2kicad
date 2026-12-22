@@ -17,7 +17,7 @@ def write_bundle(folder, ulp, commands, report):
     guard = '\n'.join(code)+'\n'
     filename = 'controle_november.ulp'
     (folder/filename).write_text(guard, encoding='ascii')
-    payload = dict(schema=2 if report.get('labels') else 1, guard=filename,
+    payload = dict(schema=3 if report.get("moves") else 2 if report.get('labels') else 1, guard=filename,
                    guard_sha256=hashlib.sha256((folder/filename).read_bytes()).hexdigest(),
                    commands=[line for line in commands if not line.startswith('#')],
                    report=report)

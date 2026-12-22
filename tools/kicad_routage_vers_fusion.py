@@ -174,6 +174,21 @@ def zone_transfer_plan(k, board, layer_map, net_map, transform, layer_names):
     return zones, replacements, None
 
 
+def pad_period(pad):
+    """Période en degrés, zéro si toute orientation est équivalente."""
+    w, h = map(float, field(pad, 'size'))
+    drill = field(pad, 'drill', [])
+    if nodes(drill, 'offset') or nodes(pad, 'chamfer') or nodes(pad, 'options'):
+        return 360
+    if pad[3] not in ('rect', 'circle', 'oval', 'roundrect'):
+        return 360
+    if w != h or 'oval' in drill:
+        return 180
+    if pad[3] in ('circle', 'oval') or float(field(pad,'roundrect_rratio',['0'])[0]) == .5:
+        return 0
+    return 90
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('kicad', type=Path)
@@ -231,8 +246,18 @@ def main(argv=None):
             hole_fps.append(fp)
             ignored.append(ref)
     assert set(footprints) == set(elements), f'Composants manquants : {set(elements)-set(footprints)}'
-    dx = statistics.median(float(field(footprints[r], 'at')[0])-float(e.get('x')) for r, e in elements.items())
-    sy = statistics.median(float(field(footprints[r], 'at')[1])+float(e.get('y')) for r, e in elements.items())
+    # Un composant seul ou une majorité déplacée fausserait la médiane.
+    # Le témoin fixe le repère indépendamment de l'implantation retouchée.
+    baseline = None
+    reference = footprints
+    if args.label_baseline:
+        baseline = parse(args.label_baseline.read_text(encoding='utf-8-sig'))
+        reference = {p[2]:fp for fp in nodes(baseline, 'footprint')
+                     for p in nodes(fp, 'property') if p[1]=='Reference' and p[2] in elements}
+        assert set(reference) == set(elements), 'Import témoin incomplet'
+    moves = []
+    dx = statistics.median(float(field(reference[r], 'at')[0])-float(e.get('x')) for r, e in elements.items())
+    sy = statistics.median(float(field(reference[r], 'at')[1])+float(e.get('y')) for r, e in elements.items())
 
     def transform(xy):
         return [round(float(xy[0])-dx, 6), round(sy-float(xy[1]), 6)]
@@ -253,9 +278,23 @@ def main(argv=None):
         fp = footprints[ref]
         at = list(map(float, field(fp, 'at')))
         ex, ey = float(e.get('x')), float(e.get('y'))
-        distance = math.dist(transform(at), [ex, ey])
+        target = transform(at)
+        distance = math.dist(target, [ex, ey])
+        if baseline is not None:
+            old = list(map(float, field(reference[ref], 'at')))
+            assert math.dist(transform(old), [ex, ey]) <= 0.000002, f'{ref}: origine témoin incohérente'
+            angle = (at[2:] or [0])[0] - (old[2:] or [0])[0]
+            assert abs(math.remainder(angle, 360)) < 0.000001, f'{ref}: rotation modifiée'
         if distance > 0.000002:
-            errors.append(f'{ref}: origine déplacée de {distance} mm')
+            if baseline is None:
+                errors.append(f'{ref}: origine déplacée de {distance} mm sans témoin')
+            elif e.get('locked') == 'yes' or any(field(obj, 'locked', ['no']) != ['no']
+                                                  for obj in (fp, reference[ref])):
+                errors.append(f'{ref}: composant verrouillé')
+            else:
+                moves.append(dict(ref=ref, origin=[ex, ey], target=target))
+        else:
+            target = [ex, ey]
         rot = e.get('rot', 'R0')
         assert field(fp, 'layer') == (['B.Cu'] if 'M' in rot else ['F.Cu'])
         kr = math.radians(at[2] if len(at) > 2 else 0)
@@ -264,10 +303,25 @@ def main(argv=None):
         kpads = {p[1]: p for p in nodes(fp, 'pad') if p[2] != 'np_thru_hole'}
         assert len(kpads) == len([p for p in nodes(fp, 'pad') if p[2] != 'np_thru_hole']), f'Pads dupliqués : {ref}'
         assert set(kpads) == set(epads), f'Pastilles différentes : {ref}'
+        old_pads = {p[1]:p for p in nodes(reference[ref], 'pad') if p[2] != 'np_thru_hole'}
         for number, ep in epads.items():
             kp = kpads[number]
+            original_pad = old_pads[number]
+            # La symétrie concerne l'orientation autour du centre. Le centre
+            # et la géométrie locale restent contrôlés indépendamment.
+            if baseline is not None:
+                if kp[2:4] != original_pad[2:4] or any(field(kp,k) != field(original_pad,k)
+                        for k in ('size','roundrect_rratio','drill','layers','chamfer','chamfer_ratio')):
+                    errors.append(f'{ref}.{number}: géométrie de pastille modifiée')
+                period = pad_period(original_pad)
+                delta = float((field(kp,'at')[2:] or [0])[0])-float((field(original_pad,'at')[2:] or [0])[0])
+                if period and abs(math.remainder(delta,period)) > 0.0001:
+                    errors.append(f'{ref}.{number}: orientation de pastille non équivalente')
             px, py = float(ep.get('x')), float(ep.get('y'))
-            eagle_xy = element_point(e, px, py)
+            # La garde ULP lit les contacts avant MOVE. Les jonctions, elles,
+            # doivent être calculées à leur position après translation.
+            original_xy = element_point(e, px, py)
+            eagle_xy = [original_xy[0]+(target[0]-ex), original_xy[1]+(target[1]-ey)]
             px, py = map(float, field(kp, 'at')[:2])
             kxy = [at[0]+px*math.cos(kr)+py*math.sin(kr), at[1]-px*math.sin(kr)+py*math.cos(kr)]
             err = math.dist(eagle_xy, transform(kxy))
@@ -279,7 +333,7 @@ def main(argv=None):
             net_map[kn], reverse_net_map[en] = en, kn
             if err > 0.000002:
                 errors.append(f'{ref}.{number}: erreur {err:.9f} mm, net {en!r} -> {kn!r}')
-            pad_report.append({'component': ref, 'pad': number, 'net': en, 'xy_fusion': eagle_xy, 'error_mm': err})
+            pad_report.append({'component': ref, 'pad': number, 'net': en, 'xy_fusion': original_xy, 'xy_target': eagle_xy, 'error_mm': err})
             # Disque inscrit commun aux deux pastilles : limite conservatrice,
             # indépendante de leur rotation. Les diamètres automatiques sont
             # calculés avec les anneaux ; les formes personnalisées sont exclues.
@@ -385,7 +439,7 @@ def main(argv=None):
               'sha256_kicad': hashlib.sha256(args.kicad.read_bytes()).hexdigest(),
               'sha256_brd': hashlib.sha256(args.original.read_bytes()).hexdigest(),
               'transform': {'x_fusion': f'x_kicad - {fmt(dx)}', 'y_fusion': f'{fmt(sy)} - y_kicad'},
-              'components_checked': len(footprints), 'pads_checked': len(pad_report), 'ignored_graphic_footprints': ignored,
+              'moves': moves, 'components_checked': len(footprints), 'pads_checked': len(pad_report), 'ignored_graphic_footprints': ignored,
               'max_pad_error_mm': max(p['error_mm'] for p in pad_report),
               'net_name_mapping': {a:v for a,v in net_map.items() if a != v},
               'segments_kicad': len(wires), 'vias_kicad': len(vias), 'nets_routed': len(set(w['net'] for w in wires)),
@@ -407,11 +461,14 @@ def main(argv=None):
               'fusion_layer_mapping_verified':False}
     if args.label_baseline:
         try:
-            from .labels_fusion import label_plan, label_commands
+            from .labels_fusion import label_plan, label_commands, move_commands
         except ImportError:
-            from labels_fusion import label_plan, label_commands
-        baseline = parse(args.label_baseline.read_text(encoding='utf-8-sig'))
+            from labels_fusion import label_plan, label_commands, move_commands
         report['labels'] = label_plan(footprints, baseline, elements, packages)
+        offsets = {m['ref']:[b-a for a,b in zip(m['origin'],m['target'])] for m in moves}
+        for row in report['labels']:
+            if row['ref'] in offsets:
+                row['xy'] = [round(a+b,6) for a,b in zip(row['xy'],offsets[row['ref']])]
         if report['labels']:
             # Écarter le point de sélection des objets source et de la boîte
             # conservatrice de chaque texte après son déplacement.
@@ -458,7 +515,7 @@ def main(argv=None):
         # anciennes branches conservées lorsque KiCad a découpé ou rerouté une piste.
         involved = sorted({w['net'] for w in wires} | {v['net'] for v in vias} | {w['net'] for w in old_wires} | {v['net'] for v in old_vias} | {z['net'] for z in zones})
         lines = [f'# PCB {args.name} : pistes et vias issus de KiCad ; executer dans le BRD uniquement.',
-                 '# Remplace le routage des nets cites. Aucun composant, pad ou net logique modifie.',
+                 f'# Remplace le routage des nets cites. Translations controlees : {len(moves)}.',
                  '# Sources et controles : voir rapport_conversion.json et README.md.',
                  'GRID MM;', 'DISPLAY @TOP@ @BOTTOM@ @PADS@ @VIAS@;', 'SET WIRE_BEND 2;', 'CHANGE STYLE Continuous;']
         if replacements:
@@ -466,6 +523,8 @@ def main(argv=None):
             lines.append('DELETE (>0 0);')
         for name in involved:
             lines.append('RIPUP ' + quoted(name) + ';')
+        if moves:
+            lines.extend(move_commands(moves))
         for klayer, layer in layer_map.items():
             # Le nom source des couches internes évite de déduire un numéro CLI
             # Fusion du numéro XML. Leur existence est vérifiée par l'ULP.
@@ -500,7 +559,7 @@ def main(argv=None):
         # L'ULP valide la cible, puis écrit le SCR avec les constantes de son moteur.
         ulp = [f'// Import du routage {args.name} : {len(wires)} segments, {len(vias)} vias.',
                '// Sources et limites de validation dans README.md et rapport_conversion.json.',
-               '// Ne modifie ni composants, ni pads, ni connectivite logique.',
+               '// Translations selon rapport. Connectivite logique conservee.',
                'string refs[], packages[], padkeys[], padnets[];',
                'real ex[], ey[], angles[], px[], py[];', 'int mirrors[];',
                'string issue = "";', 'int ec = 0, pc = 0;',
@@ -557,6 +616,9 @@ def main(argv=None):
             'if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }',
             '// Generation du SCR. La compatibilite CLI des constantes reste a valider dans Fusion.',
             'output(scriptPath, "wt") {'])
+        for move in moves:
+            index = ulp.index('    E.footprint.contacts(C) {')
+            ulp.insert(index, f'    if (E.name=={q(move["ref"])} && E.locked) issue="Composant verrouille : " + E.name;')
         if report.get('labels'):
             index = ulp.index('if (issue!="") { dlgMessageBox("Import annule : " + issue); exit(1); }')
             for row in report['labels']:
@@ -617,6 +679,8 @@ def main(argv=None):
             ulp.append('exit(0);')
         else:
             ulp.append('exit("SCRIPT \'" + scriptPath + "\';");')
+        if moves:
+            ulp = [line.replace('Le routage des nets concernes', f'{len(moves)} composant(s) seront deplaces. Le routage des nets concernes') for line in ulp]
         (args.output/report['ulp_filename']).write_text('\n'.join(ulp)+'\n', encoding='ascii')
         # Copie de lecture uniquement, avec marqueurs de couche : jamais livrée en .scr.
         (args.output/'commandes_audit.txt').write_text('\n'.join(lines)+'\n', encoding='ascii')
